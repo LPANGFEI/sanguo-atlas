@@ -9,7 +9,11 @@
    - `docs/03-数据字段规范.md`（每个字段怎么填）
    - `docs/04-数据来源与版权红线.md`（哪些不能碰）
 2. 在 `data/` 下按规范补充 / 修改点位数据（GeoJSON）。
-3. 提 Pull Request，并在描述里写清**每条数据的来源**。
+3. 提交前先跑数据校验（零依赖）：
+   ```bash
+   python3 scripts/validate_geojson.py
+   ```
+4. 提 Pull Request，并在描述里写清**每条数据的来源**。
 
 ## 数据提交要求
 
