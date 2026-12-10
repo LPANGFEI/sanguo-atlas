@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国名人墓 v0.1（12 条）。坐标为 WGS-84；马超墓坐标为 GCJ-02 转换值，标待复核。",
+  "note": "三国名人墓 v0.1（26 条：第一梯队 12、第二梯队 12、分条 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -861,6 +861,1370 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.21251,
+          36.17556
+        ]
+      },
+      "properties": {
+        "id": "sd-liaocheng-caozhimu",
+        "name": "曹植墓",
+        "aliases": [
+          "陈思王墓",
+          "魏陈思王曹子建墓",
+          "鱼山曹植墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "山东省",
+        "city": "聊城市",
+        "county": "东阿县",
+        "address": "鱼山镇鱼山村鱼山西麓",
+        "lat": 36.17556,
+        "lng": 116.21251,
+        "related_people": [
+          "曹植"
+        ],
+        "related_events": [
+          "曹植遗令薄葬"
+        ],
+        "year": "232",
+        "summary": "三国魏陈思王曹植（192—232）太和六年卒，遗令薄葬；墓在鱼山西麓，1951、1977 年两度清理，1977 年出土“陈王陵”纪年墓砖，1996 年列为第四批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·陈思王植传》",
+            "note": "植登鱼山，临东阿，喟然有终焉之心，遂营为墓；遗令薄葬"
+          },
+          {
+            "text": "东阿鱼山曹植墓 1977 年清理出土铭文墓砖",
+            "note": "“里陈王陵”等铭文，太和七年（233）营墓，与卒年及身份吻合",
+            "url": "https://zqb.cyol.com/html/2022-09/20/nw.D110000zgqnb_20220920_3-11.htm"
+          },
+          {
+            "text": "中国青年报《东阿鱼山的荒冢，曹植的长眠之所》",
+            "note": "2022-09-20，记 1951/1977 年两次清理与隋开皇十三年墓碑",
+            "url": "https://zqb.cyol.com/html/2022-09/20/nw.D110000zgqnb_20220920_3-11.htm"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "山东东阿鱼山墓为真墓",
+                "evidence": "正史自选葬地记载、1951/1977 年两次考古清理、“陈王陵”纪年墓砖与隋碑",
+                "sources": [
+                  "《三国志·魏书·陈思王植传》",
+                  "1977 年清理墓砖（中国青年报 2022）"
+                ]
+              },
+              {
+                "claim": "河南开封通许县亦登录有“曹植墓”文保点",
+                "evidence": "仅见文保点登录与民间传说，未见考古实证，性质待核",
+                "sources": [
+                  "中国遗产地图 STELE 检索"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "墓室于 1951、1977 年两度清理，地表存隋碑、子建祠、碑亭等后建建筑",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第四批，1996）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第四批，4-67）",
+          "中国青年报（2022-09-20）",
+          "维基数据 Q11091152（坐标）",
+          "中国遗产地图 STELE（保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.294011,
+          31.249026
+        ]
+      },
+      "properties": {
+        "id": "ah-hefei-zhouyumu",
+        "name": "周瑜墓",
+        "aliases": [
+          "周瑜墓园",
+          "周瑜文化园",
+          "吴名将周公瑾之墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "安徽省",
+        "city": "合肥市",
+        "county": "庐江县",
+        "address": "庐江县城东，周瑜文化园",
+        "lat": 31.249026,
+        "lng": 117.294011,
+        "related_people": [
+          "周瑜"
+        ],
+        "related_events": [
+          "赤壁之战"
+        ],
+        "year": "210",
+        "summary": "东吴名将周瑜（175—210）建安十五年病卒于巴丘，年三十六；葬地正史未载，主说其故里庐江墓园，北宋以来方志相承，1989 年列为安徽省第三批文物保护单位；现存墓园为 1993—2008 年仿汉重建。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·周瑜传》",
+            "note": "瑜还江陵，为行装，而道于巴丘病卒，时年三十六；丧当还吴，又迎之芜湖",
+            "url": "https://ctext.org/text.pl?node=604193&if=gb&remap=gb"
+          },
+          {
+            "text": "北宋《元丰九域志》卷三",
+            "note": "现存最早的“周瑜冢”方志记载"
+          },
+          {
+            "text": "明《大明一统志》、清光绪《续修庐州府志》",
+            "note": "庐江墓记载相承；明正统七年（1442）立“吴名将周公瑾之墓”碑"
+          },
+          {
+            "text": "安徽省人民政府第三批省保通知",
+            "note": "1989-05-27，皖政〔1989〕34 号，周瑜墓（古墓葬 3-42）"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "安徽庐江（主说，官方采纳）",
+                "evidence": "周瑜“庐江舒人”故里归葬理路；《元丰九域志》以下方志链与明碑；四周散见汉代大砖",
+                "sources": [
+                  "澎湃新闻《周瑜墓到底在何处？》（2022）",
+                  "皖政〔1989〕34 号"
+                ]
+              },
+              {
+                "claim": "湖南岳阳（巴丘）",
+                "evidence": "周瑜卒于巴丘、奉邑在侧；但正史明记丧还吴、迎于芜湖，岳阳府州县志无载，旧墓 1992 年夷平无存",
+                "sources": [
+                  "澎湃新闻《周瑜墓到底在何处？》（2022）"
+                ]
+              },
+              {
+                "claim": "江苏苏州",
+                "evidence": "《三国志·庞统传》载庞统送丧至吴会昌门，唐《吴地记》“周瑜坟在县东二里”；无碑碣实物",
+                "sources": [
+                  "澎湃新闻《周瑜墓到底在何处？》（2022）"
+                ]
+              },
+              {
+                "claim": "安徽舒城",
+                "evidence": "《舒城县志》“周瑜墓在县西七十里净梵寺”，属瑜城传说；明刘廷鸾墓铭辨其非",
+                "sources": [
+                  "澎湃新闻《周瑜墓到底在何处？》（2022）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "墓园文革中碑碎墓毁，1993 年起重修，2008 年建成仿汉建筑群与覆斗形墓冢",
+        "opening_hours": "以景区公告为准",
+        "ticket": "免费（以景区公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "安徽省文物保护单位（第三批，1989）"
+        ],
+        "data_sources": [
+          "安徽省人民政府第三批省保通知（1989）",
+          "澎湃新闻（2022-07-31）",
+          "高德 POI GCJ-02 坐标经换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.091267,
+          29.382102
+        ]
+      },
+      "properties": {
+        "id": "hn-yueyang-lusumu",
+        "name": "鲁肃墓",
+        "aliases": [
+          "岳阳鲁肃墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "湖南省",
+        "city": "岳阳市",
+        "county": "岳阳楼区",
+        "address": "洞庭北路 279 号（原 3517 工厂厂区内南侧，岳阳楼以东）",
+        "lat": 29.382102,
+        "lng": 113.091267,
+        "related_people": [
+          "鲁肃"
+        ],
+        "related_events": [
+          "孙刘联盟"
+        ],
+        "year": "217",
+        "summary": "东吴名将鲁肃（172—217）建安二十二年卒，年四十六；正史不载葬地，主说其驻防之巴丘（今岳阳），现存封土为清光绪十五年（1889）重修，1983 年列为湖南省第五批文物保护单位；与汉阳、丹徒、江宁等多说并存。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·鲁肃传》",
+            "note": "肃年四十六，建安二十二年卒。权为举哀，又临其葬",
+            "url": "https://ctext.org/text.pl?node=604206&if=gb&remap=gb"
+          },
+          {
+            "text": "清光绪《湖南通志》《巴陵县志》",
+            "note": "墓在巴陵县城东门内，知县修缮立碑"
+          },
+          {
+            "text": "湖南省文物局省保名录",
+            "note": "1983-10-10 第五批省保（湘政〔1983〕80 号）",
+            "url": "https://wwj.hunan.gov.cn/wwj/c100310/c100314/201906/t20190611_10483042.html"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "湖南岳阳（主说，省保所在地）",
+                "evidence": "鲁肃建安十九年驻防巴丘；《湖南通志》《巴陵县志》载墓在城东门内；清光绪十五年重修立碑",
+                "sources": [
+                  "新浪《在岳阳、武汉和南京等地，有五座鲁肃墓》（2019）",
+                  "湖南省文物局"
+                ]
+              },
+              {
+                "claim": "湖北汉阳（龟山）",
+                "evidence": "清嘉庆《湖北通志》、明《汉阳府志》载龟山（曾名鲁肃山）鲁肃祠与墓；或系其子鲁淑迁葬或衣冠冢",
+                "sources": [
+                  "新浪（2019）"
+                ]
+              },
+              {
+                "claim": "江苏丹徒（镇江）",
+                "evidence": "宋《太平寰宇记》引《续搜神记》“京口有鲁肃墓”，明《丹徒县志》载墓在江边；清代江岸冲毁无存",
+                "sources": [
+                  "新浪（2019）"
+                ]
+              },
+              {
+                "claim": "江苏江宁 / 句容",
+                "evidence": "明《江宁县志》《句容县志》载葬两县交界，清代江水泛滥无存",
+                "sources": [
+                  "新浪（2019）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "封土高约 8 米、直径约 32 米，墓前存清代石碑石坊，周砌石护栏、墓顶六角亭",
+        "opening_hours": "以现场公告为准",
+        "ticket": "免费（以现场公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "湖南省文物保护单位（第五批，1983）"
+        ],
+        "data_sources": [
+          "湖南省文物局官网",
+          "维基百科（保护批次与沿革交叉核对）",
+          "高德 POI GCJ-02 坐标经换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.67056,
+          34.73889
+        ]
+      },
+      "properties": {
+        "id": "hn-luoyang-shouyangling",
+        "name": "首阳陵",
+        "aliases": [
+          "魏文帝首阳陵",
+          "曹丕墓（俗称）"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "偃师区",
+        "address": "首阳山一带（陵位未确认）",
+        "lat": 34.73889,
+        "lng": 112.67056,
+        "related_people": [
+          "曹丕"
+        ],
+        "related_events": [
+          "曹丕薄葬终制"
+        ],
+        "year": "226",
+        "summary": "魏文帝曹丕黄初七年（226）崩，依其《终制》葬首阳山东寿陵，因山为体、不封不树，陵位至今未经考古确认，系文献点位；坐标为首阳山一带示意点。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·文帝纪》",
+            "note": "六月戊寅，葬首阳陵；《终制》：寿陵因山为体，无为封树，欲使易代之后不知其处",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷02"
+          },
+          {
+            "text": "维基百科·首阳陵",
+            "note": "陵位诸说综述",
+            "url": "https://zh.wikipedia.org/zh-hans/首陽陵"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "陵位",
+            "positions": [
+              {
+                "claim": "偃师首阳山一带（南蔡庄东北邙山、西晋皇陵区以东说）",
+                "evidence": "《三国志》“首阳山东为寿陵”；维基百科条目的定位描述；内涵待考",
+                "sources": [
+                  "维基百科·首阳陵"
+                ]
+              },
+              {
+                "claim": "孟津平乐镇东北、偃师郭坟村—曹凹村以东首阳山西麓说",
+                "evidence": "网络考订文章，无考古支撑",
+                "sources": [
+                  "豆瓣《曹魏帝后陵寝之魏文帝曹丕首阳陵》"
+                ]
+              },
+              {
+                "claim": "偃师北庄村土冢即曹丕墓（传说）",
+                "evidence": "当地口传，无文字与考古证据，属 D 级",
+                "sources": [
+                  "哔哩哔哩实地视频（2021）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "陵位未确认，无封土与地面标识；偃师西朱村曹魏大墓等考古发现为曹魏陵区研究提供线索，但均未认定为首阳陵",
+        "opening_hours": "不开放",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [
+          "hn-luoyang-gaoyuanling",
+          "hn-luoyang-caoxiumu"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志》原文（维基文库）",
+          "维基数据 Q10566308（示意坐标）",
+          "光明网《洛阳西朱村曹魏墓考古发现及其学术价值》（2017）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.57842,
+          34.77435
+        ]
+      },
+      "properties": {
+        "id": "hn-luoyang-caoxiumu",
+        "name": "曹休墓",
+        "aliases": [
+          "邙山曹休墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "孟津区",
+        "address": "送庄镇三十里铺村东南，连霍高速洛阳服务区东约 100 米",
+        "lat": 34.77435,
+        "lng": 112.57842,
+        "related_people": [
+          "曹休"
+        ],
+        "related_events": [
+          "石亭之战"
+        ],
+        "year": "228",
+        "summary": "曹操族子、魏大司马曹休（？—228）太和二年卒；2009—2010 年配合连霍高速改扩建发掘于邙山，出土“曹休”铜印自证墓主，为曹魏名将墓中年代较早的考古实证；墓址并入邙山陵墓群（第五批国保）保护。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·明帝纪》",
+            "note": "太和二年秋九月，曹休率诸军至皖，与吴将陆议战于石亭，败绩；庚子，大司马曹休薨",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷03"
+          },
+          {
+            "text": "《三国志·魏书·诸夏侯曹传》",
+            "note": "休因此痈发背薨，谥曰壮侯"
+          },
+          {
+            "text": "洛阳市考古研究院·曹休墓",
+            "note": "出土“曹休”铜印，墓长 50.6 米、出土文物 70 余件套",
+            "url": "https://lykgyjy.cn/wenwubaohu/662.html"
+          },
+          {
+            "text": "《洛阳市邙山陵墓群保护条例》",
+            "note": "“曹魏征东大将军、大司马曹休墓……N 34°46.461′，E 112°34.705′”",
+            "url": "https://shuili.ly.gov.cn/2024/04-16/84424.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "发掘后原址保护并建固定保护棚；墓博物馆筹建多年未开放，本体大部位于高速路基桥下",
+        "opening_hours": "不开放",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [
+          "hn-luoyang-shouyangling",
+          "hn-luoyang-gaoyuanling"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第五批，2001，邙山陵墓群合并保护）"
+        ],
+        "data_sources": [
+          "洛阳市考古研究院",
+          "河南省文物局 2010-05-17 发布",
+          "《洛阳市邙山陵墓群保护条例》（官方坐标）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.77887,
+          32.11257
+        ]
+      },
+      "properties": {
+        "id": "js-nanjing-dingfengmu",
+        "name": "丁奉墓",
+        "aliases": [
+          "丁奉家族墓地",
+          "南京五佰村孙吴丁奉家族墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "江苏省",
+        "city": "南京市",
+        "county": "鼓楼区",
+        "address": "幕府山南麓五佰村（幕府东路南侧，地铁 3 号线五塘广场站以东约 600 米）",
+        "lat": 32.11257,
+        "lng": 118.77887,
+        "related_people": [
+          "丁奉"
+        ],
+        "related_events": [
+          "东兴之战"
+        ],
+        "year": "271",
+        "summary": "东吴名将丁奉（？—271）建衡三年卒；2019—2021 年南京市考古研究院于幕府山南麓五佰村发掘丁奉家族墓四座，M3 出土建衡三年砖买地券自证墓主，2025 年以“丁奉家族墓地”列入第九批江苏省文物保护单位。",
+        "sources": [
+          {
+            "text": "《南京市鼓楼区幕府山丁奉家族两座墓葬发掘简报》",
+            "note": "《考古》2025 年第 4 期，南京市考古研究院",
+            "url": "https://lsxb.ajcass.com/cn/article/176557438"
+          },
+          {
+            "text": "《三国志·吴书·丁奉传》",
+            "note": "（建衡）三年，卒",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷55"
+          },
+          {
+            "text": "第九批江苏省文物保护单位公布通知",
+            "note": "苏政发〔2025〕54 号，Ⅱ-95 丁奉家族墓地（南京市鼓楼区，三国吴）",
+            "url": "https://zh.wikisource.org/wiki/省政府关于公布第九批江苏省文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "四座砖室墓发掘后原址保护，保护与展示项目 2025 年启动建设，未开放",
+        "opening_hours": "不开放（保护展示项目建设中）",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [
+          "js-nanjing-jiangling"
+        ],
+        "media": [],
+        "honors": [
+          "江苏省文物保护单位（第九批，2025）"
+        ],
+        "data_sources": [
+          "南京市文旅局（2025-07）",
+          "《考古》2025 年第 4 期简报",
+          "坐标为按“五塘广场站以东约 600 米”自站点坐标推算的示意点（待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.657639,
+          34.749861
+        ]
+      },
+      "properties": {
+        "id": "hn-luoyang-gaoyuanling",
+        "name": "高原陵",
+        "aliases": [
+          "晋宣帝高原陵",
+          "宣帝陵"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "偃师区",
+        "address": "首阳山一带（陵位未确认）",
+        "lat": 34.749861,
+        "lng": 112.657639,
+        "related_people": [
+          "司马懿"
+        ],
+        "related_events": [
+          "高平陵之变"
+        ],
+        "year": "251",
+        "summary": "晋追尊宣帝司马懿嘉平三年（251）卒，预作终制，于首阳山为土藏、不坟不树，陵位长期无考，系文献点位；坐标为首阳山一带示意点。",
+        "sources": [
+          {
+            "text": "《晋书·宣帝纪》",
+            "note": "预作终制，于首阳山为土藏，不坟不树；敛以时服，不设明器，后终者不得合葬"
+          },
+          {
+            "text": "维基百科·高原陵",
+            "note": "史书对陵墓方位略而不详，确切地址待考",
+            "url": "https://zh.wikipedia.org/zh-cn/高原陵"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "陵位",
+            "positions": [
+              {
+                "claim": "偃师区北邙首阳山一带",
+                "evidence": "主流表述与维基百科条目定位",
+                "sources": [
+                  "百度百科·高原陵",
+                  "维基百科·高原陵"
+                ]
+              },
+              {
+                "claim": "孟津平乐镇曹凹、郭坟村东北首阳山，位曹丕首阳陵以西",
+                "evidence": "网络考订文章，非正式考古报告",
+                "sources": [
+                  "豆瓣《曹魏帝后陵寝》考订文（2015）"
+                ]
+              },
+              {
+                "claim": "确切地址待考",
+                "evidence": "曹魏西晋陵区考古线索（西朱村大墓、枕头山墓地）均未认定为高原陵",
+                "sources": [
+                  "光明网《洛阳西朱村曹魏墓考古发现及其学术价值》（2017）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "陵位未确认，地表无迹",
+        "opening_hours": "不开放",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [
+          "hn-luoyang-shouyangling",
+          "hn-luoyang-caoxiumu"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《晋书》原文",
+          "维基数据 Q24838908（示意坐标）",
+          "维基百科·高原陵"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.374929,
+          34.730024
+        ]
+      },
+      "properties": {
+        "id": "gs-tianshui-jiangweimu",
+        "name": "姜维墓",
+        "aliases": [
+          "姜维衣冠冢",
+          "靴子坪姜维墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "甘肃省",
+        "city": "天水市",
+        "county": "甘谷县",
+        "address": "六峰镇姜家庄村南将军岭靴子坪（县城东约 5 公里）",
+        "lat": 34.730024,
+        "lng": 105.374929,
+        "related_people": [
+          "姜维"
+        ],
+        "related_events": [
+          "蜀汉灭亡",
+          "钟会之乱"
+        ],
+        "year": "264",
+        "summary": "蜀汉大将军姜维（202—264）于成都之乱被杀，正史不载葬地；甘谷为其故里（天水冀县），姜家庄靴子坪墓系“葬靴”传说下的纪念性衣冠冢，1997 年列为甘谷县文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·姜维传》",
+            "note": "姜维字伯约，天水冀人也；魏将士愤发，杀会及维，维妻子皆伏诛（不载葬地）",
+            "url": "https://zh.wikisource.org/zh-hans/三國志/卷44"
+          },
+          {
+            "text": "兰州晨报《甘川六处姜维墓》",
+            "note": "甘谷 1997 年县保；剑阁、芦山、天水镇等墓情况",
+            "url": "http://gansu.gscn.com.cn/system/2019/04/12/012141592.shtml"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "甘肃甘谷六峰镇姜家庄（故里衣冠冢，主条）",
+                "evidence": "故里说（天水冀县）加“葬靴”传说；1997 年县级文保、姜维故里景区",
+                "sources": [
+                  "兰州晨报（2019）",
+                  "甘谷县检察院·姜维墓景区介绍"
+                ]
+              },
+              {
+                "claim": "四川广元剑阁剑门关（卒地纪念墓）",
+                "evidence": "1988 年广元市第一批市保；原金牛古道旁，1936 年、2010 年两度迁建；毗邻明正德始建平襄侯祠",
+                "sources": [
+                  "成都市纪委监委《蜀汉名将姜维》",
+                  "百度百科·姜维墓（剑阁）"
+                ]
+              },
+              {
+                "claim": "四川雅安芦山龙尾山（“胆墓”葬胆传说）",
+                "evidence": "2007 年第七批四川省保（7-47）；记者考订倾向衣冠冢",
+                "sources": [
+                  "维基百科·姜维墓",
+                  "兰州晨报（2019）"
+                ]
+              },
+              {
+                "claim": "甘肃天水秦州天水镇黄家坪（旧《天水县志》载衣冠冢）",
+                "evidence": "原冢无存，1996 年另址重修",
+                "sources": [
+                  "兰州晨报（2019）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "青白石垒砌纪念冢（高约 1.2 米、周长约 6.2 米），姜维纪念馆与故里景区开放",
+        "opening_hours": "全年开放（以景区公告为准）",
+        "ticket": "免费（以景区公告为准）",
+        "visitable": true,
+        "nearby": [
+          "sc-guangyuan-jiangweimu"
+        ],
+        "media": [],
+        "honors": [
+          "甘谷县文物保护单位（1997）"
+        ],
+        "data_sources": [
+          "兰州晨报（2019）",
+          "携程 POI GCJ-02 坐标经换算（约数，待复核）",
+          "百度百科（低权重交叉核对）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.32611,
+          32.04889
+        ]
+      },
+      "properties": {
+        "id": "sc-guangyuan-dengaimu",
+        "name": "邓艾墓",
+        "aliases": [
+          "邓艾父子墓（剑阁）",
+          "魏征西将军邓艾墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "剑阁县",
+        "address": "北庙乡孤玉山南麓（北庙乡小学旁）",
+        "lat": 32.04889,
+        "lng": 105.32611,
+        "related_people": [
+          "邓艾",
+          "邓忠"
+        ],
+        "related_events": [
+          "偷渡阴平",
+          "钟会之乱"
+        ],
+        "year": "264",
+        "summary": "魏征西将军邓艾（197—264）灭蜀后为卫瓘遣田续等斩于绵竹西，正史不载葬地；剑阁北庙乡孤玉山墓为历代相承的纪念性墓冢（墓碑书“魏征西将军邓艾墓”，旁存彰顺王庙残殿），陕西蒲城另有邓太尉墓说。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·邓艾传》",
+            "note": "瓘遣田续等讨艾，遇于绵竹西，斩之。子忠与艾俱死",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷28"
+          },
+          {
+            "text": "《剑阁邓艾墓真伪考》（王兴志、杨仕甫）",
+            "note": "敦煌学信息资源库收录",
+            "url": "http://dh.dha.ac.cn/Journal/Article?id=206158&table=DHXCJFD_METADATA"
+          },
+          {
+            "text": "央广网《邓氏后裔捐资修缮广元剑阁邓艾墓》",
+            "note": "2017-05-18，墓在北庙乡小学旁，邓氏宗亲发起修缮",
+            "url": "http://sc.cnr.cn/sc/2014jiaodiantu/20170518/t20170518_523761528.shtml"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "四川剑阁北庙乡孤玉山（主说）",
+                "evidence": "土垒墓冢、青石围砌，存“魏征西将军邓艾墓”碑与唐以前始建的彰顺王庙；2017 年邓氏宗亲修缮",
+                "sources": [
+                  "央广网（2017）",
+                  "《剑阁邓艾墓真伪考》"
+                ]
+              },
+              {
+                "claim": "陕西蒲城洛滨镇前阿村",
+                "evidence": "覆斗形封土、重修《魏邓太尉祠记》碑，1983 年蒲城县重点文保；邓姓自认后裔守墓",
+                "sources": [
+                  "搜狐《蒲城邓艾墓》",
+                  "邓氏宗亲网"
+                ]
+              },
+              {
+                "claim": "反证：正史载斩于绵竹西",
+                "evidence": "两处墓均与绵竹无涉，性质属纪念性墓冢",
+                "sources": [
+                  "《三国志·魏书·邓艾传》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "土垒墓冢，周围砌青石，存墓碑与彰顺王庙残殿；2017 年修缮",
+        "opening_hours": "以当地公告为准",
+        "ticket": "以当地公告为准",
+        "visitable": true,
+        "nearby": [
+          "sn-weinan-dengaimu"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志》原文",
+          "央广网（2017）",
+          "维基百科·北庙乡（乡级示意坐标，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.23333,
+          30.66667
+        ]
+      },
+      "properties": {
+        "id": "cq-wanzhou-ganningmu",
+        "name": "甘宁墓",
+        "aliases": [
+          "甘宁将军墓",
+          "西陵太守折冲将军甘宁之墓（碑文）"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "重庆市",
+        "city": "重庆市",
+        "county": "万州区",
+        "address": "甘宁镇万州大瀑布群旅游区内（青龙河西岸）",
+        "lat": 30.66667,
+        "lng": 108.23333,
+        "related_people": [
+          "甘宁"
+        ],
+        "related_events": [],
+        "year": "",
+        "summary": "东吴大将甘宁（巴郡临江人）卒年与葬地正史均失载；万州甘宁镇墓为故里纪念性衣冠冢（1932 年始立碑），与湖北阳新富池甘宁墓等说并存。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·甘宁传》",
+            "note": "宁卒，权痛惜之。子瓌，以罪徙会稽，无几死（不载卒年葬地）",
+            "url": "https://zh.wikisource.org/zh-hans/三國志/卷55"
+          },
+          {
+            "text": "重庆万州大瀑布群旅游区资料",
+            "note": "景区内甘宁将军墓（衣冠冢）",
+            "url": "http://yucasee.cn/news/?7914.html"
+          },
+          {
+            "text": "阳新县人民政府·甘宁公园",
+            "note": "阳新富池甘宁墓“文革”被毁后 1985 年迁建园内",
+            "url": "https://www.yx.gov.cn/zjyx/rwfg/201308/t20130801_95685.html"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "重庆万州甘宁镇（故里衣冠冢，主条）",
+                "evidence": "景区明示衣冠冢，1932 年始立碑，后毁再建",
+                "sources": [
+                  "重庆旅游网",
+                  "新浪博客《甘宁墓争议》"
+                ]
+              },
+              {
+                "claim": "湖北阳新富池（重修纪念墓）",
+                "evidence": "地方传说与宋代祠祀传统，1985 年迁建甘宁公园；“富池三月三庙会”为省级非遗",
+                "sources": [
+                  "阳新县政府网"
+                ]
+              },
+              {
+                "claim": "江苏南京直渎山（文献记载）",
+                "evidence": "《景定建康志》引《伏滔记》：“吴将甘宁墓在直渎之下”；《明一统志》同；待考古验证",
+                "sources": [
+                  "《明一统志》（四库本）",
+                  "新浪博客《甘宁墓争议》"
+                ]
+              },
+              {
+                "claim": "四川通江（雍正《四川通志》说）",
+                "evidence": "学者多判不可能（时地属蜀汉、道途悬远）",
+                "sources": [
+                  "新浪博客《甘宁墓争议》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "墓冢位于景区内，1932 年重修立碑，二十世纪六七十年代被毁后乡人再建",
+        "opening_hours": "随景区开放（以景区公告为准）",
+        "ticket": "含于景区门票（以景区公示为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "重庆旅游网（景区地理坐标东经 108°14′、北纬 30°40′，示意点）",
+          "阳新县政府网",
+          "新浪博客《甘宁墓争议》（低权重转引）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0682,
+          28.6555
+        ]
+      },
+      "properties": {
+        "id": "jx-nanchang-lvmengmu",
+        "name": "吕蒙墓",
+        "aliases": [
+          "吕蒙岗遗址",
+          "吕墓岗"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "江西省",
+        "city": "南昌市",
+        "county": "南昌县",
+        "address": "麻丘镇广安村孙家自然村东南吕蒙岗（近瑶湖、抚河故道）",
+        "lat": 28.6555,
+        "lng": 116.0682,
+        "related_people": [
+          "吕蒙"
+        ],
+        "related_events": [
+          "白衣渡江"
+        ],
+        "year": "220",
+        "summary": "吴将吕蒙建安二十四年末（220 年初）病卒于公安，正史不载葬地；旧《南昌县志》载吕蒙墓在广安村孙家村左吕蒙岗、“此墓已废”；1978 年村民曾发现墓室，2017 年岗地经抢救性考古发掘（未确认吕蒙墓），属已毁遗址。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·吕蒙传》",
+            "note": "年四十二，遂卒于内殿（不载葬地）",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷54"
+          },
+          {
+            "text": "旧《南昌县志》",
+            "note": "吕蒙墓位于广安村孙姓村左的吕蒙岗，此墓已废（中新网 2009 转引）",
+            "url": "https://www.chinanews.com.cn/cul/news/2009/03-10/1595969.shtml"
+          },
+          {
+            "text": "《太平御览》引《荆州记》",
+            "note": "元嘉年间石头口掘出吕蒙冢的记载（赤壁说）",
+            "url": "http://www.hbxnzx.gov.cn/wszl/201611/t20161115_1063500.shtml"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "江西南昌麻丘吕蒙岗（方志记载，遗址尚存）",
+                "evidence": "旧《南昌县志》明载且“已废”；1978 年发现墓室、头骨与陶罐；2017 年考古发掘未见确认墓葬",
+                "sources": [
+                  "中新网（2009）",
+                  "2017 年吕蒙岗遗址发掘报道"
+                ]
+              },
+              {
+                "claim": "湖北赤壁—嘉鱼石头口（六朝地志记载）",
+                "evidence": "《荆州记》载元嘉年间掘出吕蒙冢；《太平寰宇记》《元丰九域志》记鄂州吕蒙墓",
+                "sources": [
+                  "咸宁市政协《三国名将与陆口》",
+                  "《元丰九域志》鄂州条"
+                ]
+              },
+              {
+                "claim": "浙江海盐西南三十里",
+                "evidence": "清光绪《海盐县志》“世传有吴大将军吕蒙墓，并且还有庙”",
+                "sources": [
+                  "快懂百科·吕蒙墓（转引县志）"
+                ]
+              },
+              {
+                "claim": "说明：安徽阜南为吕蒙故里（富陂），非墓地",
+                "evidence": "阜南存富陂故城遗址（县保）与吕蒙纪念物，查无吕蒙墓实体记载",
+                "sources": [
+                  "富陂故城条目",
+                  "维基百科·吕蒙"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "原岗地二十世纪七十年代修堤取土夷平；1978 年曾发现墓室（文物散失），2017 年发掘获六朝遗存但未确认吕蒙墓；地表无标识",
+        "opening_hours": "不开放（遗址）",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "中新网（2009）",
+          "2017 年吕蒙岗遗址抢救性发掘报道",
+          "麻丘镇乡级示意坐标（待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.051553,
+          30.79666
+        ]
+      },
+      "properties": {
+        "id": "sc-nanchong-qiaozhoumu",
+        "name": "谯周墓",
+        "aliases": [
+          "汉谯周墓（碑文）",
+          "谯公墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "南充市",
+        "county": "顺庆区",
+        "address": "西山风景区万卷楼景区谯公祠后山（2007 年迁建；旧墓在市工人文化宫）",
+        "lat": 30.79666,
+        "lng": 106.051553,
+        "related_people": [
+          "谯周"
+        ],
+        "related_events": [
+          "仇国论",
+          "蜀汉灭亡"
+        ],
+        "year": "270",
+        "summary": "蜀汉大儒谯周泰始六年（270）卒于洛阳，正史不载葬地；南充墓依方志所记其子归葬说，明代以来数度迁葬，2007 年经市政府批准迁建于西山万卷楼景区谯公祠后山，属迁建纪念性墓。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·谯周传》",
+            "note": "六年秋，为散骑常侍，疾笃不拜，至冬卒（不载葬地）",
+            "url": "https://zh.wikisource.org/zh-hans/三國志/卷42"
+          },
+          {
+            "text": "搜狐《南充谯周墓》",
+            "note": "明嘉靖、万历迁葬沿革；2007 年迁建新墓",
+            "url": "https://www.sohu.com/a/531632091_121123774"
+          }
+        ],
+        "entity_nature": "异地搬迁",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "葬地",
+            "positions": [
+              {
+                "claim": "南充归葬说（方志沿革）",
+                "evidence": "方志称其子谯熙运柩归葬原籍；明嘉靖三十八年（1559）徙城西、四十三年迎归，万历初移县署西北隅",
+                "sources": [
+                  "搜狐《南充谯周墓》"
+                ]
+              },
+              {
+                "claim": "质疑说",
+                "evidence": "正史所载遗嘱仅“勿以朝服加身”，无归葬指示；《谯周墓问疑》对此说提出商榷",
+                "sources": [
+                  "《三国志·蜀书·谯周传》",
+                  "《谯周墓问疑》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "2007 年迁建新墓，碑书“汉谯周墓”；旧墓原在市工人文化宫内",
+        "opening_hours": "随景区开放（以景区公告为准）",
+        "ticket": "景区收费（以景区公示为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志》原文",
+          "搜狐（2025）",
+          "去哪儿 POI GCJ-02 坐标经换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.568745,
+          32.20662
+        ]
+      },
+      "properties": {
+        "id": "sc-guangyuan-jiangweimu",
+        "name": "姜维墓（剑阁）",
+        "aliases": [
+          "剑门关姜维墓",
+          "姜维衣冠冢（剑阁）",
+          "平襄侯祠墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "剑阁县",
+        "address": "剑门关镇剑门关景区内（大剑溪畔，平襄侯祠旁）",
+        "lat": 32.20662,
+        "lng": 105.568745,
+        "related_people": [
+          "姜维"
+        ],
+        "related_events": [
+          "蜀汉灭亡",
+          "钟会之乱"
+        ],
+        "year": "264",
+        "summary": "蜀汉大将军姜维（202—264）于成都之乱被杀，正史不载葬地；剑门关墓为卒地纪念性衣冠冢，明正德年间建平襄侯祠，1936 年修川陕公路迁大剑溪对岸、2010 年再迁建为墓祠合一，1988 年列为广元市第一批文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·姜维传》",
+            "note": "魏将士愤发，杀会及维（不载葬地）",
+            "url": "https://zh.wikisource.org/zh-hans/三國志/卷44"
+          },
+          {
+            "text": "成都市纪委监委《蜀汉名将姜维》",
+            "note": "剑阁姜维墓为广元市第一批市保（1988）；甘谷 1997 年县保",
+            "url": "https://www.ljcd.gov.cn/show/2891-538855.html"
+          },
+          {
+            "text": "兰州晨报《甘川六处姜维墓》",
+            "note": "甘川诸墓并属衣冠冢性质",
+            "url": "http://gansu.gscn.com.cn/system/2019/04/12/012141592.shtml"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "四川广元剑阁剑门关（卒地纪念墓，本条）",
+                "evidence": "1988 年广元市第一批市保；原址金牛古道旁，两度迁建；毗邻明正德始建平襄侯祠",
+                "sources": [
+                  "成都市纪委监委《蜀汉名将姜维》"
+                ]
+              },
+              {
+                "claim": "甘肃甘谷六峰镇姜家庄（故里衣冠冢）",
+                "evidence": "故里说加“葬靴”传说；1997 年县级文保",
+                "sources": [
+                  "兰州晨报（2019）"
+                ]
+              },
+              {
+                "claim": "四川雅安芦山龙尾山（“胆墓”葬胆传说）",
+                "evidence": "2007 年第七批四川省保（7-47）；记者考订倾向衣冠冢",
+                "sources": [
+                  "维基百科·姜维墓"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "墓祠合一的纪念性墓冢，2009 年原址重建平襄侯祠；位于剑门关景区内",
+        "opening_hours": "随剑门关景区开放（以景区公告为准）",
+        "ticket": "含于剑门关景区门票（以景区公示为准）",
+        "visitable": true,
+        "nearby": [
+          "sc-guangyuan-dengaimu",
+          "gs-tianshui-jiangweimu"
+        ],
+        "media": [],
+        "honors": [
+          "广元市文物保护单位（第一批，1988）"
+        ],
+        "data_sources": [
+          "剑阁县文旅资料",
+          "携程 POI 坐标（坐标系未注明，待复核）",
+          "百度百科·姜维墓（剑阁）（低权重交叉核对）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.821236,
+          35.102562
+        ]
+      },
+      "properties": {
+        "id": "sn-weinan-dengaimu",
+        "name": "邓艾墓（蒲城）",
+        "aliases": [
+          "邓太尉墓",
+          "魏邓太尉祠墓（蒲城）"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "陕西省",
+        "city": "渭南市",
+        "county": "蒲城县",
+        "address": "洛滨镇前阿村南（后阿村古称邓家堡）",
+        "lat": 35.102562,
+        "lng": 109.821236,
+        "related_people": [
+          "邓艾"
+        ],
+        "related_events": [
+          "偷渡阴平",
+          "钟会之乱"
+        ],
+        "year": "264",
+        "summary": "魏征西将军邓艾（197—264）被卫瓘遣田续等斩于绵竹西，正史不载葬地；蒲城洛滨镇墓存覆斗形封土与重修《魏邓太尉祠记》碑，邓姓自认后裔守墓成村，1983 年列为蒲城县文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·邓艾传》",
+            "note": "瓘遣田续等讨艾，遇于绵竹西，斩之（不载葬地）",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷28"
+          },
+          {
+            "text": "搜狐《蒲城邓艾墓》",
+            "note": "覆斗形封土、重修祠记碑与守墓传统",
+            "url": "https://www.sohu.com/a/412056334_678980"
+          },
+          {
+            "text": "邓氏宗亲网《三国名将邓艾生前身后事》",
+            "note": "1983 年 7 月蒲城县重点文保（公布文件原件待核）"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "陕西蒲城洛滨镇前阿村（本条）",
+                "evidence": "覆斗形封土、重修《魏邓太尉祠记》碑、邓姓后裔守墓成村；1983 年蒲城县重点文保",
+                "sources": [
+                  "搜狐《蒲城邓艾墓》",
+                  "邓氏宗亲网"
+                ]
+              },
+              {
+                "claim": "四川剑阁北庙乡孤玉山",
+                "evidence": "土冢、青石围砌与“魏征西将军邓艾墓”碑，旁存彰顺王庙",
+                "sources": [
+                  "央广网（2017）",
+                  "《剑阁邓艾墓真伪考》"
+                ]
+              },
+              {
+                "claim": "反证：正史载斩于绵竹西",
+                "evidence": "两处墓均与绵竹无涉，性质属纪念性墓冢",
+                "sources": [
+                  "《三国志·魏书·邓艾传》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "覆斗形封土（现存高约 3.5 米、底周约 10 米），位于农田中，碑刻存",
+        "opening_hours": "以当地公告为准",
+        "ticket": "以当地公告为准",
+        "visitable": true,
+        "nearby": [
+          "sc-guangyuan-dengaimu"
+        ],
+        "media": [],
+        "honors": [
+          "蒲城县文物保护单位（1983）"
+        ],
+        "data_sources": [
+          "搜狐（2021）",
+          "邓氏宗亲网（低权重）",
+          "携程 POI GCJ-02 坐标经换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
         "contributors": []
       }
     }
