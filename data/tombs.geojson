@@ -1,0 +1,868 @@
+{
+  "type": "FeatureCollection",
+  "name": "sanguo-tombs-v0.1",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "note": "三国名人墓 v0.1（12 条）。坐标为 WGS-84；马超墓坐标为 GCJ-02 转换值，标待复核。",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.26061,
+          36.24258
+        ]
+      },
+      "properties": {
+        "id": "hn-anyang-caocaogaoling",
+        "name": "曹操高陵",
+        "aliases": [
+          "安阳高陵",
+          "西高穴曹魏高陵",
+          "高陵"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "河南省",
+        "city": "安阳市",
+        "county": "殷都区",
+        "address": "安丰乡西高穴村",
+        "lat": 36.24258,
+        "lng": 114.26061,
+        "related_people": [
+          "曹操"
+        ],
+        "related_events": [
+          "曹操薄葬遗令"
+        ],
+        "year": "220",
+        "summary": "东汉建安二十五年（220）曹操遗令薄葬于邺城以西的高陵；2009 年西高穴二号墓发掘后经论证认定为曹操墓，2013 年列入第七批全国重点文物保护单位，现建有曹操高陵遗址博物馆。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·武帝纪》",
+            "note": "建安二十五年正月庚子，王崩于洛阳；遗令薄葬"
+          },
+          {
+            "text": "安阳西高穴二号墓考古发掘资料",
+            "note": "河南省文物考古研究所，2009"
+          },
+          {
+            "text": "国家文物局“曹操高陵”考古发现专家论证意见",
+            "note": "2009 年 12 月"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [
+          {
+            "topic": "墓主真伪",
+            "positions": [
+              {
+                "claim": "西高穴二号墓即曹操高陵",
+                "evidence": "墓葬形制、出土“魏武王常所用”石牌与画像石等；2009 年专家论证认定，2010 年入选全国十大考古新发现",
+                "sources": [
+                  "安阳西高穴二号墓考古发掘资料（2009）",
+                  "国家文物局专家论证意见（2009）"
+                ]
+              },
+              {
+                "claim": "墓主身份与石牌真伪存疑",
+                "evidence": "部分学者质疑墓葬年代、石牌来源与“魏武王”称谓，认为证据链不足以确证墓主",
+                "sources": [
+                  "2009—2010 年部分学者公开质疑文章"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "考古遗址与遗址博物馆，墓室本体保护展示",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批）",
+          "曹操高陵遗址博物馆公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.647919,
+          33.125503
+        ]
+      },
+      "properties": {
+        "id": "sn-hanzhong-wuhoumu",
+        "name": "武侯墓",
+        "aliases": [
+          "诸葛亮墓",
+          "诸葛武侯墓"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "陕西省",
+        "city": "汉中市",
+        "county": "勉县",
+        "address": "定军山镇定军山北麓",
+        "lat": 33.125503,
+        "lng": 106.647919,
+        "related_people": [
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮遗命葬定军山"
+        ],
+        "year": "234",
+        "summary": "蜀汉建兴十二年（234）诸葛亮卒于五丈原，遗命葬汉中定军山；墓冢现存，祠庙建筑多为明清以来重建，1996 年列入第四批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·诸葛亮传》",
+            "note": "亮遗命葬汉中定军山，因山为坟，冢足容棺"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "墓冢与祠庙并存，祠庙建筑为明清以来重建",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [
+          "sn-mianxian-machaomu"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第四批，1996）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第四批）",
+          "勉县武侯墓博物馆公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.047028,
+          30.648306
+        ]
+      },
+      "properties": {
+        "id": "sc-chengdu-huiling",
+        "name": "惠陵",
+        "aliases": [
+          "刘备墓",
+          "汉惠陵"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "四川省",
+        "city": "成都市",
+        "county": "武侯区",
+        "address": "武侯祠大街231号成都武侯祠内",
+        "lat": 30.648306,
+        "lng": 104.047028,
+        "related_people": [
+          "刘备"
+        ],
+        "related_events": [
+          "夷陵之战后还葬成都"
+        ],
+        "year": "223",
+        "summary": "蜀汉章武三年（223）刘备崩于永安，灵柩还成都，葬惠陵；陵冢位于成都武侯祠内，与汉昭烈庙、武侯祠同属第一批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·先主传》",
+            "note": "章武三年夏四月癸巳，先主殂于永安宫；五月，梓宫自永安还成都，谥曰昭烈皇帝；秋八月，葬惠陵"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "刘备葬地",
+            "positions": [
+              {
+                "claim": "成都惠陵",
+                "evidence": "《三国志·先主传》明载“葬惠陵”，陵冢历代存于成都武侯祠内",
+                "sources": [
+                  "《三国志·蜀书·先主传》",
+                  "成都武侯祠历代沿革"
+                ]
+              },
+              {
+                "claim": "奉节（永安）说",
+                "evidence": "后世地方说法认为刘备崩于永安、天热难运，或就近葬于奉节一带，但无考古实证",
+                "sources": [
+                  "奉节地方文献与近现代论说"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "陵冢存，祠庙建筑为清代重建",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [
+          "sc-chengdu-wuhouci"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第一批，1961，成都武侯祠，含惠陵）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第一批）",
+          "成都武侯祠博物馆公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）",
+          "坐标为武侯祠建筑群点位"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.83377,
+          32.05113
+        ]
+      },
+      "properties": {
+        "id": "js-nanjing-jiangling",
+        "name": "蒋陵",
+        "aliases": [
+          "孙权墓",
+          "吴王坟",
+          "孙陵岗"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "江苏省",
+        "city": "南京市",
+        "county": "玄武区",
+        "address": "钟山南麓梅花山",
+        "lat": 32.05113,
+        "lng": 118.83377,
+        "related_people": [
+          "孙权",
+          "潘淑"
+        ],
+        "related_events": [
+          "东吴定都建业"
+        ],
+        "year": "252",
+        "summary": "东吴神凤元年（252）孙权卒，葬蒋陵；陵址在钟山南麓梅花山（原名孙陵岗），地面陵园建筑无存，今存墓址标识，1982 年公布为南京市文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·吴主传》",
+            "note": "神凤元年夏四月乙未，权薨，时年七十一，谥曰大皇帝；秋七月，葬蒋陵"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "陵址尚存，地面建筑无存；1957 年曾列江苏省保，1982 年撤销后改列南京市保",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "南京市文物保护单位（1982）"
+        ],
+        "data_sources": [
+          "南京市文物保护单位名录（1982）",
+          "南京市玄武区地名文化遗产名录",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.488889,
+          31.670833
+        ]
+      },
+      "properties": {
+        "id": "ah-maanshan-zhuranmu",
+        "name": "朱然墓",
+        "aliases": [
+          "朱然家族墓地"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "安徽省",
+        "city": "马鞍山市",
+        "county": "雨山区",
+        "address": "雨山街道朱然家族墓地博物馆",
+        "lat": 31.670833,
+        "lng": 118.488889,
+        "related_people": [
+          "朱然"
+        ],
+        "related_events": [
+          "东吴镇守江陵"
+        ],
+        "year": "249",
+        "summary": "东吴左大司马、右军师朱然卒于赤乌十二年（249）；1984 年马鞍山雨山发掘朱然墓，出土名刺、漆木器等，墓主身份明确，2001 年以“朱然家族墓地”列入第五批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·朱然传》",
+            "note": "赤乌十二年卒，权素服举哀"
+          },
+          {
+            "text": "马鞍山朱然墓考古发掘资料",
+            "note": "1984 年发掘，出土木刺、漆器等"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "墓室原址保护，上建朱然家族墓地博物馆",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第五批，2001，朱然家族墓地）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第五批）",
+          "马鞍山朱然家族墓地博物馆公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.47722,
+          34.60861
+        ]
+      },
+      "properties": {
+        "id": "hn-luoyang-guanlin",
+        "name": "关林",
+        "aliases": [
+          "关林庙",
+          "关帝陵",
+          "汉寿亭侯冢"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "洛龙区",
+        "address": "关林街道关林南街",
+        "lat": 34.60861,
+        "lng": 112.47722,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [
+          "关羽首级传洛阳"
+        ],
+        "year": "220",
+        "summary": "相传孙权送关羽首级至洛阳，曹操以王侯礼葬于此；现存“冢、庙、林”合一的明清建筑群，2006 年列入第六批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·关羽传》",
+            "note": "孙权遣将逆击羽，斩羽及子平于临沮；权送羽首于曹公"
+          },
+          {
+            "text": "明万历《重修关王冢庙记》碑",
+            "note": "洛阳县南门外离城十里，有关王大冢，内葬灵首"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "关羽首级葬处",
+            "positions": [
+              {
+                "claim": "洛阳关林",
+                "evidence": "明清碑刻与祠庙沿革均称此处葬关羽首级，明代已认定并建庙",
+                "sources": [
+                  "明万历《重修关王冢庙记》碑",
+                  "关林祠庙沿革"
+                ]
+              },
+              {
+                "claim": "洛阳关庄村关羽墓",
+                "evidence": "洛阳关庄村另存大型封土墓，近现代调查与地方说法认为可能为关羽首级冢",
+                "sources": [
+                  "洛阳关庄村关羽墓调查资料"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "冢、庙、林合一的明清建筑群；冢体历经修缮",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [
+          "hb-dangyang-guanling"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第六批）",
+          "洛阳关林管理处公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.765833,
+          30.843333
+        ]
+      },
+      "properties": {
+        "id": "hb-dangyang-guanling",
+        "name": "关陵",
+        "aliases": [
+          "当阳大王冢",
+          "关羽陵"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "当阳市",
+        "address": "关陵路147号",
+        "lat": 30.843333,
+        "lng": 111.765833,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [
+          "关羽败走麦城"
+        ],
+        "year": "220",
+        "summary": "相传关羽身骸葬于当阳，陵园始建于东汉末年，现存祠庙为明清重建；2006 年列入第六批全国重点文物保护单位。与洛阳关林并称关羽“身、首”分葬之地，属传统说法。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·关羽传》",
+            "note": "斩羽及子平于临沮"
+          },
+          {
+            "text": "当阳关陵明清碑刻与陵园沿革"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "墓冢存，祠庙为明清重建",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [
+          "hn-luoyang-guanlin"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第六批）",
+          "当阳关陵文物管理所公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.18973,
+          31.34545
+        ]
+      },
+      "properties": {
+        "id": "sc-mianzhu-zhugezhanmu",
+        "name": "诸葛瞻父子墓",
+        "aliases": [
+          "诸葛双忠祠",
+          "诸葛瞻诸葛尚墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "德阳市",
+        "county": "绵竹市",
+        "address": "剑南镇茶盘街",
+        "lat": 31.34545,
+        "lng": 104.18973,
+        "related_people": [
+          "诸葛瞻",
+          "诸葛尚"
+        ],
+        "related_events": [
+          "绵竹之战"
+        ],
+        "year": "263",
+        "summary": "景耀六年（263）邓艾入蜀，诸葛瞻、诸葛尚父子战死于绵竹；后人建双忠祠并墓祀，现存清代建筑，2012 年列入第八批四川省文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·诸葛亮传》",
+            "note": "瞻督诸军至涪……战于绵竹，大败，临阵死，时年三十七；尚叹曰……遂赴敌死"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "祠墓合一，山门、拜殿、启圣殿为清代建筑，东西厢房为 5·12 地震后重建",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "四川省文物保护单位（第八批，2012）"
+        ],
+        "data_sources": [
+          "四川省文物保护单位名录（第八批）",
+          "绵竹市文物保护管理所公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.468389,
+          31.290083
+        ]
+      },
+      "properties": {
+        "id": "sc-luojiang-pangtongcimu",
+        "name": "庞统祠墓",
+        "aliases": [
+          "龙凤祠",
+          "庞统墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "德阳市",
+        "county": "罗江区",
+        "address": "白马关镇白马关",
+        "lat": 31.290083,
+        "lng": 104.468389,
+        "related_people": [
+          "庞统"
+        ],
+        "related_events": [
+          "攻雒城中流矢卒"
+        ],
+        "year": "214",
+        "summary": "建安十九年（214）庞统攻雒城时中流矢卒，归葬鹿头山；祠墓现存，祠为清代重建，2006 年列入第六批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·庞统传》",
+            "note": "进围雒县，统率众攻城，为流矢所中，卒，时年三十六"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "墓冢存，祠庙为清代重建",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第六批）",
+          "罗江庞统祠博物馆公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.636215,
+          33.154359
+        ]
+      },
+      "properties": {
+        "id": "sn-mianxian-machaomu",
+        "name": "马超墓",
+        "aliases": [
+          "马超墓祠",
+          "马公祠",
+          "马超庙"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "陕西省",
+        "city": "汉中市",
+        "county": "勉县",
+        "address": "武侯镇继光村108国道旁",
+        "lat": 33.154359,
+        "lng": 106.636215,
+        "related_people": [
+          "马超"
+        ],
+        "related_events": [
+          "马超归蜀"
+        ],
+        "year": "222",
+        "summary": "蜀汉骠骑将军马超卒于章武二年（222）；勉县墓祠存墓冢与明清风格建筑，1992 年列入陕西省第三批省级文物保护单位。成都新都另有马超墓一说，两处并存。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·马超传》",
+            "note": "章武二年卒，时年四十七"
+          },
+          {
+            "text": "陕西省第三批省级文物保护单位名录",
+            "note": "1992 年 4 月 20 日公布"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "马超葬地",
+            "positions": [
+              {
+                "claim": "勉县马超墓祠",
+                "evidence": "墓冢与明清祠宇并存，1992 年列为陕西省文物保护单位，方志与祠庙沿革可溯",
+                "sources": [
+                  "陕西省第三批省级文物保护单位名录",
+                  "勉县马超墓祠沿革"
+                ]
+              },
+              {
+                "claim": "成都新都马超墓",
+                "evidence": "新都现存马超墓冢与祠，地方志与祠墓沿革另有记载",
+                "sources": [
+                  "新都马超墓祠相关方志记载"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "墓冢与明清风格祠宇并存；坐标经 GCJ-02 转换，待实地校准",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [
+          "sn-hanzhong-wuhoumu"
+        ],
+        "media": [],
+        "honors": [
+          "陕西省文物保护单位（第三批，1992）"
+        ],
+        "data_sources": [
+          "陕西省文物保护单位名录（第三批）",
+          "公开地图标注坐标（GCJ-02，已按标准算法转换为 WGS-84）",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.53055,
+          30.598819
+        ]
+      },
+      "properties": {
+        "id": "sc-dayi-zhaoyunmu",
+        "name": "赵云祠墓",
+        "aliases": [
+          "赵云墓",
+          "子龙庙",
+          "顺平侯祠墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "成都市",
+        "county": "大邑县",
+        "address": "晋原镇子龙街",
+        "lat": 30.598819,
+        "lng": 103.53055,
+        "related_people": [
+          "赵云"
+        ],
+        "related_events": [
+          "赵云卒于成都"
+        ],
+        "year": "229",
+        "summary": "赵云卒于建兴七年（229）；大邑子龙祠墓存墓冢，祠为后世重建，正史未载葬地，1996 年列入第四批四川省文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·赵云传》",
+            "note": "建兴七年卒；正史未载葬地"
+          },
+          {
+            "text": "清康熙、道光年间大邑赵子龙祠墓碑记"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "墓冢存，祠庙为后世重建",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "四川省文物保护单位（第四批，1996）"
+        ],
+        "data_sources": [
+          "四川省文物保护单位名录（第四批）",
+          "大邑县文物保护管理所公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.962519,
+          31.579639
+        ]
+      },
+      "properties": {
+        "id": "sc-langzhong-zhangfeimu",
+        "name": "张飞墓",
+        "aliases": [
+          "张桓侯祠",
+          "汉桓侯祠",
+          "阆中张飞庙"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "南充市",
+        "county": "阆中市",
+        "address": "古城西街张桓侯祠内",
+        "lat": 31.579639,
+        "lng": 105.962519,
+        "related_people": [
+          "张飞"
+        ],
+        "related_events": [
+          "张飞遇害"
+        ],
+        "year": "221",
+        "summary": "章武元年（221）张飞为部将张达、范强所杀，身葬阆中、首级传云阳（传统说法）；祠内墓冢存，明清建筑群于 1996 年列入第四批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·张飞传》",
+            "note": "临发，其帐下将张达、范强杀飞，持其首顺流而奔孙权"
+          },
+          {
+            "text": "阆中张桓侯祠明清建筑与祠墓沿革"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "祠内墓冢存，现存明清四合院式建筑群",
+        "opening_hours": "以景区公告为准",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第四批，1996）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第四批）",
+          "阆中张桓侯祠公开资料",
+          "维基百科条目（坐标与保护批次交叉核对）"
+        ],
+        "updated_at": "2026-12-10",
+        "review_status": "已核",
+        "contributors": []
+      }
+    }
+  ]
+}
