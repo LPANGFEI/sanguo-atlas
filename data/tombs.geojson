@@ -229,9 +229,7 @@
         "opening_hours": "以景区公告为准",
         "ticket": "以景区公示为准",
         "visitable": true,
-        "nearby": [
-          "sc-chengdu-wuhouci"
-        ],
+        "nearby": [],
         "media": [],
         "honors": [
           "全国重点文物保护单位（第一批，1961，成都武侯祠，含惠陵）"
@@ -882,7 +880,7 @@
           "鱼山曹植墓"
         ],
         "category": "陵墓",
-        "tier": 2,
+        "tier": 1,
         "province": "山东省",
         "city": "聊城市",
         "county": "东阿县",
@@ -1284,7 +1282,7 @@
           "邙山曹休墓"
         ],
         "category": "陵墓",
-        "tier": 2,
+        "tier": 1,
         "province": "河南省",
         "city": "洛阳市",
         "county": "孟津区",
@@ -1362,7 +1360,7 @@
           "南京五佰村孙吴丁奉家族墓"
         ],
         "category": "陵墓",
-        "tier": 2,
+        "tier": 1,
         "province": "江苏省",
         "city": "南京市",
         "county": "鼓楼区",
