@@ -2,6 +2,8 @@
 
 > 一张尽可能完整、可信、可查的三国遗迹地图 —— 以考据为骨，以地图为形。
 
+**🗺️ 在线舆图：https://lpangfei.github.io/sanguo-atlas/**（push main 自动部署更新）
+
 ## 这是什么
 
 一个**开源的三国遗迹考据地图 / 数据集**。它把散落在全国（及海外）的三国相关实体点位——古战场、城址、陵墓、祠庙、博物馆、名胜——统一收录、分级、标注真伪与证据来源，最终做成一张可查、可看、可走的地图。
@@ -40,6 +42,7 @@
 ```
 sanguo-atlas/
 ├── README.md
+├── .github/workflows/pages.yml # GitHub Pages 自动部署
 ├── docs/
 │   ├── 01-项目构想.md        # 完整决策记录与定位
 │   ├── 02-收录与分级手册.md    # 什么样的点收、怎么定级
@@ -50,6 +53,7 @@ sanguo-atlas/
 ├── data/
 │   ├── sites.example.geojson # 数据示例（单条，含完整字段）
 │   └── sites.csv             # CSV 表头 + 示例行
+├── site/                     # 在线舆图（Leaflet，部署到 GitHub Pages）
 ├── scripts/
 │   └── validate_geojson.py   # 数据校验器（标准库，无依赖）
 ├── CONTRIBUTING.md
