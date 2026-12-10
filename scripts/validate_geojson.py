@@ -46,6 +46,13 @@ MEDIA_TYPES = {"photo", "restoration", "document"}
 # tier=1 只接受原址类实体（docs/03 规则 2）
 TIER1_ENTITY_NATURES = {"原址真迹", "原址重建"}
 TIER1_EVIDENCE_LEVELS = {"A考古实证", "B正史明确"}
+# 规则 2 通道二：C 级方志 + 全国/省级文保，也可定一级
+TIER1_HONOR_KEYWORDS = (
+    "全国重点文物保护单位",
+    "省级文物保护单位",
+    "省文物保护单位",
+    "自治区文物保护单位",
+)
 
 REQUIRED_PROPS = (
     "id",
@@ -231,18 +238,26 @@ def validate_authenticity(p: dict, where: str, report: Report) -> None:
 
     tier = p.get("tier")
 
-    # 规则 2：一级必须高证据 + 原址类实体
+    # 规则 2：一级必须原址类实体，且满足以下之一：
+    #   通道一 A/B 级证据；通道二 C 级方志 + 全国/省级文保
     if tier == 1:
-        if evidence in EVIDENCE_LEVELS and evidence not in TIER1_EVIDENCE_LEVELS:
-            report.error(
-                where,
-                f"tier=1 要求 evidence_level 为 A/B，实际为 {evidence}",
-            )
         if nature in ENTITY_NATURES and nature not in TIER1_ENTITY_NATURES:
             report.error(
                 where,
                 f"tier=1 要求 entity_nature 为原址真迹/原址重建，实际为 {nature}",
             )
+        if evidence in EVIDENCE_LEVELS and evidence not in TIER1_EVIDENCE_LEVELS:
+            honors = p.get("honors")
+            has_high_honor = isinstance(honors, list) and any(
+                any(k in str(h) for k in TIER1_HONOR_KEYWORDS) for h in honors
+            )
+            if not (evidence == "C方志" and has_high_honor):
+                report.error(
+                    where,
+                    "tier=1 要求 evidence_level 为 A/B；或为 C方志 且 honors 含"
+                    "全国/省级文物保护单位"
+                    f"（实际 evidence={evidence}, honors={honors}）",
+                )
 
     # 规则 3：D 级传说最高二级
     if evidence == "D地方传说" and tier == 1:
