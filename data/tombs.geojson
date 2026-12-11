@@ -149,7 +149,8 @@
         "visitable": true,
         "nearby": [
           "sn-mianxian-machaomu",
-          "sn-hanzhong-dingjunshan"
+          "sn-hanzhong-dingjunshan",
+          "sn-hanzhong-wuhouci"
         ],
         "media": [],
         "honors": [
@@ -232,7 +233,9 @@
         "opening_hours": "以景区公告为准",
         "ticket": "以景区公示为准",
         "visitable": true,
-        "nearby": [],
+        "nearby": [
+          "sc-chengdu-wuhouci"
+        ],
         "media": [],
         "honors": [
           "全国重点文物保护单位（第一批，1961，成都武侯祠，含惠陵）"
@@ -2119,7 +2122,8 @@
         "nearby": [
           "sc-guangyuan-dengaimu",
           "gs-tianshui-jiangweimu",
-          "sc-guangyuan-zhaohua"
+          "sc-guangyuan-zhaohua",
+          "sc-guangyuan-jianmenguan"
         ],
         "media": [],
         "honors": [
