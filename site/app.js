@@ -1,7 +1,7 @@
 // 三国遗迹舆图 · 前端
 // 数据来源：仓库 data/ 目录（部署时随站点打包）。新增 GeoJSON 文件后在 DATA_FILES 里加一行即可。
 
-const DATA_FILES = ["data/tombs.geojson"];
+const DATA_FILES = ["data/tombs.geojson", "data/sites.geojson"];
 
 const TIER_COLORS = { 1: "#b3261e", 2: "#c26a12", 3: "#7a7a6d" };
 const TIER_NAMES = { 1: "一级", 2: "二级", 3: "三级" };

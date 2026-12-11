@@ -85,7 +85,9 @@
         "opening_hours": "以景区公告为准",
         "ticket": "以景区公示为准",
         "visitable": true,
-        "nearby": [],
+        "nearby": [
+          "hebei-handan-yecheng"
+        ],
         "media": [],
         "honors": [
           "全国重点文物保护单位（第七批，2013）"
@@ -146,7 +148,8 @@
         "ticket": "以景区公示为准",
         "visitable": true,
         "nearby": [
-          "sn-mianxian-machaomu"
+          "sn-mianxian-machaomu",
+          "sn-hanzhong-dingjunshan"
         ],
         "media": [],
         "honors": [
@@ -292,7 +295,9 @@
         "opening_hours": "以景区公告为准",
         "ticket": "以景区公示为准",
         "visitable": true,
-        "nearby": [],
+        "nearby": [
+          "js-nanjing-shitoucheng"
+        ],
         "media": [],
         "honors": [
           "南京市文物保护单位（1982）"
@@ -443,7 +448,8 @@
         "ticket": "以景区公示为准",
         "visitable": true,
         "nearby": [
-          "hb-dangyang-guanling"
+          "hb-dangyang-guanling",
+          "henan-luoyang-hanweiluoyang"
         ],
         "media": [],
         "honors": [
@@ -508,7 +514,9 @@
         "ticket": "以景区公示为准",
         "visitable": true,
         "nearby": [
-          "hn-luoyang-guanlin"
+          "hn-luoyang-guanlin",
+          "hubei-yichang-changbanpo",
+          "hubei-yichang-maicheng"
         ],
         "media": [],
         "honors": [
@@ -847,7 +855,9 @@
         "opening_hours": "以景区公告为准",
         "ticket": "以景区公示为准",
         "visitable": true,
-        "nearby": [],
+        "nearby": [
+          "sc-nanchong-langzhong"
+        ],
         "media": [],
         "honors": [
           "全国重点文物保护单位（第四批，1996）"
@@ -1400,7 +1410,8 @@
         "ticket": "不适用",
         "visitable": false,
         "nearby": [
-          "js-nanjing-jiangling"
+          "js-nanjing-jiangling",
+          "js-nanjing-shitoucheng"
         ],
         "media": [],
         "honors": [
@@ -2107,7 +2118,8 @@
         "visitable": true,
         "nearby": [
           "sc-guangyuan-dengaimu",
-          "gs-tianshui-jiangweimu"
+          "gs-tianshui-jiangweimu",
+          "sc-guangyuan-zhaohua"
         ],
         "media": [],
         "honors": [
