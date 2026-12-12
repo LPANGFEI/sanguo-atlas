@@ -1,13 +1,13 @@
 {
   "type": "FeatureCollection",
-  "name": "sanguo-tombs-v0.1",
+  "name": "sanguo-tombs-v0.2",
   "crs": {
     "type": "name",
     "properties": {
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国名人墓 v0.1（29 条：一级 17、二级 12；含分条 2、费祎墓 1、一级补缺 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
+  "note": "三国名人墓 v0.2（44 条：一级 18、二级 14、三级 12；含分条 2、费祎墓 1、一级补缺 2、禅陵 1、河南第二批 10、湖北首批 1、湖北第二批 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -974,8 +974,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          117.294011,
-          31.249026
+          117.2941062,
+          31.2493433
         ]
       },
       "properties": {
@@ -992,8 +992,8 @@
         "city": "合肥市",
         "county": "庐江县",
         "address": "庐江县城东，周瑜文化园",
-        "lat": 31.249026,
-        "lng": 117.294011,
+        "lat": 31.2493433,
+        "lng": 117.2941062,
         "related_people": [
           "周瑜"
         ],
@@ -1072,10 +1072,11 @@
         "data_sources": [
           "安徽省人民政府第三批省保通知（1989）",
           "澎湃新闻（2022-07-31）",
-          "高德 POI GCJ-02 坐标经换算（约数，待复核）"
+          "OpenStreetMap（周瑜墓点位，WGS-84）",
+          "OpenStreetMap（周瑜文化园，约 9m 内互证）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -1624,11 +1625,11 @@
         ],
         "data_sources": [
           "兰州晨报（2019）",
-          "携程 POI GCJ-02 坐标经换算（约数，待复核）",
+          "维基共享资源照片坐标（天水市甘谷县姜维墓，WGS-84）",
           "百度百科（低权重交叉核对）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -2038,8 +2039,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          105.568745,
-          32.20662
+          105.56572,
+          32.20884
         ]
       },
       "properties": {
@@ -2056,8 +2057,8 @@
         "city": "广元市",
         "county": "剑阁县",
         "address": "剑门关镇剑门关景区内（大剑溪畔，平襄侯祠旁）",
-        "lat": 32.20662,
-        "lng": 105.568745,
+        "lat": 32.20884,
+        "lng": 105.56572,
         "related_people": [
           "姜维"
         ],
@@ -2131,11 +2132,12 @@
         ],
         "data_sources": [
           "剑阁县文旅资料",
-          "携程 POI 坐标（坐标系未注明，待复核）",
+          "维基数据 Q21017465（姜维墓坐标，WGS-84）",
+          "OpenStreetMap（平襄侯祠，约 60m 内互证）",
           "百度百科·姜维墓（剑阁）（低权重交叉核对）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -2322,7 +2324,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          115.78109,
+          115.78106,
           33.8647
         ]
       },
@@ -2341,7 +2343,7 @@
         "county": "谯城区",
         "address": "魏武大道 1029 号曹腾墓（墓群北侧；墓群分布于魏武大道两侧及城南董园、元宝坑、马园村一带）",
         "lat": 33.8647,
-        "lng": 115.78109,
+        "lng": 115.78106,
         "related_people": [
           "曹腾",
           "曹嵩"
@@ -2391,10 +2393,10 @@
           "第五批全国重点文物保护单位名录",
           "亳州市博物馆/曹操公园公开资料",
           "维基百科（墓群构成与出土文物交叉核对）",
-          "高德地图 POI（曹腾墓，GCJ-02 换算为 WGS-84，待复核）"
+          "维基数据 Q133232717（曹氏家族墓群坐标，WGS-84）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -2470,6 +2472,1237 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.571528,
+          34.335417
+        ]
+      },
+      "properties": {
+        "id": "hn-luoyang-gaopingling",
+        "name": "魏明帝高平陵",
+        "aliases": [
+          "高平陵",
+          "曹叡墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "汝阳县",
+        "address": "大安乡茹店村东南（汝阳工业区茹店村）",
+        "lat": 34.335417,
+        "lng": 112.571528,
+        "related_people": [
+          "曹叡",
+          "郭皇后"
+        ],
+        "related_events": [
+          "高平陵之变"
+        ],
+        "year": "239",
+        "summary": "魏明帝曹叡景初三年（239）崩，葬高平陵；正始十年（249）司马懿趁曹芳谒陵发动高平陵之变。陵冢封土尚存，2013 年列为第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·明帝纪》",
+            "note": "景初三年，葬高平陵",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷03"
+          },
+          {
+            "text": "《晋书·宣帝纪》",
+            "note": "正始十年，司马懿趁帝谒高平陵起兵",
+            "url": "https://zh.wikisource.org/wiki/晉書/卷001"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "魏明帝高平陵，7-0615-2-099",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "陵冢封土尚存，田野可至；保护范围以国保公布为准",
+        "opening_hours": "田野遗址全天（以当地公告为准）",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [
+          "hn-luoyang-shouyangling",
+          "hn-luoyang-gaoyuanling"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013）"
+        ],
+        "data_sources": [
+          "《三国志》原文（维基文库）",
+          "国务院第七批国保通知",
+          "维基百科·高平陵（坐标）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.779914,
+          34.117687
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-huatuomu",
+        "name": "华佗墓",
+        "aliases": [
+          "汉神医华公墓",
+          "许昌华佗墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "苏桥镇石寨村南石梁河西岸",
+        "lat": 34.117687,
+        "lng": 113.779914,
+        "related_people": [
+          "华佗"
+        ],
+        "related_events": [
+          "华佗之死"
+        ],
+        "year": "208",
+        "summary": "许昌城北苏桥镇石寨村的华佗墓，墓前存清乾隆十七年（1752）“汉神医华公墓”碑；2001 年列为第五批全国重点文物保护单位。华佗葬地另有徐州、亳州等说，此处为传统主说之一。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·华佗传》",
+            "note": "华佗之死",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷29"
+          },
+          {
+            "text": "国务院关于公布第五批全国重点文物保护单位的通知",
+            "note": "华佗墓，5-273",
+            "url": "https://zh.wikisource.org/wiki/国务院关于公布第五批全国重点文物保护单位的通知"
+          },
+          {
+            "text": "许昌学院魏晋文化研究所·华佗墓",
+            "note": "位置、市保与修缮",
+            "url": "https://weijinwenhua.xcu.edu.cn/info/1037/1361.htm"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "葬地",
+            "positions": [
+              {
+                "claim": "许昌说：许昌华佗墓，国保第五批，清乾隆碑",
+                "evidence": "地方志与保护名录；墓冢与碑存",
+                "sources": [
+                  "国务院第五批国保通知",
+                  "许昌学院魏晋文化研究所"
+                ]
+              },
+              {
+                "claim": "徐州说：华佗头颅葬彭城",
+                "evidence": "徐州华佗墓地方传说",
+                "sources": [
+                  "徐州华佗墓资料"
+                ]
+              },
+              {
+                "claim": "亳州说：华佗故里亳州有华佗庵/纪念墓",
+                "evidence": "纪念性遗迹，非考古确认墓葬",
+                "sources": [
+                  "亳州华佗庵资料"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "墓冢存，墓园有碑与祠；开放以现场公告为准",
+        "opening_hours": "以现场公告为准",
+        "ticket": "免费（以现场公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第五批，2001）"
+        ],
+        "data_sources": [
+          "国务院第五批国保通知",
+          "许昌学院魏晋文化研究所",
+          "维基共享资源照片坐标（WGS-84）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.43582,
+          35.36315
+        ]
+      },
+      "properties": {
+        "id": "hn-jiaozuo-chanling",
+        "name": "汉献帝禅陵",
+        "aliases": [
+          "禅陵",
+          "献帝陵"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "河南省",
+        "city": "焦作市",
+        "county": "修武县",
+        "address": "七贤镇古汉村南（方庄镇古汉村南）",
+        "lat": 35.36315,
+        "lng": 113.43582,
+        "related_people": [
+          "汉献帝",
+          "曹皇后"
+        ],
+        "related_events": [
+          "汉魏禅代",
+          "禅陵"
+        ],
+        "year": "220",
+        "summary": "汉献帝刘协建安二十五年（220）崩，以汉天子礼仪葬禅陵，与曹皇后合葬；陵冢封土存，是东汉十二帝陵中唯一不在洛阳附近者。2013 年列为第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《后汉书·献帝纪》",
+            "note": "八月壬申，以汉天子礼仪葬于禅陵",
+            "url": "http://www.guoxue123.com/shibu/0101/00hhs/009.htm"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "汉献帝禅陵，7-0615-2-099",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          },
+          {
+            "text": "维基百科·汉禅陵",
+            "note": "位置、合葬与坐标",
+            "url": "https://zh.wikipedia.org/zh-cn/漢禪陵"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "与许昌愍帝陵关系",
+            "positions": [
+              {
+                "claim": "禅陵为汉献帝与曹皇后合葬真身陵",
+                "evidence": "《后汉书》载葬禅陵；国保第七批",
+                "sources": [
+                  "《后汉书·献帝纪》",
+                  "国务院第七批国保通知"
+                ]
+              },
+              {
+                "claim": "许昌愍帝陵为献帝衣冠冢",
+                "evidence": "许昌市保；地方志称衣冠冢",
+                "sources": [
+                  "许昌市建安区三国文物古迹保护材料"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "陵冢封土存，陵园可至；保护范围以国保公布为准",
+        "opening_hours": "以现场公告为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-jiaozuo-shanyang"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013）"
+        ],
+        "data_sources": [
+          "《后汉书》原文（国学网）",
+          "国务院第七批国保通知",
+          "维基数据 Q15902145（汉禅陵坐标，WGS-84）",
+          "OpenStreetMap（汉献帝禅陵公园，约 15m 内互证）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.018,
+          33.985
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-minling",
+        "name": "愍帝陵",
+        "aliases": [
+          "献帝陵（许昌）",
+          "愍陵"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "张潘镇政府院内",
+        "lat": 33.985,
+        "lng": 114.018,
+        "related_people": [
+          "汉献帝"
+        ],
+        "related_events": [
+          "衣冠冢祭祀"
+        ],
+        "year": "220",
+        "summary": "许昌市建安区张潘镇政府院内的愍帝陵，又称献帝陵，为汉献帝刘协衣冠冢；陵称“愍”用蜀汉谥号，与焦作修武禅陵（真身合葬陵）区分。2009 年列为许昌市文物保护单位。",
+        "sources": [
+          {
+            "text": "百度百科·愍帝陵",
+            "note": "衣冠冢、位置与市保",
+            "url": "https://baike.baidu.com/item/愍帝陵/10975627"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "愍帝陵列入市保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          },
+          {
+            "text": "许昌：守护千年文脉（2026-11）",
+            "note": "愍帝陵修缮",
+            "url": "https://www.xuchang.gov.cn/zjxc/005010/20261123/d0245dc5-911d-4f3e-b389-0d0b07400d19.html"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "陵墓性质",
+            "positions": [
+              {
+                "claim": "许昌愍帝陵为汉献帝衣冠冢",
+                "evidence": "地方志与市保资料",
+                "sources": [
+                  "百度百科·愍帝陵",
+                  "许昌市建安区三国文物古迹保护材料"
+                ]
+              },
+              {
+                "claim": "真身陵为焦作修武禅陵",
+                "evidence": "《后汉书》载葬禅陵；禅陵为国保",
+                "sources": [
+                  "《后汉书·献帝纪》",
+                  "国务院第七批国保通知"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "衣冠冢封土存，位于镇政府院内；2026 年修缮",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-xuchang-xudu",
+          "henan-xuchang-zhanggongci"
+        ],
+        "media": [],
+        "honors": [
+          "许昌市文物保护单位（2009）"
+        ],
+        "data_sources": [
+          "百度百科·愍帝陵",
+          "许昌市建安区三国文物古迹保护材料",
+          "示意坐标（张潘镇政府院内，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.03,
+          33.99
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-fuwanmu",
+        "name": "伏完墓",
+        "aliases": [
+          "伏完墓（许昌）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "张潘镇刘庄村东",
+        "lat": 33.99,
+        "lng": 114.03,
+        "related_people": [
+          "伏完",
+          "伏寿"
+        ],
+        "related_events": [
+          "伏皇后之狱"
+        ],
+        "year": "",
+        "summary": "许昌市建安区张潘镇刘庄村东的伏完墓，封土高约 2 米；伏完为汉献帝伏皇后之父，建安十九年（214）伏氏之狱后被诛。墓为建安区文物保护单位。",
+        "sources": [
+          {
+            "text": "河南旅游资讯网：许昌的三国名人墓葬地",
+            "note": "伏完墓位置与封土",
+            "url": "http://www.hnta.cn:888/Info/rwgs/49462.html"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "伏完墓列入区保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          },
+          {
+            "text": "许昌：守护千年文脉（2026-11）",
+            "note": "伏完墓修缮",
+            "url": "https://www.xuchang.gov.cn/zjxc/005010/20261123/d0245dc5-911d-4f3e-b389-0d0b07400d19.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "与伏皇后墓区分",
+            "positions": [
+              {
+                "claim": "伏完墓在张潘镇刘庄村东",
+                "evidence": "封土高约 2 米；区保名录",
+                "sources": [
+                  "河南旅游资讯网",
+                  "许昌市建安区三国文物古迹保护材料"
+                ]
+              },
+              {
+                "claim": "伏皇后墓在冢刘村东北，为另一处墓葬",
+                "evidence": "墓高约 10 米，冢前有二皇子墓",
+                "sources": [
+                  "百度百科·伏皇后墓"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "封土存，高约 2 米；2026 年修缮",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-xuchang-xudu"
+        ],
+        "media": [],
+        "honors": [
+          "许昌市建安区文物保护单位（区级）"
+        ],
+        "data_sources": [
+          "河南旅游资讯网",
+          "许昌市建安区三国文物古迹保护材料",
+          "示意坐标（张潘镇刘庄村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.05,
+          33.982
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-xuhuangmu",
+        "name": "徐晃墓",
+        "aliases": [
+          "徐晃墓（许昌）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "张潘镇城角徐村东北约 1 公里",
+        "lat": 33.982,
+        "lng": 114.05,
+        "related_people": [
+          "徐晃"
+        ],
+        "related_events": [
+          "樊城之战",
+          "曹魏开国"
+        ],
+        "year": "227",
+        "summary": "许昌市建安区张潘镇城角徐村东北的徐晃墓，现存封土高约 3 米、占地约 400 平方米；徐晃为曹魏名将，官至右将军，太和元年（227）卒。墓为建安区文物保护单位。",
+        "sources": [
+          {
+            "text": "河南旅游资讯网：许昌的三国名人墓葬地",
+            "note": "徐晃墓位置与封土",
+            "url": "http://www.hnta.cn:888/Info/rwgs/49462.html"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "徐晃墓列入区保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          },
+          {
+            "text": "Trip.com·徐晃墓",
+            "note": "位置与现状",
+            "url": "https://tw.trip.com/travel-guide/attraction/xuchang/tomb-of-xu-huang-24599215/"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "封土存，高约 3 米；2026 年修缮",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-xuchang-xudu"
+        ],
+        "media": [],
+        "honors": [
+          "许昌市建安区文物保护单位（区级）"
+        ],
+        "data_sources": [
+          "河南旅游资讯网",
+          "许昌市建安区三国文物古迹保护材料",
+          "示意坐标（城角徐村东北，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.015,
+          34.067
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-maojiamu",
+        "name": "毛玠墓",
+        "aliases": [
+          "毛玠墓（许昌）",
+          "毛承相墓"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "五女店镇毛王村金龟岗",
+        "lat": 34.067,
+        "lng": 114.015,
+        "related_people": [
+          "毛玠"
+        ],
+        "related_events": [
+          "屯田策",
+          "曹魏选举"
+        ],
+        "year": "216",
+        "summary": "许昌市建安区五女店镇毛王村的毛玠墓，又称毛承相墓；毛玠为曹操谋臣，首倡“奉天子以令不臣”与屯田，建安二十一年（216）卒。墓冢曾平毁，现存墓碑与标识，为建安区文物保护单位。",
+        "sources": [
+          {
+            "text": "百度百科·毛墓",
+            "note": "毛玠墓位置与墓冢平毁",
+            "url": "https://baike.baidu.com/item/毛墓/10975646"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "毛玠墓列入区保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "墓冢曾平毁，现存墓碑/标识于农田",
+        "opening_hours": "田野，全天可至",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "许昌市建安区文物保护单位（区级）"
+        ],
+        "data_sources": [
+          "百度百科·毛墓",
+          "许昌市建安区三国文物古迹保护材料",
+          "示意坐标（五女店镇毛王村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.845,
+          34.091
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-jiaxumu",
+        "name": "贾诩墓",
+        "aliases": [
+          "贾诩墓（许昌）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "尚集镇岗朱社区岗王村东（新元街道）",
+        "lat": 34.091,
+        "lng": 113.845,
+        "related_people": [
+          "贾诩"
+        ],
+        "related_events": [
+          "曹丕立嗣",
+          "曹魏开国"
+        ],
+        "year": "223",
+        "summary": "许昌市建安区岗朱社区岗王村东的贾诩墓，冢高约 10 米、占地约 3000 平方米；贾诩为曹魏太尉，黄初四年（223）卒。墓为建安区文物保护单位。",
+        "sources": [
+          {
+            "text": "百度百科·贾诩墓",
+            "note": "位置、封土与区保",
+            "url": "https://baike.baidu.com/item/贾诩墓/10975681"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "贾诩墓列入区保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          },
+          {
+            "text": "许昌日报：许昌贾姓源自何处",
+            "note": "贾诩墓在岗朱社区岗王村东",
+            "url": "http://www.21xc.com/content/202207/05/c493489.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "封土存，高约 10 米；曾被盗",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "许昌市建安区文物保护单位（区级）"
+        ],
+        "data_sources": [
+          "百度百科·贾诩墓",
+          "许昌市建安区三国文物古迹保护材料",
+          "示意坐标（岗朱社区岗王村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.75,
+          34.08
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-xiahouyuanmu",
+        "name": "夏侯渊墓",
+        "aliases": [
+          "夏侯渊墓（许昌）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "河街乡贺庄村北（油库院内）",
+        "lat": 34.08,
+        "lng": 113.75,
+        "related_people": [
+          "夏侯渊"
+        ],
+        "related_events": [
+          "定军山之战"
+        ],
+        "year": "219",
+        "summary": "许昌市建安区河街乡贺庄村北的夏侯渊墓，封土高约 10 米；夏侯渊建安二十四年（219）战死于定军山，许昌墓传统上被视为衣冠冢/纪念墓。墓为许昌市文物保护单位。",
+        "sources": [
+          {
+            "text": "百度百科·夏侯渊墓",
+            "note": "位置、封土与市保",
+            "url": "https://baike.baidu.com/item/夏侯渊墓/7767248"
+          },
+          {
+            "text": "河南旅游资讯网：许昌的三国名人墓葬地",
+            "note": "夏侯渊墓位置",
+            "url": "http://www.hnta.cn:888/Info/rwgs/49462.html"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "夏侯渊墓列入市保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "衣冠冢/真墓",
+            "positions": [
+              {
+                "claim": "许昌夏侯渊墓为衣冠冢/纪念墓",
+                "evidence": "夏侯渊战死定军山；许昌墓为后人纪念",
+                "sources": [
+                  "搜狐《定军山一役夏侯渊死在汉中，为何墓地却在许昌》"
+                ]
+              },
+              {
+                "claim": "墓冢封土与墓碑存，传统称夏侯渊墓",
+                "evidence": "封土高约 10 米，2012 年重立墓碑；市保",
+                "sources": [
+                  "百度百科·夏侯渊墓"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "封土存，高约 10 米，位于油库院内；参观以现场为准",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "许昌市文物保护单位（批次待核）"
+        ],
+        "data_sources": [
+          "百度百科·夏侯渊墓",
+          "河南旅游资讯网",
+          "示意坐标（河街乡贺庄村北，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.03,
+          33.98
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-xilvmu",
+        "name": "郄虑墓",
+        "aliases": [
+          "郄虑墓（许昌）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "张潘镇郄庄",
+        "lat": 33.98,
+        "lng": 114.03,
+        "related_people": [
+          "郄虑"
+        ],
+        "related_events": [
+          "曹操御史大夫"
+        ],
+        "year": "",
+        "summary": "许昌市建安区张潘镇郄庄的郄虑墓，东汉墓；郄虑（郗虑）为汉献帝御史大夫、曹操阵营重臣。墓为许昌市文物保护单位（2017 第四批）。",
+        "sources": [
+          {
+            "text": "许昌市第四批文物保护单位名单",
+            "note": "郄虑墓，东汉，张潘镇郄庄",
+            "url": "https://www.xuchang.gov.cn/upload/2017/04/18/20170418110741829.pdf"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "郄虑墓列入市保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "墓冢/保护范围以市保公布为准",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-xuchang-xudu"
+        ],
+        "media": [],
+        "honors": [
+          "许昌市文物保护单位（2017 第四批）"
+        ],
+        "data_sources": [
+          "许昌市第四批市保名单",
+          "许昌市建安区三国文物古迹保护材料",
+          "示意坐标（张潘镇郄庄，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.78,
+          34.1
+        ]
+      },
+      "properties": {
+        "id": "hn-xuchang-matengmu",
+        "name": "马腾墓",
+        "aliases": [
+          "马腾墓（许昌）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "苏桥镇中许村（冢许村）",
+        "lat": 34.1,
+        "lng": 113.78,
+        "related_people": [
+          "马腾",
+          "马超"
+        ],
+        "related_events": [
+          "马腾入朝",
+          "马超起兵"
+        ],
+        "year": "212",
+        "summary": "许昌市建安区苏桥镇中许村的马腾墓，冢高约两丈、占地半亩；马腾建安十七年（212）被曹操诛杀，葬地有许昌说。墓为许昌市文物保护单位（2017 第四批）。",
+        "sources": [
+          {
+            "text": "百度百科·马腾墓",
+            "note": "位置、封土与市保",
+            "url": "https://baike.baidu.com/item/马腾墓/8734063"
+          },
+          {
+            "text": "许昌市第四批文物保护单位名单",
+            "note": "马腾墓，东汉，苏桥镇冢许村",
+            "url": "https://www.xuchang.gov.cn/upload/2017/04/18/20170418110741829.pdf"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "马腾墓列入市保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "葬地/墓主",
+            "positions": [
+              {
+                "claim": "许昌苏桥镇中许村有马腾墓",
+                "evidence": "封土与市保名录；地方传统",
+                "sources": [
+                  "百度百科·马腾墓",
+                  "许昌市第四批市保名单"
+                ]
+              },
+              {
+                "claim": "马腾死地与葬地记载简略，另有异说",
+                "evidence": "《三国志》载马腾被杀，葬地未详",
+                "sources": [
+                  "《三国志·蜀书·马超传》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "封土存，高约两丈；保护范围以市保公布为准",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "许昌市文物保护单位（2017 第四批）"
+        ],
+        "data_sources": [
+          "百度百科·马腾墓",
+          "许昌市第四批市保名单",
+          "示意坐标（苏桥镇中许村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.55,
+          34.72
+        ]
+      },
+      "properties": {
+        "id": "hn-kaifeng-caiyongmu",
+        "name": "蔡邕墓",
+        "aliases": [
+          "蔡邕墓（开封）",
+          "蔡中郎墓"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "河南省",
+        "city": "开封市",
+        "county": "祥符区",
+        "address": "陈留镇三里桃花洞村（开封县旧称）",
+        "lat": 34.72,
+        "lng": 114.55,
+        "related_people": [
+          "蔡邕",
+          "蔡文姬"
+        ],
+        "related_events": [
+          "熹平石经",
+          "董卓之乱"
+        ],
+        "year": "192",
+        "summary": "开封市祥符区陈留镇三里桃花洞村的蔡邕墓，相传为东汉蔡邕葬处；蔡邕初平三年（192）死于狱中。墓于 1986 年列为开封县文物保护单位，杞县、尉氏等地另有墓说。",
+        "sources": [
+          {
+            "text": "百度百科·开封蔡邕墓",
+            "note": "位置、县保与多地说",
+            "url": "https://baike.baidu.com/item/开封蔡邕墓/16586827"
+          },
+          {
+            "text": "维基百科·蔡邕",
+            "note": "生平与籍贯",
+            "url": "https://zh.wikipedia.org/zh-cn/蔡邕"
+          },
+          {
+            "text": "朱绍侯：蔡邕故里探源",
+            "note": "蔡邕墓文献梳理",
+            "url": "https://www.aisixiang.com/data/190626.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "葬地",
+            "positions": [
+              {
+                "claim": "开封陈留镇三里桃花洞村说",
+                "evidence": "1986 年开封县保；建国前有蔡氏后人祭祀与墓碑",
+                "sources": [
+                  "百度百科·开封蔡邕墓"
+                ]
+              },
+              {
+                "claim": "杞县、尉氏等地另有墓说",
+                "evidence": "地方志与蔡邕故里研究并存",
+                "sources": [
+                  "朱绍侯：蔡邕故里探源"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "墓址/墓碑存疑，封土现状待核",
+        "opening_hours": "以现场为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "开封县文物保护单位（1986）"
+        ],
+        "data_sources": [
+          "百度百科·开封蔡邕墓",
+          "朱绍侯：蔡邕故里探源",
+          "示意坐标（陈留镇三里桃花洞村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.2735,
+          30.557559
+        ]
+      },
+      "properties": {
+        "id": "hb-wuhan-lusumu",
+        "name": "鲁肃墓",
+        "aliases": [
+          "汉阳鲁肃墓",
+          "龟山鲁肃墓"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "武汉市",
+        "county": "汉阳区",
+        "address": "龟山公园内（龟山东侧/南腰）",
+        "lat": 30.557559,
+        "lng": 114.2735,
+        "related_people": [
+          "鲁肃"
+        ],
+        "related_events": [],
+        "year": "217",
+        "summary": "三国吴名将鲁肃墓，位于汉阳龟山。1955 年建长江大桥时迁至龟山南腰，现为衣冠冢；清嘉庆年间重修，同治六年（1867）立碑。2011 年列入第五批武汉市文物保护单位。与岳阳鲁肃墓并列，不合并。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·鲁肃传》",
+            "note": "建安二十二年卒，时年四十六",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷54"
+          },
+          {
+            "text": "清同治六年鲁肃墓碑",
+            "note": "汉阳龟山墓址沿革"
+          }
+        ],
+        "entity_nature": "异地搬迁",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "衣冠冢；1955 年迁至龟山南腰；清同治六年墓碑",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hn-yueyang-lusumu"
+        ],
+        "media": [],
+        "honors": [
+          "武汉市文物保护单位（第五批，2011）"
+        ],
+        "data_sources": [
+          "武汉市文物保护单位名录（第五批）",
+          "高德 POI 鲁肃墓（GCJ-02→WGS-84，约数）",
+          "汉阳区龟山公园公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.925217,
+          30.700068
+        ]
+      },
+      "properties": {
+        "id": "hb-dangyang-zhoucangmu",
+        "name": "周仓墓",
+        "aliases": [
+          "周仓坟",
+          "周仓庙"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "当阳市",
+        "address": "两河镇",
+        "lat": 30.700068,
+        "lng": 111.925217,
+        "related_people": [
+          "周仓",
+          "关羽"
+        ],
+        "related_events": [
+          "关羽败走麦城"
+        ],
+        "year": "220",
+        "summary": "相传关羽部将周仓于麦城殉难后葬此；周仓不见于正史，为后世小说、戏曲人物。现存墓、亭、庙为 1997 年重修，墓前有清同治七年（1868）「汉武烈侯周将军讳仓之墓」碑。",
+        "sources": [
+          {
+            "text": "《三国演义》",
+            "note": "周仓为关羽贴身随从，关羽败亡后自刎殉难，属演义情节"
+          },
+          {
+            "text": "清同治七年周仓墓碑",
+            "note": "碑题「汉武烈侯周将军讳仓之墓」"
+          },
+          {
+            "text": "宜昌市文物保护单位名录",
+            "note": "周仓墓，宜昌市保（批次待核）"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "墓、亭、庙三重建筑；1997 年重修；清同治七年碑",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hb-dangyang-guanling",
+          "hubei-yichang-maicheng",
+          "hubei-yichang-micheng"
+        ],
+        "media": [],
+        "honors": [
+          "宜昌市文物保护单位（批次待核）"
+        ],
+        "data_sources": [
+          "宜昌市文物保护单位名录",
+          "OpenStreetMap 两河镇（WGS-84，示意点）",
+          "当阳市两河镇公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.269641,
+          30.55574
+        ]
+      },
+      "properties": {
+        "id": "hb-wuhan-mihengmu",
+        "name": "祢衡墓",
+        "aliases": [
+          "汉阳祢衡墓",
+          "鹦鹉洲祢衡墓"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "武汉市",
+        "county": "汉阳区",
+        "address": "龟山南麓园丁园（莲花湖公园西北/长江大桥引桥下）",
+        "lat": 30.55574,
+        "lng": 114.269641,
+        "related_people": [
+          "祢衡",
+          "黄祖"
+        ],
+        "related_events": [
+          "祢衡作鹦鹉赋",
+          "祢衡被杀"
+        ],
+        "year": "198",
+        "summary": "东汉末名士祢衡墓。祢衡因作《鹦鹉赋》闻名，建安三年（198）为黄祖所杀，原葬汉阳鹦鹉洲；原墓文革期间被毁，现址新建衣冠冢，1983 年列入武汉市第二批文物保护单位。",
+        "sources": [
+          {
+            "text": "《后汉书·文苑传·祢衡》",
+            "note": "祢衡作《鹦鹉赋》，后为黄祖所杀"
+          },
+          {
+            "text": "武汉市文物保护单位名录（第二批，1983）",
+            "note": "祢衡墓，古建筑及历史纪念建筑物"
+          }
+        ],
+        "entity_nature": "异地搬迁",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "衣冠冢；原鹦鹉洲墓毁后新建；龟山南麓",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hb-wuhan-lusumu",
+          "hubei-wuhan-huanghelou",
+          "hubei-wuhan-zhuodaoquan"
+        ],
+        "media": [],
+        "honors": [
+          "武汉市文物保护单位（第二批，1983）"
+        ],
+        "data_sources": [
+          "武汉市文物保护单位名录（第二批）",
+          "OpenStreetMap 祢衡墓（WGS-84）",
+          "汉阳区公开资料",
+          "OpenStreetMap 祢衡墓（WGS-84，tourism=attraction）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     }

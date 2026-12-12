@@ -8,7 +8,8 @@ const TIER_NAMES = { 1: "一级", 2: "二级", 3: "三级" };
 
 const FACTION_BY_PERSON = {
   曹操: "wei", 曹丕: "wei", 曹植: "wei", 曹休: "wei", 曹腾: "wei", 曹嵩: "wei",
-  司马懿: "wei", 邓艾: "wei",
+  曹叡: "wei", 司马懿: "wei", 邓艾: "wei",
+  徐晃: "wei", 毛玠: "wei", 贾诩: "wei", 夏侯渊: "wei", 郄虑: "wei",
   诸葛亮: "shu", 刘备: "shu", 关羽: "shu", 张飞: "shu", 赵云: "shu", 马超: "shu",
   庞统: "shu", 姜维: "shu", 诸葛瞻: "shu", 谯周: "shu", 费祎: "shu",
   孙权: "wu", 朱然: "wu", 周瑜: "wu", 鲁肃: "wu", 丁奉: "wu", 甘宁: "wu",
@@ -461,7 +462,7 @@ function updateFactionChips() {
 
 function updateStats() {
   if (!themeMode) {
-    statsEl.textContent = `v0.1 · ${allFeatures.length} 个点位 · 数据持续核实中`;
+    statsEl.textContent = `v0.2 · ${allFeatures.length} 个点位 · 数据持续核实中`;
     return;
   }
   const { tombs, counts } = tombStats();

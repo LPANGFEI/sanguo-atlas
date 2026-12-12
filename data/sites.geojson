@@ -1,13 +1,13 @@
 {
   "type": "FeatureCollection",
-  "name": "sanguo-sites-v0.1",
+  "name": "sanguo-sites-v0.2",
   "crs": {
     "type": "name",
     "properties": {
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国城址/遗址 v0.1（46 条：城址/古战场/祠庙/博物馆/运兵道/补遗，含第二梯队与专题馆）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、review_status=待复核。",
+  "note": "三国城址/遗址 v0.2（85 条：一级 31、二级 36、三级 18；含城址/古战场/祠庙/博物馆/运兵道/补遗/湖北首批 9/湖北第二批 12）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、review_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -716,11 +716,12 @@
         ],
         "data_sources": [
           "国家历史文化名城名录（第二批）",
-          "维基数据（坐标，待校核）",
+          "维基数据 Q21018339（阆中古城古建筑群坐标，WGS-84）",
+          "OpenStreetMap（中天楼，约 19m 内互证）",
           "阆中市政府保护名录"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -937,8 +938,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          114.895687,
-          30.402485
+          114.88788,
+          30.40518
         ]
       },
       "properties": {
@@ -955,8 +956,8 @@
         "city": "鄂州市",
         "county": "鄂城区",
         "address": "武昌大道南面、江家东巷西侧一带（东起凤凰路，西迄熊家巷，北抵长江）",
-        "lat": 30.402485,
-        "lng": 114.895687,
+        "lat": 30.40518,
+        "lng": 114.88788,
         "related_people": [
           "孙权"
         ],
@@ -1025,11 +1026,11 @@
         ],
         "data_sources": [
           "全国重点文物保护单位名录（第七批）",
-          "Trip.com POI 坐标（坐标系未注明，待复核）",
+          "维基数据 Q133306164（吴王城遗址坐标，WGS-84）",
           "鄂州市博物馆"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -1038,8 +1039,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          117.877226,
-          34.117614
+          117.8727,
+          34.13368
         ]
       },
       "properties": {
@@ -1056,8 +1057,8 @@
         "city": "徐州市",
         "county": "睢宁县",
         "address": "古邳镇（下邳村、刘庄村一带；汉大城在镇区东北）",
-        "lat": 34.117614,
-        "lng": 117.877226,
+        "lat": 34.13368,
+        "lng": 117.8727,
         "related_people": [
           "吕布",
           "曹操",
@@ -1129,11 +1130,11 @@
         ],
         "data_sources": [
           "全国重点文物保护单位名录（第八批）",
-          "OpenStreetMap（古邳镇区节点，示意坐标，待复核）",
+          "维基数据 Q133309287（下邳故城遗址坐标，WGS-84）",
           "《东南文化》2022 年第 4 期简报"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -1245,8 +1246,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.6191,
-          29.8848
+          113.61911,
+          29.88469
         ]
       },
       "properties": {
@@ -1263,8 +1264,8 @@
         "city": "咸宁市",
         "county": "赤壁市",
         "address": "赤壁镇石头口村赤壁山矶头临江崖壁（三国赤壁古战场景区）",
-        "lat": 29.8848,
-        "lng": 113.6191,
+        "lat": 29.88469,
+        "lng": 113.61911,
         "related_people": [
           "周瑜",
           "黄盖",
@@ -1346,10 +1347,11 @@
         "data_sources": [
           "全国重点文物保护单位名录（第七批）",
           "湖北省文旅厅省保名录",
-          "坐标由 GCJ-02 读数换算（约数，待复核）"
+          "维基数据 Q133306985（赤壁摩崖石刻坐标，WGS-84）",
+          "OpenStreetMap（赤壁之战古战场，约 80m 内互证）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -1572,7 +1574,7 @@
           "虎牙滩"
         ],
         "category": "遗址",
-        "tier": 2,
+        "tier": 3,
         "province": "湖北省",
         "city": "宜昌市",
         "county": "猇亭区",
@@ -1650,9 +1652,10 @@
         "data_sources": [
           "宜昌市文旅局 A 级景区名录",
           "宜昌市文物保护单位名录",
-          "坐标取省保保护范围中心点（坐标系未注明，待复核）"
+          "坐标取省保保护范围中心点（坐标系未注明，待复核）",
+          "2026-12-12 复核：仿古新建且景区闭园，按「仿古新建不进入二级」降为三级"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-12",
         "review_status": "待复核",
         "contributors": []
       }
@@ -2051,8 +2054,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          105.9836,
-          34.9962
+          105.9836054,
+          34.9961747
         ]
       },
       "properties": {
@@ -2069,8 +2072,8 @@
         "city": "天水市",
         "county": "秦安县",
         "address": "陇城镇（凤尾山腰街亭古战场遗址纪念广场）",
-        "lat": 34.9962,
-        "lng": 105.9836,
+        "lat": 34.9961747,
+        "lng": 105.9836054,
         "related_people": [
           "马谡",
           "张郃",
@@ -2150,10 +2153,10 @@
         "data_sources": [
           "秦安县政府",
           "中国甘肃网（2020）",
-          "OpenStreetMap（纪念广场坐标）"
+          "OpenStreetMap（街亭古战场遗址纪念广场，WGS-84）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -2572,8 +2575,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          112.501284,
-          32.981343
+          112.50157778,
+          32.98019167
         ]
       },
       "properties": {
@@ -2590,8 +2593,8 @@
         "city": "南阳市",
         "county": "卧龙区",
         "address": "卧龙路 766 号（卧龙岗）",
-        "lat": 32.981343,
-        "lng": 112.501284,
+        "lat": 32.98019167,
+        "lng": 112.50157778,
         "related_people": [
           "诸葛亮",
           "刘备"
@@ -2660,10 +2663,11 @@
         "data_sources": [
           "全国重点文物保护单位名录（第四批）",
           "南阳武侯祠官网",
-          "坐标由 GCJ-02 读数换算（约数，待复核）"
+          "维基数据 Q11123828（南阳武侯祠坐标，WGS-84）",
+          "OpenStreetMap（关张殿等祠内 POI，约 50m 内互证）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -2770,8 +2774,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          112.1921,
-          30.3519
+          112.1920695,
+          30.3519477
         ]
       },
       "properties": {
@@ -2788,8 +2792,8 @@
         "city": "荆州市",
         "county": "荆州区",
         "address": "荆州古城老南门内（爱民路，关帝庙广场）",
-        "lat": 30.3519,
-        "lng": 112.1921,
+        "lat": 30.3519477,
+        "lng": 112.1920695,
         "related_people": [
           "关羽"
         ],
@@ -2872,11 +2876,11 @@
         "data_sources": [
           "万历《荆州志》考述",
           "湖北省文旅厅（2022）",
-          "坐标由 GCJ-02 读数换算（约数，待复核）",
+          "OpenStreetMap（荆州关帝庙 POI，WGS-84）",
           "保护级别经查省保名录无此条，市区级名录待核"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -2885,8 +2889,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.57,
-          31.0472
+          109.568782,
+          31.045639
         ]
       },
       "properties": {
@@ -2903,8 +2907,8 @@
         "city": "重庆市",
         "county": "奉节县",
         "address": "夔门街道白帝城·瞿塘峡景区（白帝山）",
-        "lat": 31.0472,
-        "lng": 109.57,
+        "lat": 31.045639,
+        "lng": 109.568782,
         "related_people": [
           "刘备",
           "诸葛亮",
@@ -2991,11 +2995,12 @@
         ],
         "data_sources": [
           "全国重点文物保护单位名录（第六批）",
-          "《中国文物地图集》式条目（坐标，坐标系未注明，待复核）",
+          "维基数据 Q118030970（白帝城遗址坐标，WGS-84）",
+          "OpenStreetMap（白帝城·瞿塘峡风景区，约 120m 内互证）",
           "奉节县文旅委"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -3004,8 +3009,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          105.5716,
-          32.2242
+          105.563513,
+          32.2150337
         ]
       },
       "properties": {
@@ -3022,8 +3027,8 @@
         "city": "广元市",
         "county": "剑阁县",
         "address": "剑门关镇（大剑山中断处，108 国道东侧）",
-        "lat": 32.2242,
-        "lng": 105.5716,
+        "lat": 32.2150337,
+        "lng": 105.563513,
         "related_people": [
           "姜维",
           "钟会"
@@ -3111,10 +3116,10 @@
         "data_sources": [
           "全国重点文物保护单位名录（第六批）",
           "剑门关景区官网",
-          "坐标由 GCJ-02 读数换算（关楼点位待实测）"
+          "OpenStreetMap（剑门关关楼坐标，WGS-84）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -3704,8 +3709,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          119.4545,
-          32.21497
+          119.45391,
+          32.2157
         ]
       },
       "properties": {
@@ -3722,8 +3727,8 @@
         "city": "镇江市",
         "county": "京口区",
         "address": "北固山前峰鼓楼岗一带（今镇江烈士陵园区域）",
-        "lat": 32.21497,
-        "lng": 119.4545,
+        "lat": 32.2157,
+        "lng": 119.45391,
         "related_people": [
           "孙权",
           "孙韶"
@@ -3792,10 +3797,10 @@
         "data_sources": [
           "全国重点文物保护单位名录（第七批）",
           "镇江博物馆考古资料",
-          "OpenStreetMap（区位点，待实测）"
+          "维基数据 Q133305737（铁瓮城遗址坐标，WGS-84）"
         ],
-        "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -4443,8 +4448,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          115.77114,
-          33.87314
+          115.771145,
+          33.873138
         ]
       },
       "properties": {
@@ -4461,8 +4466,8 @@
         "city": "亳州市",
         "county": "谯城区",
         "address": "人民路 548 号（老城大隅首一带）",
-        "lat": 33.87314,
-        "lng": 115.77114,
+        "lat": 33.873138,
+        "lng": 115.771145,
         "related_people": [
           "曹操"
         ],
@@ -4503,10 +4508,11 @@
         "data_sources": [
           "第五批全国重点文物保护单位名录",
           "亳州市曹操地下运兵道景区公开资料",
-          "高德地图 POI（GCJ-02 换算为 WGS-84，待复核）"
+          "维基数据 Q142271240（曹操运兵道坐标，WGS-84）",
+          "维基数据 Q10883407（亳州古地道，约 50m 内互证）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
         "contributors": []
       }
     },
@@ -4667,6 +4673,3067 @@
           "维基百科（坐标与省保批次交叉核对）",
           "德阳市旌阳区/绵竹市公开资料",
           "《2004 年四川德阳“绵竹城”遗址调查与试掘》"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.608812,
+          34.723882
+        ]
+      },
+      "properties": {
+        "id": "henan-luoyang-hanweimuseum",
+        "name": "汉魏洛阳故城遗址博物馆",
+        "aliases": [
+          "汉魏故城遗址博物馆"
+        ],
+        "category": "博物馆",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "瀍河回族区",
+        "address": "白马寺镇翟泉村南，汉魏洛阳故城遗址东侧",
+        "lat": 34.723882,
+        "lng": 112.608812,
+        "related_people": [
+          "汉献帝",
+          "曹操",
+          "曹丕"
+        ],
+        "related_events": [
+          "汉魏洛阳城",
+          "曹魏都洛"
+        ],
+        "year": "",
+        "summary": "2025 年 7 月 16 日开放的遗址博物馆，依托汉魏洛阳故城建设，展陈汉魏都城考古成果；东临汉魏故城遗址，西望白马寺。",
+        "sources": [
+          {
+            "text": "汉魏洛阳故城遗址博物馆官网·关于",
+            "note": "馆址与开放信息",
+            "url": "https://www.hanweimuseum.cn/about"
+          },
+          {
+            "text": "文化和旅游部：汉魏洛阳故城遗址博物馆开馆",
+            "note": "2025-07-31",
+            "url": "https://www.mct.gov.cn/whzx/qgwhxxlb/hn/202507/t20250731_961501.htm"
+          },
+          {
+            "text": "国务院关于公布第一批全国重点文物保护单位的通知",
+            "note": "汉魏洛阳故城，1961",
+            "url": "https://zh.wikisource.org/wiki/国务院关于公布第一批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "2025-07-16 正式开放；周二至周日 09:00—17:00（16:30 停止入馆），周一闭馆，免费预约",
+        "opening_hours": "周二至周日 09:00—17:00（16:30 停止入馆），周一闭馆",
+        "ticket": "免费（预约参观）",
+        "visitable": true,
+        "nearby": [
+          "henan-luoyang-hanweiluoyang",
+          "henan-luoyang-lingtai",
+          "henan-luoyang-mingtang",
+          "henan-luoyang-taixue",
+          "henan-luoyang-piyongbei"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "汉魏洛阳故城遗址博物馆官网",
+          "文化和旅游部开馆新闻（2025-07-31）",
+          "维基数据 Q136759077（博物馆坐标，WGS-84）",
+          "OpenStreetMap（博物馆 POI，约 0m 互证）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.6165,
+          34.7043
+        ]
+      },
+      "properties": {
+        "id": "henan-luoyang-lingtai",
+        "name": "灵台遗址",
+        "aliases": [
+          "汉魏洛阳故城灵台遗址",
+          "东汉灵台"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "洛龙区",
+        "address": "佃庄镇朱圪垱村与大郊寨之间（汉魏故城南郊）",
+        "lat": 34.7043,
+        "lng": 112.6165,
+        "related_people": [
+          "汉光武帝"
+        ],
+        "related_events": [
+          "东汉灵台天文观测"
+        ],
+        "year": "56",
+        "summary": "东汉中元元年（56）营建的灵台，位于汉魏洛阳城南郊礼制建筑区西端，是东汉国家天文观测台；遗址现存夯土台基，属汉魏洛阳故城国保子项。",
+        "sources": [
+          {
+            "text": "《后汉书·光武帝纪》",
+            "note": "中元元年，起明堂、灵台、辟雍",
+            "url": "http://www.guoxue123.com/shibu/0101/00hhs/001.htm"
+          },
+          {
+            "text": "《洛阳市汉魏故城保护条例》",
+            "note": "保护对象包括太学、辟雍、明堂、灵台",
+            "url": "https://zh.wikisource.org/wiki/洛阳市汉魏故城保护条例"
+          },
+          {
+            "text": "中国遗产地图·灵台遗址",
+            "note": "汉魏洛阳故城子项，1-153",
+            "url": "http://stele.geogv.org/zhcn/geo/155802c4de3b4a8588af9e9e4d4f4559"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "遗址现存夯土台基，田野可外览；具体展示与开放以遗址公园公告为准",
+        "opening_hours": "田野遗址全天（以遗址公园公告为准）",
+        "ticket": "免费（以公告为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-luoyang-hanweiluoyang",
+          "henan-luoyang-mingtang",
+          "henan-luoyang-taixue",
+          "henan-luoyang-piyongbei",
+          "henan-luoyang-hanweimuseum"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（汉魏洛阳故城子项，第一批，1961）"
+        ],
+        "data_sources": [
+          "中国遗产地图·灵台遗址（国保子项）",
+          "《洛阳市汉魏故城保护条例》",
+          "示意坐标（汉魏故城南郊礼制区，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.624,
+          34.7038
+        ]
+      },
+      "properties": {
+        "id": "henan-luoyang-mingtang",
+        "name": "明堂遗址",
+        "aliases": [
+          "汉魏洛阳故城明堂遗址",
+          "东汉明堂"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "洛龙区",
+        "address": "佃庄镇大郊寨、朱圪垱一带（汉魏故城南郊）",
+        "lat": 34.7038,
+        "lng": 112.624,
+        "related_people": [
+          "汉光武帝"
+        ],
+        "related_events": [
+          "汉魏明堂礼制"
+        ],
+        "year": "56",
+        "summary": "汉魏洛阳城南郊礼制建筑区中部的明堂遗址，东汉中元元年（56）与灵台、辟雍同时营建，曹魏、西晋沿用；遗址经考古勘探，属汉魏洛阳故城国保子项。",
+        "sources": [
+          {
+            "text": "《后汉书·光武帝纪》",
+            "note": "中元元年，起明堂、灵台、辟雍",
+            "url": "http://www.guoxue123.com/shibu/0101/00hhs/001.htm"
+          },
+          {
+            "text": "《洛阳市汉魏故城保护条例》",
+            "note": "明堂列入保护对象",
+            "url": "https://zh.wikisource.org/wiki/洛阳市汉魏故城保护条例"
+          },
+          {
+            "text": "人民日报：营都六百载恢弘洛阳城",
+            "note": "南郊礼制建筑包括太学、明堂、辟雍、灵台",
+            "url": "https://paper.people.com.cn/rmrbhwb/pc/content/202512/23/content_30126490.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "遗址埋藏于地下，地表为农田；展示以遗址公园公告为准",
+        "opening_hours": "田野遗址全天（以遗址公园公告为准）",
+        "ticket": "免费（以公告为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-luoyang-hanweiluoyang",
+          "henan-luoyang-lingtai",
+          "henan-luoyang-taixue",
+          "henan-luoyang-piyongbei"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（汉魏洛阳故城子项，第一批，1961）"
+        ],
+        "data_sources": [
+          "人民日报（2025-12-23）",
+          "《洛阳市汉魏故城保护条例》",
+          "示意坐标（汉魏故城南郊礼制区，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.632,
+          34.7032
+        ]
+      },
+      "properties": {
+        "id": "henan-luoyang-taixue",
+        "name": "太学遗址",
+        "aliases": [
+          "汉魏洛阳故城太学遗址",
+          "东汉太学",
+          "西晋太学"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "洛龙区",
+        "address": "佃庄镇太学村、东大郊村一带（汉魏故城南郊）",
+        "lat": 34.7032,
+        "lng": 112.632,
+        "related_people": [
+          "汉光武帝"
+        ],
+        "related_events": [
+          "东汉太学",
+          "熹平石经",
+          "西晋三临辟雍"
+        ],
+        "year": "29",
+        "summary": "东汉建武五年（29）始建太学，位于汉魏洛阳城南郊；熹平石经立于太学门外，遗址出土石经残石。今地表为农田，属汉魏洛阳故城国保子项。",
+        "sources": [
+          {
+            "text": "《后汉书·光武帝纪》",
+            "note": "建武五年，初起太学",
+            "url": "http://www.guoxue123.com/shibu/0101/00hhs/001.htm"
+          },
+          {
+            "text": "《洛阳市汉魏故城保护条例》",
+            "note": "太学列入保护对象",
+            "url": "https://zh.wikisource.org/wiki/洛阳市汉魏故城保护条例"
+          },
+          {
+            "text": "中国遗产地图·汉魏洛阳故城",
+            "note": "太学为南郊礼制建筑子项",
+            "url": "http://stele.geogv.org/zhcn/geo/155802c4de3b4a8588af9e9e4d4f4559"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "遗址埋藏于地下，地表为农田；石经残石散藏博物馆",
+        "opening_hours": "田野遗址全天（以遗址公园公告为准）",
+        "ticket": "免费（以公告为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-luoyang-hanweiluoyang",
+          "henan-luoyang-lingtai",
+          "henan-luoyang-mingtang",
+          "henan-luoyang-piyongbei"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（汉魏洛阳故城子项，第一批，1961）"
+        ],
+        "data_sources": [
+          "《洛阳市汉魏故城保护条例》",
+          "中国遗产地图（国保子项）",
+          "示意坐标（太学村、东大郊村一带，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.6343,
+          34.68719
+        ]
+      },
+      "properties": {
+        "id": "henan-luoyang-piyongbei",
+        "name": "辟雍碑",
+        "aliases": [
+          "西晋辟雍碑",
+          "皇帝三临辟雍碑"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "洛阳市",
+        "county": "洛龙区",
+        "address": "佃庄镇东大郊村（原西晋太学遗址，1931 年出土后存村内）",
+        "lat": 34.68719,
+        "lng": 112.6343,
+        "related_people": [
+          "晋武帝",
+          "司马衷"
+        ],
+        "related_events": [
+          "晋武帝三临辟雍",
+          "西晋太学"
+        ],
+        "year": "278",
+        "summary": "西晋咸宁四年（278）立，记晋武帝及皇太子司马衷亲临辟雍事；1931 年出土于汉魏洛阳城东大郊村北西晋太学遗址，碑现存东大郊村，1996 年归入汉魏洛阳故城国保。",
+        "sources": [
+          {
+            "text": "维基百科·辟雍碑",
+            "note": "碑刻年代、出土地与现存地点",
+            "url": "https://zh.wikipedia.org/zh-hans/辟雍碑"
+          },
+          {
+            "text": "西晋辟雍碑（忆起追迹）",
+            "note": "国保第四批，归入汉魏洛阳故城",
+            "url": "https://www.iwenbo.fun/heritage/507.html"
+          },
+          {
+            "text": "国务院关于公布第四批全国重点文物保护单位的通知",
+            "note": "辟雍碑归入汉魏洛阳故城",
+            "url": "https://zh.wikisource.org/wiki/国务院关于公布第四批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "碑体保存于东大郊村，参观以现场为准；出土地点与现存碑址邻近",
+        "opening_hours": "不固定开放（以现场为准）",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-luoyang-taixue",
+          "henan-luoyang-hanweiluoyang",
+          "henan-luoyang-lingtai",
+          "henan-luoyang-mingtang"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第四批，归入汉魏洛阳故城，1996）"
+        ],
+        "data_sources": [
+          "维基百科·辟雍碑",
+          "忆起追迹·辟雍碑",
+          "维基数据 Q133276428（辟雍碑坐标，WGS-84）",
+          "OpenStreetMap（东大郊村，约 0.25km 内互证）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.019394,
+          33.989089
+        ]
+      },
+      "properties": {
+        "id": "henan-xuchang-yuxiutai",
+        "name": "毓秀台",
+        "aliases": [
+          "汉献帝祭天台",
+          "许都毓秀台"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "张潘镇古城村（汉魏许都故城内西南隅）",
+        "lat": 33.989089,
+        "lng": 114.019394,
+        "related_people": [
+          "汉献帝",
+          "曹操"
+        ],
+        "related_events": [
+          "汉献帝祭天（相传）"
+        ],
+        "year": "198",
+        "summary": "汉魏许都故城西南隅的高台，相传为建安三年（198）曹操为汉献帝所建祭天坛，是故城现存最高地面遗存；台上后世建天爷殿等，汉代祭坛属性尚未经考古确认。",
+        "sources": [
+          {
+            "text": "许昌市民政局《许都城池》",
+            "note": "毓秀台位于皇城西南隅，为汉献帝祭祀天地处",
+            "url": "https://mzj.xuchang.gov.cn/decqgdmpc/20230510/51732467-b615-4dac-8a4f-90d3a8b74469.html"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "许都故城与毓秀台保护情况",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          },
+          {
+            "text": "汉魏许都故城（全国重点文物保护单位，第七批）",
+            "note": "毓秀台为故城子项",
+            "url": "https://zh.wikipedia.org/zh-cn/汉魏许都故城"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "祭天坛属性",
+            "positions": [
+              {
+                "claim": "相传为汉献帝祭天坛",
+                "evidence": "《汉魏故城图》等后世文献与地方志；台上现存天爷殿等后世建筑",
+                "sources": [
+                  "许昌市民政局《许都城池》"
+                ]
+              },
+              {
+                "claim": "汉代祭坛遗构尚未经考古确认",
+                "evidence": "现有考古勘探未确认祭坛建筑基址；属性宜标传说",
+                "sources": [
+                  "许昌市政府考古勘探通报（2025）",
+                  "汉魏许都故城条目争议"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "台体高出地面，台上存后世庙宇；属许都故城国保范围",
+        "opening_hours": "以遗址公园/当地公告为准",
+        "ticket": "免费（以公告为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-xuchang-xudu",
+          "henan-xuchang-zhanggongci"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（汉魏许都故城子项，第七批，2013）"
+        ],
+        "data_sources": [
+          "许昌市民政局《许都城池》",
+          "许昌市建安区政府",
+          "维基共享资源照片坐标（Yuxiu Platform，WGS-84）",
+          "OpenStreetMap（汉魏许都故城，约 0.37km 内互证）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.855,
+          33.995
+        ]
+      },
+      "properties": {
+        "id": "henan-xuchang-weiwendimiao",
+        "name": "魏文帝庙",
+        "aliases": [
+          "高庙",
+          "许昌魏文帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 2,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "将官池镇郭集村西南（东城区祖师街道郭集社区）",
+        "lat": 33.995,
+        "lng": 113.855,
+        "related_people": [
+          "曹丕"
+        ],
+        "related_events": [
+          "曹魏代汉"
+        ],
+        "year": "196—220",
+        "summary": "许昌城东南郭集村的魏文帝庙，俗称高庙，始建年代传为东汉建安年间，现存山门、关公楼、玉皇阁等明清建筑；2001 年列为许昌市文物保护单位。",
+        "sources": [
+          {
+            "text": "许昌日报《许昌魏文帝庙》",
+            "note": "庙址、建筑与沿革",
+            "url": "http://www.21xc.com/content/202305/20/c504779.html"
+          },
+          {
+            "text": "百度百科·魏文帝庙",
+            "note": "市保 2001，郭集村西南",
+            "url": "https://baike.baidu.com/item/魏文帝庙/8734137"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "市保单位名单",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "创建年代",
+            "positions": [
+              {
+                "claim": "始建于东汉建安年间（约 196—220）",
+                "evidence": "地方志与庙内介绍；现存建筑为明清重修",
+                "sources": [
+                  "许昌日报《许昌魏文帝庙》"
+                ]
+              },
+              {
+                "claim": "现存山门、关公楼、玉皇阁等为明清建筑",
+                "evidence": "建筑形制与市保名录",
+                "sources": [
+                  "许昌日报",
+                  "许昌市建安区三国文物古迹保护材料"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "现存明清建筑，庙院约 5000 平方米；开放以现场公告为准",
+        "opening_hours": "以现场公告为准",
+        "ticket": "免费（以现场公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "许昌市文物保护单位（2001）"
+        ],
+        "data_sources": [
+          "许昌日报（2023）",
+          "百度百科·魏文帝庙",
+          "示意坐标（郭集村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.018,
+          33.993
+        ]
+      },
+      "properties": {
+        "id": "henan-xuchang-zhanggongci",
+        "name": "张公祠",
+        "aliases": [
+          "汉张公祠",
+          "张飞庙（许昌）"
+        ],
+        "category": "祠庙",
+        "tier": 2,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "张潘镇门道张村西北隅",
+        "lat": 33.993,
+        "lng": 114.018,
+        "related_people": [
+          "张飞"
+        ],
+        "related_events": [
+          "刘备屯许（传说）"
+        ],
+        "year": "",
+        "summary": "许都故城西侧门道张村的张公祠，俗称张飞庙；相传其地为东汉许都驿馆，张飞曾居此，现存祠庙为明清及现代重修，列为许昌市文物保护单位。",
+        "sources": [
+          {
+            "text": "建安区政府·张公祠",
+            "note": "祠庙位置、沿革与景区信息",
+            "url": "https://www.jianan.gov.cn/jczwgkbzhgfhml/015001/015001029/015001029003/015001029003001/20261020/d49a9282-c4ae-49eb-80a1-95ba758b0831.html"
+          },
+          {
+            "text": "许昌市民政局《张飞庙》",
+            "note": "张公祠即张飞庙，位于汉魏古城脚下",
+            "url": "https://mzj.xuchang.gov.cn/decqgdmpc/20200507/98aa2004-512b-4029-8d61-3baf382f1233.html"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "张公祠列入市保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "张飞关联",
+            "positions": [
+              {
+                "claim": "相传为张飞在许都的居所/驿馆，后建祠纪念",
+                "evidence": "地方祠庙介绍与口传；无正史直接记载",
+                "sources": [
+                  "建安区政府·张公祠",
+                  "许昌市民政局《张飞庙》"
+                ]
+              },
+              {
+                "claim": "现存建筑为明清及现代重修，非汉代遗构",
+                "evidence": "祠内建筑现状与市保名录",
+                "sources": [
+                  "建安区政府·张公祠"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "祠庙存，占地约 1 万平方米，国家 AA 级景区；开放以现场公告为准",
+        "opening_hours": "景区开放时间（以现场公告为准）",
+        "ticket": "以现场公告为准",
+        "visitable": true,
+        "nearby": [
+          "henan-xuchang-xudu",
+          "henan-xuchang-yuxiutai"
+        ],
+        "media": [],
+        "honors": [
+          "许昌市文物保护单位（批次待核）",
+          "国家 AA 级景区"
+        ],
+        "data_sources": [
+          "建安区政府·张公祠",
+          "许昌市民政局《张飞庙》",
+          "示意坐标（门道张村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.985,
+          34.1083
+        ]
+      },
+      "properties": {
+        "id": "henan-xuchang-shelutai",
+        "name": "射鹿台遗址",
+        "aliases": [
+          "射鹿台",
+          "许田射鹿台"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "建安区",
+        "address": "陈曹乡许田村西",
+        "lat": 34.1083,
+        "lng": 113.985,
+        "related_people": [
+          "汉献帝",
+          "曹操"
+        ],
+        "related_events": [
+          "许田打围（演义）"
+        ],
+        "year": "199",
+        "summary": "许田村西的射鹿台遗址，相传为建安四年（199）曹操陪汉献帝许田打围处；现存夯土台基，1980 年公布为县级文保，2001 年升为许昌市文物保护单位。许田打围见《三国演义》及后世方志，正史无载。",
+        "sources": [
+          {
+            "text": "河南旅游资讯网·射鹿台遗址",
+            "note": "位置与市县保沿革",
+            "url": "http://www.hnta.cn:17080/Info/lyzx/rwgs/297539235.shtml"
+          },
+          {
+            "text": "许昌市地名文化遗产名录（2025）",
+            "note": "许田村与射鹿台遗址",
+            "url": "http://www.21xc.com/content/202509/03/c533650.html"
+          },
+          {
+            "text": "许昌市建安区三国文物古迹保护材料",
+            "note": "射鹿台列入市保",
+            "url": "https://www.xuchang.gov.cn/EpointWebBuilder/frame/ewebeditor/uploadfile/20210220162719357.pdf"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "许田打围",
+            "positions": [
+              {
+                "claim": "演义与后世方志载曹操陪献帝许田打围",
+                "evidence": "《三国演义》第二十回及地方志；正史无载",
+                "sources": [
+                  "《三国演义》第二十回",
+                  "河南旅游资讯网·射鹿台遗址"
+                ]
+              },
+              {
+                "claim": "现存夯土台基，未见汉代狩猎建筑考古确认",
+                "evidence": "台基现状与市保资料",
+                "sources": [
+                  "许昌市建安区三国文物古迹保护材料"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "夯土台基存，遗址为农田；保护范围以市保公布为准",
+        "opening_hours": "田野遗址全天（以当地公告为准）",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "许昌市文物保护单位（2001）"
+        ],
+        "data_sources": [
+          "河南旅游资讯网",
+          "许昌市地名文化遗产名录（2025）",
+          "示意坐标（许田村西，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.27125,
+          35.24389
+        ]
+      },
+      "properties": {
+        "id": "henan-jiaozuo-shanyang",
+        "name": "山阳故城",
+        "aliases": [
+          "山阳故城遗址",
+          "汉山阳县城"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "焦作市",
+        "county": "山阳区",
+        "address": "新城街道墙南村一带",
+        "lat": 35.24389,
+        "lng": 113.27125,
+        "related_people": [
+          "汉献帝"
+        ],
+        "related_events": [
+          "汉献帝封山阳公"
+        ],
+        "year": "220",
+        "summary": "焦作市山阳区墙南村一带的汉代山阳县城址，城址面积约 300 万平方米，现存夯土城墙遗迹；建安二十五年（220）曹丕封汉献帝为山阳公，山阳故城为其封国中心。2006 年列为第六批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "国务院关于核定并公布第六批全国重点文物保护单位的通知",
+            "note": "山阳故城，汉，河南省焦作市",
+            "url": "https://www.mct.gov.cn/whzx/ggtz/200606/t20060609_694678.htm"
+          },
+          {
+            "text": "维基百科·山阳故城",
+            "note": "城址位置、面积与山阳公",
+            "url": "https://zh.wikipedia.org/zh-cn/山阳故城_(焦作市)"
+          },
+          {
+            "text": "焦作市山阳故城保护立法报道",
+            "note": "国保与保护范围",
+            "url": "https://feng.ifeng.com/c/8ygWvwOKgmG"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "城址大部分为农田/村庄，夯土城墙残段可辨；保护范围以国保公布为准",
+        "opening_hours": "田野遗址全天（以当地公告为准）",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006）"
+        ],
+        "data_sources": [
+          "国务院第六批国保通知",
+          "维基百科·山阳故城",
+          "维基数据 Q133276073（山阳故城坐标，WGS-84）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.9,
+          34.9673
+        ]
+      },
+      "properties": {
+        "id": "henan-jiaozuo-simashizuying",
+        "name": "司马氏祖茔",
+        "aliases": [
+          "三陵冢",
+          "司马氏祖茔（温县）"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "焦作市",
+        "county": "温县",
+        "address": "番田镇三陵村西",
+        "lat": 34.9673,
+        "lng": 112.9,
+        "related_people": [
+          "司马懿"
+        ],
+        "related_events": [
+          "河内司马氏"
+        ],
+        "year": "",
+        "summary": "温县番田镇三陵村西的三座大型封土墓，呈“品”字形排列，传统上为司马懿先祖司马氏祖茔；现存三冢高约 5—10 米，列为河南省文物保护单位。具体墓主与陵园范围仍有学术讨论。",
+        "sources": [
+          {
+            "text": "百度百科·司马氏祖茔",
+            "note": "位置、三陵形制与省保",
+            "url": "https://baike.baidu.com/item/司马氏祖茔/16271960"
+          },
+          {
+            "text": "温县司马懿文化研讨会报道",
+            "note": "三陵墓主与陵园范围讨论",
+            "url": "https://www.jiapu.tv/xingshi/147938.html"
+          },
+          {
+            "text": "河南省文物保护单位名录",
+            "note": "司马氏祖茔，省保",
+            "url": "https://zh.wikipedia.org/zh-cn/温县各级文物保护单位列表"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓主",
+            "positions": [
+              {
+                "claim": "司马懿先祖（司马量、司马儁、司马防等）祖茔",
+                "evidence": "地方志与族谱研究；三陵冢传统称谓",
+                "sources": [
+                  "温县司马懿文化研讨会报道",
+                  "百度百科·司马氏祖茔"
+                ]
+              },
+              {
+                "claim": "三冢具体墓主与排列仍有讨论",
+                "evidence": "未见正式考古发掘报告；陵园范围大于现存三冢",
+                "sources": [
+                  "温县司马懿文化研讨会报道"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "三座封土冢存，周围为农田；保护范围以省保公布为准",
+        "opening_hours": "田野遗址全天（以当地公告为准）",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "河南省文物保护单位（批次待核）"
+        ],
+        "data_sources": [
+          "百度百科·司马氏祖茔",
+          "温县司马懿文化研讨会报道",
+          "示意坐标（三陵村西，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.56426,
+          35.66811
+        ]
+      },
+      "properties": {
+        "id": "henan-hebi-liyang",
+        "name": "黎阳故城遗址",
+        "aliases": [
+          "黎阳城",
+          "黎阳故城"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "鹤壁市",
+        "county": "浚县",
+        "address": "黎阳街道河道村及以东、以南区域",
+        "lat": 35.66811,
+        "lng": 114.56426,
+        "related_people": [
+          "袁绍",
+          "曹操"
+        ],
+        "related_events": [
+          "黎阳之战",
+          "官渡之战前哨"
+        ],
+        "year": "",
+        "summary": "浚县河道村一带的黎阳故城遗址，城址面积约 150 万平方米，为西汉至北宋故城；东汉末袁绍、曹操在这一线对峙，黎阳为官渡之战前哨。2019 年列为第八批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "国务院关于核定并公布第八批全国重点文物保护单位的通知",
+            "note": "黎阳故城遗址，西汉至北宋，河南省浚县",
+            "url": "http://www.ncha.gov.cn/art/2019/10/18/art_2289_157100.html"
+          },
+          {
+            "text": "维基百科·黎阳故城遗址",
+            "note": "城址位置、面积与国保",
+            "url": "https://zh.wikipedia.org/zh-cn/黎阳故城遗址"
+          },
+          {
+            "text": "浚县黎阳街道河道村地名资料",
+            "note": "河道村位于浚县城东 1.5 公里",
+            "url": "http://wap.tcmap.com.cn/henan/junxian_liyangzhen_hedaocun.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "城址为农田/村庄，部分夯土遗迹可辨；黎阳仓遗址在其西约 0.5 公里",
+        "opening_hours": "田野遗址全天（以当地公告为准）",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第八批，2019）"
+        ],
+        "data_sources": [
+          "国务院第八批国保通知",
+          "维基百科·黎阳故城遗址",
+          "维基数据 Q133309318（黎阳故城遗址坐标，WGS-84）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.194161,
+          34.413569
+        ]
+      },
+      "properties": {
+        "id": "henan-kaifeng-ruanjixiaotai",
+        "name": "阮籍啸台与阮籍墓",
+        "aliases": [
+          "阮籍啸台",
+          "阮籍台",
+          "阮籍墓（尉氏）"
+        ],
+        "category": "名胜",
+        "tier": 2,
+        "province": "河南省",
+        "city": "开封市",
+        "county": "尉氏县",
+        "address": "县城小东门南城墙上",
+        "lat": 34.413569,
+        "lng": 114.194161,
+        "related_people": [
+          "阮籍"
+        ],
+        "related_events": [
+          "竹林七贤",
+          "魏晋玄学"
+        ],
+        "year": "魏",
+        "summary": "尉氏县城小东门南的阮籍啸台与阮籍墓，现存黄土夯筑台基；相传为魏晋名士阮籍登临长啸处，2006 年以“阮籍啸台与阮籍墓”列为第四批河南省文物保护单位。阮籍属魏晋之际，非严格三国人物。",
+        "sources": [
+          {
+            "text": "尉氏县政府·阮籍啸台",
+            "note": "位置、台体与省保沿革",
+            "url": "https://www.wschina.gov.cn/kfswsxwz/c00353/pc/content/content_1945306990013517824.html"
+          },
+          {
+            "text": "河南省第四批文物保护单位名录",
+            "note": "阮籍啸台与阮籍墓，4-211",
+            "url": "https://zh.wikipedia.org/zh-cn/尉氏县各级文物保护单位列表"
+          },
+          {
+            "text": "《晋书·阮籍传》",
+            "note": "阮籍生平与登台长啸",
+            "url": "https://zh.wikisource.org/wiki/晉書/卷049"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "台/墓性质",
+            "positions": [
+              {
+                "claim": "啸台为阮籍登临长啸遗迹，墓为其葬处",
+                "evidence": "地方志与省保名录；现存夯土台",
+                "sources": [
+                  "尉氏县政府·阮籍啸台",
+                  "河南省第四批文物保护单位名录"
+                ]
+              },
+              {
+                "claim": "台体始建年代早于魏晋，后世附会阮籍",
+                "evidence": "尉氏县政府称遗址始建于春秋战国，现存黄土夯筑台",
+                "sources": [
+                  "尉氏县政府·阮籍啸台"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "夯土台基存，墓在台附近；开放以现场公告为准",
+        "opening_hours": "以现场公告为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "河南省文物保护单位（第四批，2006）"
+        ],
+        "data_sources": [
+          "尉氏县政府·阮籍啸台",
+          "河南省第四批文物保护单位名录",
+          "维基共享资源照片坐标（WGS-84）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.945,
+          34.9157
+        ]
+      },
+      "properties": {
+        "id": "henan-jiaozuo-simaguli",
+        "name": "司马故里旧址",
+        "aliases": [
+          "司马懿故里",
+          "温邑故城",
+          "古晋城遗址"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "焦作市",
+        "county": "温县",
+        "address": "招贤乡安乐寨、古城一带",
+        "lat": 34.9157,
+        "lng": 112.945,
+        "related_people": [
+          "司马懿"
+        ],
+        "related_events": [
+          "河内司马氏",
+          "魏晋禅代"
+        ],
+        "year": "三国",
+        "summary": "温县招贤乡安乐寨、古城一带的司马懿故里旧址，原为温县故城，现存古晋城城址与司马懿文化遗迹；2008 年列为河南省文物保护单位。故里与祖茔（番田镇三陵村）分处两地。",
+        "sources": [
+          {
+            "text": "百度百科·司马故里旧址",
+            "note": "位置、故城与省保",
+            "url": "https://baike.baidu.com/item/司马故里旧址/65126275"
+          },
+          {
+            "text": "中国日报：农文旅业韵味足 司马故里诗意浓",
+            "note": "招贤乡安乐寨为温邑故城中心",
+            "url": "https://cn.chinadaily.com.cn/a/202205/11/WS627b863ca3101c3ee7ad4da1.html"
+          },
+          {
+            "text": "河南省文物保护单位名录",
+            "note": "司马故里旧址，省保",
+            "url": "https://zh.wikipedia.org/zh-cn/第五批河南省文物保护单位"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "古晋城城址与村落叠压，现存城墙残段与纪念设施；开放以现场公告为准",
+        "opening_hours": "以现场公告为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-jiaozuo-simashizuying"
+        ],
+        "media": [],
+        "honors": [
+          "河南省文物保护单位（2008，批次待核）"
+        ],
+        "data_sources": [
+          "百度百科·司马故里旧址",
+          "中国日报（2022）",
+          "示意坐标（招贤乡安乐寨一带，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.2009,
+          34.2843
+        ]
+      },
+      "properties": {
+        "id": "henan-shangqiu-jiwucheng",
+        "name": "己吾城遗址",
+        "aliases": [
+          "己吾城",
+          "己吾县故城"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "河南省",
+        "city": "商丘市",
+        "county": "宁陵县",
+        "address": "黄岗镇己吾城村",
+        "lat": 34.2843,
+        "lng": 115.2009,
+        "related_people": [
+          "曹操"
+        ],
+        "related_events": [
+          "曹操起兵"
+        ],
+        "year": "189",
+        "summary": "东汉己吾县故城，位于宁陵县黄岗镇己吾城村；中平六年（189）曹操在此起兵讨董，是曹操早期军事生涯的起点之一。城址已演变为村庄，地面遗存少。",
+        "sources": [
+          {
+            "text": "百度百科·己吾城",
+            "note": "己吾县沿革与曹操起兵",
+            "url": "https://baike.baidu.com/item/己吾城/2698282"
+          },
+          {
+            "text": "《三国志·魏书·武帝纪》",
+            "note": "中平六年，太祖至陈留，散家财，合义兵",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷01"
+          },
+          {
+            "text": "百度百科·己吾县",
+            "note": "隋代后并入宁陵，现存城墙遗址演变为村庄",
+            "url": "https://baike.baidu.com/item/己吾县/3655852"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "城址演变为村庄，残存城墙/壕沟遗迹待核；无文保著录",
+        "opening_hours": "田野/村庄，全天可至",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "百度百科·己吾城",
+          "百度百科·己吾县",
+          "示意坐标（黄岗镇己吾城村，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.198972,
+          34.847153
+        ]
+      },
+      "properties": {
+        "id": "henan-zhengzhou-hulaoguan",
+        "name": "虎牢关",
+        "aliases": [
+          "汜水关",
+          "成皋关",
+          "武牢关"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "河南省",
+        "city": "郑州市",
+        "county": "荥阳市",
+        "address": "汜水镇虎牢关村一带",
+        "lat": 34.847153,
+        "lng": 113.198972,
+        "related_people": [
+          "吕布",
+          "董卓"
+        ],
+        "related_events": [
+          "三英战吕布（演义）",
+          "荥阳汴水之战"
+        ],
+        "year": "190",
+        "summary": "荥阳市汜水镇虎牢关村的古关隘，又名汜水关、成皋关；现存成皋故城、吕布点将台、饮马沟等遗迹，属省级文物保护单位。三英战吕布为《三国演义》情节，正史讨董之战主要在荥阳汴水一带。",
+        "sources": [
+          {
+            "text": "维基百科·虎牢关",
+            "note": "位置、别名与沿革",
+            "url": "https://zh.wikipedia.org/zh-cn/虎牢关"
+          },
+          {
+            "text": "黄河岸虎牢关（黄河水利委员会）",
+            "note": "关隘地位与历史",
+            "url": "http://www.yrcc.gov.cn/hhwh/wxyc/202501/t20250121_439343.html"
+          },
+          {
+            "text": "《三国志·魏书·武帝纪》",
+            "note": "荥阳汴水之战",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷01"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "三英战吕布",
+            "positions": [
+              {
+                "claim": "《三国演义》载三英战吕布于虎牢关",
+                "evidence": "演义情节；正史无载",
+                "sources": [
+                  "《三国演义》第五回"
+                ]
+              },
+              {
+                "claim": "正史讨董之战主要在荥阳汴水一带",
+                "evidence": "《三国志·武帝纪》载曹操与董卓将徐荣战于汴水",
+                "sources": [
+                  "《三国志·魏书·武帝纪》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "关隘遗迹与成皋故城残存，虎牢关碑存；田野/景区可至",
+        "opening_hours": "以现场公告为准",
+        "ticket": "以现场为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "河南省文物保护单位（成皋故城等，批次待核）"
+        ],
+        "data_sources": [
+          "维基百科·虎牢关",
+          "黄河水利委员会（2025）",
+          "维基数据 Q841965（虎牢关坐标，WGS-84）",
+          "维基共享资源照片坐标（虎牢关三义庙，约 0m 互证）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.361,
+          32.5238
+        ]
+      },
+      "properties": {
+        "id": "henan-nanyang-hansangcheng",
+        "name": "汉桑城",
+        "aliases": [
+          "汉桑城遗址",
+          "关羽植桑处"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "河南省",
+        "city": "南阳市",
+        "county": "新野县",
+        "address": "县城中心（汉城街道）",
+        "lat": 32.5238,
+        "lng": 112.361,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [
+          "关羽植桑（传说）"
+        ],
+        "year": "三国",
+        "summary": "新野县城中心的汉桑城，传为关羽手植桑树所在，现存小城与古桑；1984 年列为新野县文物保护单位，现城为 2007 年重建。",
+        "sources": [
+          {
+            "text": "中新网：三国名城新野 护佑“关植桑”的世界最小城",
+            "note": "汉桑城沿革与 2007 年重建",
+            "url": "http://www.chinanews.com.cn/cul/news/2010/04-26/2247415.shtml"
+          },
+          {
+            "text": "百度百科·汉桑城",
+            "note": "位置与关羽植桑传说",
+            "url": "https://baike.baidu.com/item/汉桑城/4310375"
+          },
+          {
+            "text": "新野县文物保护单位名录",
+            "note": "汉桑城，县保 1984",
+            "url": "https://zh.wikipedia.org/zh-cn/新野县"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "关羽植桑",
+            "positions": [
+              {
+                "claim": "传为关羽手植桑，城因树得名",
+                "evidence": "地方传说与景区介绍；无正史记载",
+                "sources": [
+                  "中新网",
+                  "百度百科·汉桑城"
+                ]
+              },
+              {
+                "claim": "现存城体为 2007 年重建",
+                "evidence": "新野县 1984 年县保，2007 年重建",
+                "sources": [
+                  "中新网"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "2007 年重建，城内有古桑；开放以现场公告为准",
+        "opening_hours": "以现场公告为准",
+        "ticket": "以现场为准",
+        "visitable": true,
+        "nearby": [
+          "henan-nanyang-yishitai"
+        ],
+        "media": [],
+        "honors": [
+          "新野县文物保护单位（1984）"
+        ],
+        "data_sources": [
+          "中新网（2010）",
+          "百度百科·汉桑城",
+          "示意坐标（新野县城中心，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.362,
+          32.5215
+        ]
+      },
+      "properties": {
+        "id": "henan-nanyang-yishitai",
+        "name": "新野议事台",
+        "aliases": [
+          "汉议事台",
+          "议事堂"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "河南省",
+        "city": "南阳市",
+        "county": "新野县",
+        "address": "解放路南段，县人民政府对面",
+        "lat": 32.5215,
+        "lng": 112.362,
+        "related_people": [
+          "刘备",
+          "诸葛亮"
+        ],
+        "related_events": [
+          "刘备屯新野",
+          "三顾茅庐"
+        ],
+        "year": "201—208",
+        "summary": "新野县解放路南段的汉议事台，相传为刘备屯新野时与诸葛亮商议军机处；现存砖砌台基与亭台为清末及近年重修，属新野县文物保护单位。",
+        "sources": [
+          {
+            "text": "百度百科·议事台",
+            "note": "位置、沿革与传说",
+            "url": "https://baike.baidu.com/item/议事台/7251908"
+          },
+          {
+            "text": "南阳大观网：新野汉议事台",
+            "note": "台址与重修情况",
+            "url": "http://www.nanyangdaguan.com/index.php/Home/Lansheng/liulandet/id/1511.html"
+          },
+          {
+            "text": "新野县文物保护单位名录",
+            "note": "议事台，县保",
+            "url": "https://zh.wikipedia.org/zh-cn/新野县"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "议事台属性",
+            "positions": [
+              {
+                "claim": "相传为刘备与诸葛亮议事处",
+                "evidence": "地方传说与景区介绍；正史无直接记载",
+                "sources": [
+                  "百度百科·议事台",
+                  "南阳大观网"
+                ]
+              },
+              {
+                "claim": "现存台基与亭台为清末及近年重修",
+                "evidence": "建筑沿革与县保名录",
+                "sources": [
+                  "南阳大观网"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "台基与亭台存，近年重修；开放以现场公告为准",
+        "opening_hours": "以现场公告为准",
+        "ticket": "免费（以现场为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-nanyang-hansangcheng"
+        ],
+        "media": [],
+        "honors": [
+          "新野县文物保护单位"
+        ],
+        "data_sources": [
+          "百度百科·议事台",
+          "南阳大观网",
+          "示意坐标（新野县政府对面，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.831824,
+          31.764602
+        ]
+      },
+      "properties": {
+        "id": "hubei-xiangyang-shuijingzhuang",
+        "name": "水镜庄",
+        "aliases": [
+          "水镜庄风景区",
+          "司马徽故居",
+          "白马洞"
+        ],
+        "category": "名胜",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "襄阳市",
+        "county": "南漳县",
+        "address": "城关镇白凤路2号（水镜庄风景区）",
+        "lat": 31.764602,
+        "lng": 111.831824,
+        "related_people": [
+          "司马徽",
+          "刘备",
+          "诸葛亮",
+          "庞统"
+        ],
+        "related_events": [
+          "司马徽荐贤"
+        ],
+        "year": "207",
+        "summary": "东汉末名士司马徽（号水镜先生）隐居处，传统定点在南漳县城南白马洞；《三国志》裴注引《襄阳记》载其向刘备荐诸葛亮、庞统。现存清代建筑群，2008 年以「水镜庄」列入第五批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·诸葛亮传》裴注引《襄阳记》",
+            "note": "刘备访世事于司马德操，德操荐卧龙、凤雏",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷35"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "清代建筑群，含白马洞、水镜庄院、荐贤堂；现为水镜庄风景区",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-xiangyang-gulongzhong",
+          "hubei-xiangyang-xushuci",
+          "hubei-xiangyang-lumensi"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第五批，2008）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第五批）",
+          "OpenStreetMap 水镜庄风景区（WGS-84）",
+          "南漳县水镜庄景区公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.844634,
+          31.783218
+        ]
+      },
+      "properties": {
+        "id": "hubei-xiangyang-xushuci",
+        "name": "徐庶祠",
+        "aliases": [
+          "徐庶庙",
+          "单公祠",
+          "徐公祠",
+          "徐庶故里"
+        ],
+        "category": "祠庙",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "襄阳市",
+        "county": "南漳县",
+        "address": "城关镇北郊单家庄（徐庶路东端一带）",
+        "lat": 31.783218,
+        "lng": 111.844634,
+        "related_people": [
+          "徐庶",
+          "刘备",
+          "诸葛亮"
+        ],
+        "related_events": [
+          "徐庶荐诸葛亮"
+        ],
+        "year": "1796",
+        "summary": "清嘉庆元年（1796）建，祀东汉末名士徐庶，俗称单公祠、徐庶故里。徐庶本颍川人，初平中客居荆州，曾向刘备荐诸葛亮；南漳「故里」为地方传统说法。现存正殿三间及两庑，1992 年列入第三批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·诸葛亮传》",
+            "note": "徐庶谓先主曰：诸葛孔明者，卧龙也",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷35"
+          },
+          {
+            "text": "徐庶祠清嘉庆元年建祠题记与现存碑记",
+            "note": "祠庙沿革与「徐庶故里」传统说法的来源"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "徐庶故里",
+            "positions": [
+              {
+                "claim": "南漳单家庄（传统定点）",
+                "evidence": "徐庶祠始建于清嘉庆元年，俗称单公祠、徐庶故里；南漳地方文献与祠庙沿革沿用此说",
+                "sources": [
+                  "徐庶祠现存碑记与南漳地方志"
+                ]
+              },
+              {
+                "claim": "颍川长社（今河南长葛）",
+                "evidence": "《三国志·蜀书·诸葛亮传》载徐庶为颍川人；「单家子」指寒门出身，并非单家庄",
+                "sources": [
+                  "《三国志·蜀书·诸葛亮传》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "现存清嘉庆元年建正殿三间及左右两庑；单家庄村内",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-xiangyang-shuijingzhuang",
+          "hubei-xiangyang-gulongzhong"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第三批，1992）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第三批）",
+          "OpenStreetMap 徐庶路（WGS-84，示意点）",
+          "徐庶庙现存建筑与地方志资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.26,
+          31.909167
+        ]
+      },
+      "properties": {
+        "id": "hubei-xiangyang-lumensi",
+        "name": "鹿门寺",
+        "aliases": [
+          "鹿门庙",
+          "万寿禅寺",
+          "鹿门寺国家森林公园"
+        ],
+        "category": "名胜",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "襄阳市",
+        "county": "襄州区",
+        "address": "东津镇鹿门山（鹿门寺国家森林公园）",
+        "lat": 31.909167,
+        "lng": 112.26,
+        "related_people": [
+          "庞德公",
+          "诸葛亮",
+          "庞统",
+          "司马徽"
+        ],
+        "related_events": [
+          "庞德公隐居鹿门山"
+        ],
+        "year": "25–56",
+        "summary": "始建于东汉建武年间的佛教寺院，位于鹿门山。东汉末名士庞德公隐居鹿门山，诸葛亮曾「独拜床下」；《后汉书》注引《襄阳记》载其事。寺宇历代重修，1992 年以「鹿门寺」列入第三批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "《后汉书·逸民传·庞公》注引《襄阳记》",
+            "note": "庞公携妻子登鹿门山，采药不返；诸葛亮每至德公家，独拜床下"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "寺宇历代重修；现存山门、大殿等；鹿门寺国家森林公园内",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-xiangyang-gulongzhong",
+          "hubei-xiangyang-shuijingzhuang"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第三批，1992）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第三批）",
+          "鹿门寺国家森林公园公开资料（东经112°15′36″、北纬31°54′33″）",
+          "OpenStreetMap 鹿门寺（交叉核对）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.146637,
+          32.041972
+        ]
+      },
+      "properties": {
+        "id": "hubei-xiangyang-fanchengchengqiang",
+        "name": "樊城城墙遗址",
+        "aliases": [
+          "樊城城墙",
+          "定中门",
+          "屏襄门",
+          "鹿角门",
+          "柜子城"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "襄阳市",
+        "county": "樊城区",
+        "address": "樊城老城区（定中门、屏襄门、柜子城一带）",
+        "lat": 32.041972,
+        "lng": 112.146637,
+        "related_people": [
+          "关羽",
+          "曹仁",
+          "于禁",
+          "庞德"
+        ],
+        "related_events": [
+          "襄樊之战",
+          "水淹七军"
+        ],
+        "year": "219",
+        "summary": "樊城与襄阳隔汉水相对，建安二十四年（219）关羽围樊城、水淹七军即在此。现存定中门、屏襄门（鹿角门）、柜子城等明清城墙残段，2002 年以「樊城城墙遗址」列入第四批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·曹仁传》",
+            "note": "关羽攻樊，汉水暴溢，于禁等七军皆没",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷09"
+          },
+          {
+            "text": "《三国志·蜀书·关羽传》",
+            "note": "羽率众攻曹仁于樊……羽威震华夏",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "现存城墙与三国樊城的关系",
+            "positions": [
+              {
+                "claim": "樊城城址历代沿用，三国樊城即在今樊城老城一带",
+                "evidence": "《三国志》载关羽围樊城；今樊城老城为历代城址所在（地方志）",
+                "sources": [
+                  "《三国志·魏书·曹仁传》",
+                  "襄阳市地方志"
+                ]
+              },
+              {
+                "claim": "现存城墙为明清遗存，三国城垣无实物可证",
+                "evidence": "定中门、屏襄门等均为明清城门；三国城址范围与城墙未经考古确认",
+                "sources": [
+                  "湖北省文物保护单位名录（第四批）",
+                  "樊城城墙遗址公开资料"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "现存定中门、屏襄门（鹿角门）、柜子城等残段；明清城墙",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-xiangyang-gucheng"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第四批，2002）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第四批）",
+          "OpenStreetMap 定中街（WGS-84，示意点）",
+          "襄阳市樊城区公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.683,
+          30.75
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-yuquansi",
+        "name": "玉泉寺及铁塔",
+        "aliases": [
+          "玉泉寺",
+          "覆船山玉泉寺",
+          "玉泉铁塔"
+        ],
+        "category": "名胜",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "当阳市",
+        "address": "玉泉街道玉泉村（玉泉山东麓）",
+        "lat": 30.75,
+        "lng": 111.683,
+        "related_people": [
+          "关羽",
+          "智者大师"
+        ],
+        "related_events": [
+          "关羽显圣传说"
+        ],
+        "year": "220",
+        "summary": "佛教天台宗祖庭之一，位于玉泉山东麓。相传关羽死后于此显圣，唐代已有记载，为关公信仰最早发源地之一。现存北宋嘉祐六年（1061）铁塔及明清殿宇，1982 年以「玉泉寺及铁塔」列入第二批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·关羽传》",
+            "note": "关羽败亡于临沮",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+          },
+          {
+            "text": "唐董侹《荆南节度使江陵尹裴公重修玉泉关庙记》",
+            "note": "关羽显圣传说早期文献"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "寺宇历代重修；北宋嘉祐六年铁塔存；国保",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hb-dangyang-guanling",
+          "hubei-yichang-changbanpo",
+          "hubei-yichang-maicheng"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第二批，1982）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第二批）",
+          "维基百科·玉泉寺（WGS-84 坐标）",
+          "OpenStreetMap 玉泉寺（另一坐标点，差约 4.4 km，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.257735,
+          30.701674
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-dianjunbei",
+        "name": "汉寿亭侯点军碑",
+        "aliases": [
+          "点军碑",
+          "虎字碑",
+          "汉寿亭侯点兵处碑"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "点军区",
+        "address": "点军街道点军公园（江南大道三峡非遗 in 巷东侧）",
+        "lat": 30.701674,
+        "lng": 111.257735,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [
+          "关羽点军传说"
+        ],
+        "year": "1885",
+        "summary": "清光绪十一年（1885）刊刻的「汉寿亭侯点军碑」，俗称虎字碑，立于点军坡。相传关羽曾在此驻军点兵，点军区因此得名；碑为清代纪念物，并非三国碑刻。2014 年列入第六批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "清光绪十一年《汉寿亭侯点军碑》碑文",
+            "note": "碑立于点军坡顶南侧，题「汉寿亭侯点兵处」"
+          },
+          {
+            "text": "点军区地名资料",
+            "note": "点军区名源于关羽点军传说"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "关羽点军传说",
+            "positions": [
+              {
+                "claim": "关羽曾在此驻军点兵（地方传说）",
+                "evidence": "清乾隆十一年始立「汉寿亭侯点兵处」碑，光绪十一年重刻；点军区地名由此而来",
+                "sources": [
+                  "汉寿亭侯点军碑碑文",
+                  "点军区地名资料"
+                ]
+              },
+              {
+                "claim": "正史无载，碑为清代纪念物",
+                "evidence": "《三国志》无关羽在夷陵点军的记载；现存碑为清光绪十一年刻",
+                "sources": [
+                  "《三国志·蜀书·关羽传》",
+                  "湖北省文物保护单位名录（第六批）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "清光绪十一年碑，立于点军坡顶南侧/点军公园；碑体保存",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-yichang-xiaoting",
+          "hubei-yichang-changbanpo"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第六批，2014）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第六批）",
+          "OpenStreetMap 点军街道（WGS-84，示意点）",
+          "点军区点军公园公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.522252,
+          30.426425
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-zhijiangfengsui",
+        "name": "枝江烽燧遗址",
+        "aliases": [
+          "枝江烽燧群",
+          "枝江烽火台"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "枝江市",
+        "address": "白洋镇太保场村、顾家店镇长岭岗村等 11 个行政村",
+        "lat": 30.426425,
+        "lng": 111.522252,
+        "related_people": [],
+        "related_events": [],
+        "year": "三国",
+        "summary": "分布于枝江市白洋镇、顾家店镇等地的三国时期烽燧遗址群，含 14 处烽燧（另说 16 处沿江 + 6 处北线 + 1 座障城），是长江中游军事预警体系的实物遗存。2008 年列入第五批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "湖北省文物保护单位名录（第五批）",
+            "note": "枝江烽燧遗址，三国，古遗址"
+          },
+          {
+            "text": "第三次全国文物普查资料",
+            "note": "烽燧分布与现状调查"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "14 处烽燧分布于白洋镇、顾家店镇等 11 个行政村；地表残存土墩；代表点取白洋镇，待逐点实测",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-yichang-xiaoting",
+          "hubei-yichang-dianjunbei"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第五批，2008）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第五批）",
+          "第三次全国文物普查资料",
+          "高德 POI 白洋镇（GCJ-02→WGS-84，约数，代表点）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.076075,
+          30.842697
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-huanglingmiao",
+        "name": "黄陵庙",
+        "aliases": [
+          "黄牛庙",
+          "黄牛祠",
+          "黄牛灵应庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "夷陵区",
+        "address": "三斗坪镇（长江南岸黄牛岩下）",
+        "lat": 30.842697,
+        "lng": 111.076075,
+        "related_people": [
+          "诸葛亮",
+          "大禹"
+        ],
+        "related_events": [
+          "诸葛亮修庙传说"
+        ],
+        "year": "明",
+        "summary": "长江三峡黄牛岩下的古庙，主祀大禹与黄牛神。相传诸葛亮入蜀时曾修庙并作《黄牛庙记》，但该记一般认为是后人伪托。现存明代禹王殿等建筑，2006 年列入第六批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "清张澍《诸葛亮集·黄牛庙记》",
+            "note": "传为诸葛亮作，学界多认为后人伪托"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "明代禹王殿等建筑群；三峡大坝下游南岸",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-yichang-xiaoting",
+          "hubei-yichang-dianjunbei"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第六批）",
+          "OpenStreetMap 黄陵庙（WGS-84）",
+          "宜昌市夷陵区公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.246248,
+          30.317574
+        ]
+      },
+      "properties": {
+        "id": "hubei-jingzhou-chunqiuge",
+        "name": "春秋阁",
+        "aliases": [
+          "沙市春秋阁",
+          "中山公园春秋阁"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "荆州市",
+        "county": "沙市区",
+        "address": "中山公园内（园林路）",
+        "lat": 30.317574,
+        "lng": 112.246248,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [
+          "关羽读春秋纪念"
+        ],
+        "year": "1806",
+        "summary": "清嘉庆十一年（1806）建金龙寺前戏楼，1934 年迁建沙市中山公园，改称春秋阁，内供关羽读《春秋》像，是荆州关羽纪念建筑之一。2008 年列入第五批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "沙市中山公园园史及春秋阁迁建碑记",
+            "note": "清嘉庆十一年建戏楼，1934 年迁建中山公园"
+          },
+          {
+            "text": "《荆州府志》",
+            "note": "关羽镇守荆州与后世关庙沿革"
+          }
+        ],
+        "entity_nature": "异地搬迁",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "两层阁，高约 13 米；1934 年迁建（另说 1931），1935 年落成",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-jingzhou-gucheng",
+          "hubei-jingzhou-guandimiao"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第五批，2008）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第五批）",
+          "高德 POI 春秋阁（GCJ-02→WGS-84，约数）",
+          "沙市中山公园园史资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.091345,
+          32.106795
+        ]
+      },
+      "properties": {
+        "id": "hubei-xiangyang-shuiyanqijun",
+        "name": "水淹七军古战场（鏖战岗）",
+        "aliases": [
+          "水淹七军古战场",
+          "鏖战岗",
+          "罾口川"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "襄阳市",
+        "county": "樊城区",
+        "address": "团山镇鏖战岗一带（鏖战岗路/关圣古镇附近）",
+        "lat": 32.106795,
+        "lng": 112.091345,
+        "related_people": [
+          "关羽",
+          "于禁",
+          "庞德",
+          "曹仁"
+        ],
+        "related_events": [
+          "水淹七军",
+          "襄樊之战"
+        ],
+        "year": "219",
+        "summary": "建安二十四年（219）关羽围樊城，汉水暴涨，于禁七军皆没，关羽擒于禁、斩庞德，威震华夏。传统定点在樊城区团山镇鏖战岗一带；地面遗存少，现有鏖战岗路、关圣古镇等现代地名与仿古景区。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·关羽传》",
+            "note": "羽率众攻曹仁于樊，汉水暴溢，于禁等七军皆没",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+          },
+          {
+            "text": "《三国志·魏书·曹仁传》",
+            "note": "关羽攻樊，于禁等七军皆没",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷09"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "水淹七军战场定点",
+            "positions": [
+              {
+                "claim": "团山镇鏖战岗一带（传统定点）",
+                "evidence": "清乾隆《襄阳府志》与地方地名保留鏖战岗、擂鼓台等记忆；今有鏖战岗路",
+                "sources": [
+                  "襄阳市地方志",
+                  "鏖战岗路地名"
+                ]
+              },
+              {
+                "claim": "战场范围在樊城北至罾口川一带，具体点位无定论",
+                "evidence": "《三国志》只载樊城与汉水暴溢，未记具体淹军地点；后世方志与地名传说并存",
+                "sources": [
+                  "《三国志·蜀书·关羽传》",
+                  "襄阳市地方志"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "地面遗存少；鏖战岗路、关圣古镇为现代地名与仿古景区；无文保著录",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-xiangyang-fanchengchengqiang",
+          "hubei-xiangyang-gucheng"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "襄阳市地方志",
+          "高德 POI 鏖战岗路（GCJ-02→WGS-84，约数）",
+          "关圣古镇公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.157648,
+          32.01533
+        ]
+      },
+      "properties": {
+        "id": "hubei-xiangyang-zhongxuanlou",
+        "name": "仲宣楼",
+        "aliases": [
+          "王粲楼",
+          "仲宣楼公园"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "襄阳市",
+        "county": "襄城区",
+        "address": "襄阳城东南角城墙之上",
+        "lat": 32.01533,
+        "lng": 112.157648,
+        "related_people": [
+          "王粲"
+        ],
+        "related_events": [
+          "王粲登楼作赋"
+        ],
+        "year": "1993",
+        "summary": "为纪念东汉末文学家王粲（建安七子）在襄阳作《登楼赋》而建，位于襄阳城东南角城墙之上。原楼早毁，1993 年原址重建；现为纪念性建筑。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·王粲传》",
+            "note": "王粲，建安七子之一；《登楼赋》为在荆州所作",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷21"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "1993 年重建；双层重檐歇山顶；襄阳城东南角（内环路 220 号）",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-xiangyang-gucheng"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "襄阳古城公开资料",
+          "OpenStreetMap 仲宣楼（WGS-84）",
+          "OpenStreetMap 仲宣楼（WGS-84，tourism=attraction）",
+          "高德 POI 仲宣楼（GCJ-02→WGS-84，交叉核对）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.772622,
+          30.830115
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-niangniangjing",
+        "name": "娘娘井",
+        "aliases": [
+          "糜夫人井"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "当阳市",
+        "address": "玉泉街道雄风村一组",
+        "lat": 30.830115,
+        "lng": 111.772622,
+        "related_people": [
+          "糜夫人",
+          "赵云",
+          "刘备"
+        ],
+        "related_events": [
+          "长坂坡之战"
+        ],
+        "year": "208",
+        "summary": "相传长坂坡之战中糜夫人投此井自尽，故名娘娘井；位于当阳市玉泉街道雄风村一组。井体尚存，2011 年列入宜昌市第四批文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国演义》第四十一回",
+            "note": "糜夫人投井、赵云怀抱阿斗突围，属演义情节"
+          },
+          {
+            "text": "宜昌市文物保护单位名录（第四批）",
+            "note": "娘娘井，2011 年公布"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "井体尚存；围墙遮挡；村内",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-yichang-changbanpo",
+          "hubei-yichang-taiziqiao",
+          "hb-dangyang-guanling"
+        ],
+        "media": [],
+        "honors": [
+          "宜昌市文物保护单位（第四批，2011）"
+        ],
+        "data_sources": [
+          "宜昌市文物保护单位名录（第四批）",
+          "OpenStreetMap 雄风路（WGS-84，示意点）",
+          "当阳市玉泉街道公开资料",
+          "高德 POI 当阳娘娘井（GCJ-02→WGS-84，约数，已到井点附近）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.776453,
+          30.830297
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-taiziqiao",
+        "name": "太子桥",
+        "aliases": [
+          "太子桥遗址"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "当阳市",
+        "address": "玉阳街道太子桥街附近",
+        "lat": 30.830297,
+        "lng": 111.776453,
+        "related_people": [
+          "刘禅",
+          "糜夫人",
+          "赵云"
+        ],
+        "related_events": [
+          "长坂坡之战"
+        ],
+        "year": "208",
+        "summary": "相传刘备之子刘禅（阿斗）与糜夫人在长坂坡之战中于此桥避难，故名太子桥；清代碑刻（年代待核）。1999 年仿建桥，2011 年因修路拆除；公开报道仅存石碑，现桥状态待核。",
+        "sources": [
+          {
+            "text": "《三国演义》第四十一回",
+            "note": "糜夫人抱阿斗避难、赵云救主，属演义情节"
+          },
+          {
+            "text": "太子桥清代石碑与当阳市文物保护资料",
+            "note": "清代碑刻（年代待核）；1999 年仿建桥 2011 年修路拆除，公开报道仅存石碑"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "1999 年仿建，2011 年因修路拆除；公开报道仅存石碑，现桥状态待核；碑刻年代待核",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-yichang-changbanpo",
+          "hubei-yichang-niangniangjing"
+        ],
+        "media": [],
+        "honors": [
+          "当阳市文物保护单位（批次待核）"
+        ],
+        "data_sources": [
+          "当阳市文物保护资料",
+          "OpenStreetMap 太子桥街（WGS-84，示意点）",
+          "当阳市玉阳街道公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.919884,
+          30.655257
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-micheng",
+        "name": "糜城遗址",
+        "aliases": [
+          "糜城",
+          "糜城村遗址"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "当阳市",
+        "address": "两河镇糜城村三组",
+        "lat": 30.655257,
+        "lng": 111.919884,
+        "related_people": [
+          "糜芳",
+          "糜夫人"
+        ],
+        "related_events": [
+          "糜芳筑城传说"
+        ],
+        "year": "周",
+        "summary": "周代城址，传为三国蜀将糜芳所筑，故名糜城。城垣呈椭圆形，周长约 1670 米，现存夯土城垣与护城河遗迹；1992 年列入第三批湖北省文物保护单位。考古时代为周，三国筑城说属地方传说。",
+        "sources": [
+          {
+            "text": "湖北省文物保护单位名录（第三批）",
+            "note": "糜城遗址，周，古文化遗址"
+          },
+          {
+            "text": "糜城遗址考古调查资料",
+            "note": "城垣范围、夯土结构与时代判断"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "城垣湮没于田埂；残存夯土城垣/护城河；省保标志碑",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-yichang-maicheng",
+          "hb-dangyang-zhoucangmu"
+        ],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第三批，1992）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第三批）",
+          "OpenStreetMap 糜城遗址（WGS-84）",
+          "当阳市两河镇公开资料",
+          "OpenStreetMap 糜城遗址（WGS-84，historic=archaeological_site）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.821299,
+          30.845042
+        ]
+      },
+      "properties": {
+        "id": "hubei-yichang-hengmaochu",
+        "name": "张翼德横矛处",
+        "aliases": [
+          "张飞横矛处",
+          "横矛处"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "宜昌市",
+        "county": "当阳市",
+        "address": "当阳市坝陵桥一路（当阳市林业派出所西南约 220 米）",
+        "lat": 30.845042,
+        "lng": 111.821299,
+        "related_people": [
+          "张飞",
+          "刘备",
+          "曹操"
+        ],
+        "related_events": [
+          "长坂坡之战"
+        ],
+        "year": "208",
+        "summary": "相传建安十三年（208）长坂坡之战中，张飞在此据水断桥、横矛喝退曹兵。现存清雍正九年（1731）「张翼德横矛处」石碑，今建为文化公园；为当阳市文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·张飞传》",
+            "note": "飞据水断桥，瞋目横矛曰：身是张益德也，可来共决死",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+          },
+          {
+            "text": "清雍正九年「张翼德横矛处」碑",
+            "note": "碑存当阳市城北文化公园"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "清雍正九年碑存；文化公园；坝陵桥一路（当阳市林业派出所西南约 220 米）",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-yichang-changbanpo",
+          "hubei-yichang-taiziqiao"
+        ],
+        "media": [],
+        "honors": [
+          "当阳市文物保护单位（批次待核）"
+        ],
+        "data_sources": [
+          "当阳市文物保护资料",
+          "当阳市城北文化公园公开资料",
+          "示意坐标（当阳城北，待复核）",
+          "Trip.com 张翼德横矛处（WGS-84 坐标，坝陵桥一路）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.188208,
+          30.976218
+        ]
+      },
+      "properties": {
+        "id": "hubei-jingmen-duodaoshi",
+        "name": "掇刀石遗址",
+        "aliases": [
+          "掇刀石",
+          "掇刀关帝庙",
+          "马刨泉"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "荆门市",
+        "county": "掇刀区",
+        "address": "掇刀石街道（马刨泉、望兵石、上马墩、饮马槽等）",
+        "lat": 30.976218,
+        "lng": 112.188208,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [
+          "关羽掇刀传说"
+        ],
+        "year": "三国",
+        "summary": "相传关羽镇守荆州时曾在此掇刀于石，故名掇刀石；清乾隆《荆门州志》已载其名。遗址为荆门市第一批文物保护单位（1984），周边有马刨泉、望兵石、上马墩、饮马槽等关羽传说遗迹。",
+        "sources": [
+          {
+            "text": "清乾隆《荆门州志》",
+            "note": "掇刀石在州南，传关羽掇刀于此"
+          },
+          {
+            "text": "荆门市文物保护单位名录（第一批，1984）",
+            "note": "掇刀石遗址"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "掇刀石小学附近（原掇刀石所在地一带）；周边马刨泉等；部分为纪念性",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "荆门市文物保护单位（第一批，1984）"
+        ],
+        "data_sources": [
+          "荆门市文物保护单位名录（第一批）",
+          "OpenStreetMap 掇刀石街道（WGS-84，示意点）",
+          "掇刀区公开资料",
+          "高德 POI 掇刀石小学（GCJ-02→WGS-84，示意点，非遗址本体）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.683094,
+          29.915814
+        ]
+      },
+      "properties": {
+        "id": "hubei-xianning-wuwangxingci",
+        "name": "陆口·吴王行祠",
+        "aliases": [
+          "吴王行祠",
+          "陆口",
+          "界石山"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "咸宁市",
+        "county": "嘉鱼县",
+        "address": "陆溪镇界石村界石山",
+        "lat": 29.915814,
+        "lng": 113.683094,
+        "related_people": [
+          "孙权",
+          "周瑜",
+          "鲁肃",
+          "陆逊",
+          "张昭",
+          "诸葛瑾"
+        ],
+        "related_events": [
+          "赤壁之战",
+          "陆口屯兵"
+        ],
+        "year": "208",
+        "summary": "陆口为三国孙权、鲁肃、吕蒙、陆逊屯兵要地；传孙权曾在界石山设行宫指挥赤壁之战。明洪武八年（1375）于行宫原址建吴王行祠，祀孙权及张昭、周瑜、鲁肃、诸葛瑾。保护级别待核。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·鲁肃传》",
+            "note": "鲁肃代周瑜，当之陆口",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷54"
+          },
+          {
+            "text": "吴王行祠祠庙沿革与嘉鱼地方志",
+            "note": "明洪武八年于孙权行宫原址建祠"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "明洪武八年建；行宫原址；现存祠庙；保护级别待核",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-xianning-chibi"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "嘉鱼县地方志",
+          "OpenStreetMap 陆溪镇（WGS-84，示意点）",
+          "吴王行祠祠庙沿革资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.363318,
+          30.518613
+        ]
+      },
+      "properties": {
+        "id": "hubei-wuhan-zhuodaoquan",
+        "name": "卓刀泉",
+        "aliases": [
+          "卓刀泉寺",
+          "御泉寺",
+          "古卓刀泉寺"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "武汉市",
+        "county": "洪山区",
+        "address": "卓刀泉路 27 号（伏虎山西南麓）",
+        "lat": 30.518613,
+        "lng": 114.363318,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [
+          "关羽卓刀得泉传说"
+        ],
+        "year": "三国",
+        "summary": "相传关羽驻兵武昌伏虎山时以刀卓地得泉，故名卓刀泉。宋代依泉建寺，现存明代楚昭王朱桢题「卓刀泉」井栏；泉、寺、井栏为武汉市文物保护单位「古卓刀泉寺」。",
+        "sources": [
+          {
+            "text": "卓刀泉寺明清碑刻与「卓刀泉」井栏题记",
+            "note": "明楚昭王朱桢题井栏；宋代依泉建寺"
+          },
+          {
+            "text": "武汉市文物保护单位名录",
+            "note": "古卓刀泉寺"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "泉原址；宋建寺，明楚昭王井栏；今卓刀泉寺",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-wuhan-huanghelou",
+          "hb-wuhan-mihengmu"
+        ],
+        "media": [],
+        "honors": [
+          "武汉市文物保护单位（「古卓刀泉寺」，第一至四批之一，批次待核）"
+        ],
+        "data_sources": [
+          "武汉市文物保护单位名录",
+          "OpenStreetMap 卓刀泉寺（WGS-84）",
+          "卓刀泉寺公开资料",
+          "OpenStreetMap 卓刀泉寺（WGS-84，amenity=place_of_worship）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.297047,
+          30.547081
+        ]
+      },
+      "properties": {
+        "id": "hubei-wuhan-huanghelou",
+        "name": "黄鹤楼",
+        "aliases": [
+          "黄鹤楼公园",
+          "江南三大名楼"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "武汉市",
+        "county": "武昌区",
+        "address": "蛇山（黄鹤楼公园）",
+        "lat": 30.547081,
+        "lng": 114.297047,
+        "related_people": [
+          "孙权"
+        ],
+        "related_events": [
+          "孙权筑夏口城"
+        ],
+        "year": "223",
+        "summary": "相传始建于三国吴黄武二年（223），为孙权筑夏口城时的军事瞭望楼；历代屡毁屡建，现楼为 1985 年异址重建，是国家 5A 级旅游景区。三国关联为始建背景，现楼非原址原构。",
+        "sources": [
+          {
+            "text": "《元和郡县图志》",
+            "note": "孙权始筑夏口故城，城西临大江，江南角因矶为楼，名黄鹤楼"
+          },
+          {
+            "text": "黄鹤楼公园公开资料",
+            "note": "现楼 1985 年异址重建；5A 景区"
+          }
+        ],
+        "entity_nature": "仿古新建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "现楼 1985 年异址重建；5A 景区；园内胜像宝塔为国保、清同治黄鹤楼铜顶为市保",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-wuhan-zhuodaoquan",
+          "hb-wuhan-mihengmu",
+          "hb-wuhan-lusumu"
+        ],
+        "media": [],
+        "honors": [
+          "国家5A级旅游景区（2007）"
+        ],
+        "data_sources": [
+          "黄鹤楼公园公开资料",
+          "OpenStreetMap 黄鹤楼（WGS-84）",
+          "武昌区公开资料"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.870468,
+          30.410377
+        ]
+      },
+      "properties": {
+        "id": "hubei-ezhou-xishan",
+        "name": "西山吴王避暑宫",
+        "aliases": [
+          "吴王避暑宫",
+          "西山三国遗迹群",
+          "武昌楼"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "鄂州市",
+        "county": "鄂城区",
+        "address": "西山风景区椅子山顶",
+        "lat": 30.410377,
+        "lng": 114.870468,
+        "related_people": [
+          "孙权",
+          "庞统"
+        ],
+        "related_events": [
+          "孙权避暑传说"
+        ],
+        "year": "三国",
+        "summary": "相传孙权都鄂时曾在西山建避暑宫；今宫为 1999 年迁址椅子山顶重建的仿汉建筑群，含避暑宫、读书堂、议政殿、武昌楼。西山另有即位坛、试剑石、庞统读书处等三国传说遗迹。",
+        "sources": [
+          {
+            "text": "鄂州市西山风景区公开资料",
+            "note": "1999 年迁址椅子山顶重建；仿汉建筑群"
+          },
+          {
+            "text": "鄂州「中国三国文化之乡」资料",
+            "note": "西山即位坛、试剑石、庞统读书处等三国遗迹"
+          }
+        ],
+        "entity_nature": "仿古新建",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "1999 年迁址椅子山顶重建；仿汉建筑群；西山公园内",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "hubei-ezhou-wuwangcheng",
+          "hubei-ezhou-bowuguan"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "鄂州市西山风景区公开资料",
+          "OpenStreetMap 西山风景区（WGS-84，示意点）",
+          "鄂州市公开资料",
+          "Trip.com 西山风景区-吴王避暑宫（WGS-84 坐标）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.164941,
+          32.167732
+        ]
+      },
+      "properties": {
+        "id": "hubei-shiyan-shangyong",
+        "name": "上庸古建筑",
+        "aliases": [
+          "上庸古镇",
+          "上庸古建筑群"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "湖北省",
+        "city": "十堰市",
+        "county": "竹山县",
+        "address": "上庸镇黄州路 299 号（上庸文化旅游区）",
+        "lat": 32.167732,
+        "lng": 110.164941,
+        "related_people": [
+          "孟达",
+          "刘封"
+        ],
+        "related_events": [],
+        "year": "清嘉庆",
+        "summary": "清嘉庆年间古建筑群，位于竹山县上庸镇集镇西区；与三国上庸郡同名，但建筑本体为清代，非三国遗存。2014 年列入第六批湖北省文物保护单位。",
+        "sources": [
+          {
+            "text": "湖北省文物保护单位名录（第六批）",
+            "note": "上庸古建筑，清，古建筑"
+          },
+          {
+            "text": "上庸古建筑公开资料",
+            "note": "清嘉庆年间建；建筑面积约 2100 平方米"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "清嘉庆年间建筑群；上庸文化旅游区（上庸镇黄州路 299 号）；约 2100 平方米",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "湖北省文物保护单位（第六批，2014）"
+        ],
+        "data_sources": [
+          "湖北省文物保护单位名录（第六批）",
+          "OpenStreetMap 上庸镇（WGS-84，示意点）",
+          "竹山县公开资料",
+          "Trip.com 上庸文化旅游区（WGS-84 坐标，黄州路 299 号）"
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",

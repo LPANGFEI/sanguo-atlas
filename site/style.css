@@ -157,6 +157,7 @@ body.theme-tombs .leaflet-tile-pane {
 .faction-filter button[data-faction="wei"].active { border-color: var(--wei); color: var(--wei); }
 .faction-filter button[data-faction="shu"].active { border-color: var(--shu); color: var(--shu); }
 .faction-filter button[data-faction="wu"].active { border-color: var(--wu); color: var(--wu); }
+.faction-filter button[data-faction="other"].active { border-color: var(--other); color: var(--other); }
 
 .filters {
   padding: 12px 14px;
@@ -319,6 +320,7 @@ body.theme-tombs .leaflet-tile-pane {
 .faction-dot.wei { background: var(--wei); }
 .faction-dot.shu { background: var(--shu); }
 .faction-dot.wu { background: var(--wu); }
+.faction-dot.other { background: var(--other); }
 
 /* ---------- 墓碑标记 ---------- */
 .tomb-icon { background: none; border: none; }
