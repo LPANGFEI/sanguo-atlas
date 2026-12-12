@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国城址/遗址 v0.1（30 条：城址 11 + 古战场 10 + 祠庙/名胜 9）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、review_status=待复核。",
+  "note": "三国城址/遗址 v0.1（43 条：城址/古战场/祠庙/博物馆，含第二梯队与专题馆）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、review_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -815,7 +815,8 @@
         "visitable": true,
         "nearby": [
           "sc-guangyuan-jiangweimu",
-          "sc-guangyuan-dengaimu"
+          "sc-guangyuan-dengaimu",
+          "sc-guangyuan-feiyimu"
         ],
         "media": [],
         "honors": [
@@ -2746,7 +2747,8 @@
         "ticket": "30 元（以景区公告为准）",
         "visitable": true,
         "nearby": [
-          "sn-hanzhong-wuhoumu"
+          "sn-hanzhong-wuhoumu",
+          "sn-hanzhong-yangpingguan"
         ],
         "media": [],
         "honors": [
@@ -3113,6 +3115,1326 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.7111,
+          33.1661
+        ]
+      },
+      "properties": {
+        "id": "henan-nanyang-bowangpo",
+        "name": "博望坡遗址",
+        "aliases": [
+          "博望坡",
+          "博望故城",
+          "博望屯"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "河南省",
+        "city": "南阳市",
+        "county": "方城县",
+        "address": "博望镇（博望故城内）",
+        "lat": 33.1661,
+        "lng": 112.7111,
+        "related_people": [
+          "刘备",
+          "夏侯惇",
+          "李典"
+        ],
+        "related_events": [
+          "博望之战"
+        ],
+        "year": "202",
+        "summary": "建安七年（202）刘备在博望设伏大破夏侯惇、于禁（《三国志·先主传》《李典传》），遗址位于今方城县博望镇博望故城内；博望故城为河南省第一批文物保护单位（1963），“火烧博望坡”系《三国演义》情节。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·先主传》",
+            "note": "使拒夏侯惇、于禁于博望。久之，先主设伏兵，一旦自烧屯伪遁，惇等追之，为伏兵所破",
+            "url": "http://www.guoxue123.com/shibu/0101/00sgz/031.htm"
+          },
+          {
+            "text": "《三国志·魏书·李典传》",
+            "note": "贼无故退，疑必有伏……惇等果入贼伏里，战不利",
+            "url": "https://zh.wikisource.org/zh-hans/三国志/卷18"
+          },
+          {
+            "text": "河南省第一批文物保护单位名录",
+            "note": "博望城（汉代，方城县，1963-06-20）"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "史实与演义",
+            "positions": [
+              {
+                "claim": "正史为 202 年刘备设伏（自烧屯伪遁）",
+                "evidence": "《三国志·先主传》《李典传》所载",
+                "sources": [
+                  "《三国志》"
+                ]
+              },
+              {
+                "claim": "“火烧博望坡”为演义情节",
+                "evidence": "《三国演义》第 39 回“诸葛亮初用兵”，诸葛亮时未出山",
+                "sources": [
+                  "《三国演义》第 39 回"
+                ]
+              }
+            ],
+            "mainstream": null
+          },
+          {
+            "topic": "现存城垣年代",
+            "positions": [
+              {
+                "claim": "现存墙基为清咸丰年间老寨所筑",
+                "evidence": "地方调查与游记记载",
+                "sources": [
+                  "kuku.baidu《博望坡在哪里》"
+                ]
+              },
+              {
+                "claim": "省保名录定时代为汉代",
+                "evidence": "1963 年第一批河南省保名录“博望城·汉代”",
+                "sources": [
+                  "河南省第一批省保名录"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "故城城址东西约 1300 米、南北约 400 米，城垣仅存墙基；遗址为镇区与农田，非封闭景区",
+        "opening_hours": "全天（街区与田野）",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "河南省文物保护单位（第一批，1963，博望城）"
+        ],
+        "data_sources": [
+          "河南省第一批省保名录",
+          "维基百科·博望坡之战",
+          "坐标由 GCJ-02 读数换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.4834,
+          31.2962
+        ]
+      },
+      "properties": {
+        "id": "sc-luojiang-luofengpo",
+        "name": "落凤坡",
+        "aliases": [
+          "落凤坡碑",
+          "庞统血坟（旁）"
+        ],
+        "category": "传说点",
+        "tier": 2,
+        "province": "四川省",
+        "city": "德阳市",
+        "county": "罗江区",
+        "address": "白马关镇白马关景区，金牛古道白马关段北端",
+        "lat": 31.2962,
+        "lng": 104.4834,
+        "related_people": [
+          "庞统"
+        ],
+        "related_events": [
+          "庞统中伏（演义）"
+        ],
+        "year": "214",
+        "summary": "落凤坡为《三国演义》衍生地名，传为建安十九年（214）庞统中流矢处；今白马关景区古道旁存清同治七年（1868）“汉靖侯庞凤雏先生尽忠处”碑、1989 年“落凤坡”碑及庞统血坟（罗江区文物保护单位），与国保庞统祠墓直线约 1.7 公里。正史庞统实死于围雒城攻城。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·庞统传》",
+            "note": "进围雒县，统率众攻城，为流矢所中，卒，时年三十六",
+            "url": "https://m.guwendao.net/guwen/bookv_ab9652b49bf7.aspx"
+          },
+          {
+            "text": "《巴蜀史志》2023 年第 6 期《漫话落凤坡》",
+            "note": "碑刻、血坟与地望考述",
+            "url": "https://news.qq.com/rain/a/20240414A01FBG00"
+          },
+          {
+            "text": "清同治七年（1868）立“汉靖侯庞凤雏先生尽忠处”碑",
+            "note": "碑文自述“此乃空坟而已”"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "庞统死地",
+            "positions": [
+              {
+                "claim": "雒城（今四川广汉）攻城时中流矢卒（正史）",
+                "evidence": "《三国志·庞统传》原文",
+                "sources": [
+                  "《三国志·庞统传》"
+                ]
+              },
+              {
+                "claim": "罗江落凤坡中伏身亡（演义与后世方志）",
+                "evidence": "《三国演义》第 63 回；清嘉庆《罗江县志》始见“古落凤坡”条；同治碑固化",
+                "sources": [
+                  "《三国演义》第 63 回",
+                  "《巴蜀史志》（2023）"
+                ]
+              }
+            ],
+            "mainstream": null
+          },
+          {
+            "topic": "墓冢性质",
+            "positions": [
+              {
+                "claim": "庞统祠后墓为刘备所葬真身墓",
+                "evidence": "祠墓始建于 214 年；宋陆游诗“士元死千载，凄恻过遗祠”",
+                "sources": [
+                  "白马关景区资料"
+                ]
+              },
+              {
+                "claim": "落凤坡土堆为权瘗空坟，后迁葬白马关",
+                "evidence": "同治碑文自述“权瘗之所……此乃空坟而已”",
+                "sources": [
+                  "同治碑碑文"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "古道旁存两通碑与庞统血坟土冢（直径约 10 米、高约 3 米），属白马关 4A 景区；与庞统祠墓不重叠",
+        "opening_hours": "随景区开放",
+        "ticket": "落凤坡免费（庞统祠另计）",
+        "visitable": true,
+        "nearby": [
+          "sc-luojiang-pangtongcimu"
+        ],
+        "media": [],
+        "honors": [
+          "罗江区文物保护单位（庞统血坟，批次待核）",
+          "国家 4A 级旅游景区（白马关景区，2014）"
+        ],
+        "data_sources": [
+          "《巴蜀史志》（2023）",
+          "封面新闻（2019）",
+          "坐标由 GCJ-02 读数换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6098,
+          33.1476
+        ]
+      },
+      "properties": {
+        "id": "sn-hanzhong-yangpingguan",
+        "name": "阳平关遗址",
+        "aliases": [
+          "古阳平关",
+          "白马城",
+          "浕口城"
+        ],
+        "category": "遗址",
+        "tier": 1,
+        "province": "陕西省",
+        "city": "汉中市",
+        "county": "勉县",
+        "address": "武侯镇莲水社区（县城西约 6 公里，汉江北岸）",
+        "lat": 33.1476,
+        "lng": 106.6098,
+        "related_people": [
+          "曹操",
+          "张鲁",
+          "刘备",
+          "黄忠"
+        ],
+        "related_events": [
+          "曹操征张鲁",
+          "定军山之战"
+        ],
+        "year": "219",
+        "summary": "建安二十年（215）曹操攻张鲁至阳平、二十四年（219）刘备自阳平南渡沔水斩夏侯渊；古阳平关（白马城/浕口城）位于今勉县武侯镇莲水社区，2008 年以“阳平关遗址”列入第五批陕西省文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·武帝纪》",
+            "note": "公至阳平。张鲁使弟卫与将杨昂等据阳平关，横山筑城十余里",
+            "url": "https://zh.wikisource.org/zh-hans/三国志/卷01"
+          },
+          {
+            "text": "《三国志·蜀书·先主传》",
+            "note": "二十四年春，自阳平南渡沔水，缘山稍前，于定军山势作营",
+            "url": "https://zh.wikisource.org/wiki/三国志/卷32"
+          },
+          {
+            "text": "陕西省第五批文物保护单位通知",
+            "note": "阳平关遗址（汉，勉县武侯镇莲水社区）",
+            "url": "https://zh.wikisource.org/wiki/陕西省人民政府关于公布第五批陕西省文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "关城本体位置",
+            "positions": [
+              {
+                "claim": "走马岭上张鲁城（“横山筑城十余里”）",
+                "evidence": "《水经注》《读史方舆纪要》相关记载",
+                "sources": [
+                  "陕西师范大学·古阳平关遗址"
+                ]
+              },
+              {
+                "claim": "走马岭下白马城/东关土城",
+                "evidence": "《沔县新志》“县东关土城即古阳平关，一名白马城，一名浕口城”",
+                "sources": [
+                  "《沔县新志》"
+                ]
+              }
+            ],
+            "mainstream": null
+          },
+          {
+            "topic": "与宁强县阳平关的混淆",
+            "positions": [
+              {
+                "claim": "勉县古阳平关（汉/三国）",
+                "evidence": "省保“阳平关遗址”在勉县武侯镇",
+                "sources": [
+                  "陕西省第五批省保名录"
+                ]
+              },
+              {
+                "claim": "宁强县阳平关镇（北宋阳安关更名）",
+                "evidence": "两地相距约 70 公里，名称沿用不同系统",
+                "sources": [
+                  "维基百科·阳平关"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "古城址：原关楼与匾额毁于文革，近年修复西城墙 300 余米并建城楼角楼；城墙内为老城社区",
+        "opening_hours": "全天（以当地公告为准）",
+        "ticket": "免费",
+        "visitable": true,
+        "nearby": [
+          "sn-hanzhong-wuhouci",
+          "sn-hanzhong-dingjunshan"
+        ],
+        "media": [],
+        "honors": [
+          "陕西省文物保护单位（第五批，2008）"
+        ],
+        "data_sources": [
+          "陕西省第五批省保名录",
+          "陕西师范大学·古阳平关遗址",
+          "坐标由 GCJ-02 读数换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5003,
+          34.3835
+        ]
+      },
+      "properties": {
+        "id": "gs-tianshui-mumendao",
+        "name": "木门道遗址",
+        "aliases": [
+          "木门",
+          "木门谷",
+          "峡门"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "甘肃省",
+        "city": "天水市",
+        "county": "秦州区",
+        "address": "牡丹镇木门村峡谷（王家铺附近）",
+        "lat": 34.3835,
+        "lng": 105.5003,
+        "related_people": [
+          "张郃",
+          "诸葛亮",
+          "司马懿"
+        ],
+        "related_events": [
+          "木门道之战",
+          "张郃中伏"
+        ],
+        "year": "231",
+        "summary": "蜀汉建兴九年（231）诸葛亮第四次北伐退军，魏将张郃追至木门道中伏，飞矢中右膝而死（《三国志·张郃传》）；遗址位于今天水市秦州区牡丹镇木门村峡谷，另有礼县罗堡村说，保护级别待核。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·张郃传》",
+            "note": "郃追至木门，与亮军交战，飞矢中郃右膝，薨",
+            "url": "https://ctext.org/text.pl?node=602727&if=gb"
+          },
+          {
+            "text": "裴注引《魏略》",
+            "note": "司马宣王使郃追之……蜀军乘高布伏，弓弩乱发，矢中郃髀"
+          },
+          {
+            "text": "中国甘肃网《天水木门道》",
+            "note": "2019、2023 年报道，地形与出土物",
+            "url": "http://gansu.gscn.com.cn/system/2019/04/19/012144855.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "位置",
+            "positions": [
+              {
+                "claim": "秦州区牡丹镇木门村（主流）",
+                "evidence": "《甘肃通志》牡丹园木门记载；峡谷地形与采集兵器相符",
+                "sources": [
+                  "中国甘肃网（2019）"
+                ]
+              },
+              {
+                "claim": "礼县盐官镇罗堡村",
+                "evidence": "地方传说，1654 年地震改貌说；《全国三国文化遗存调查报告》两处并录",
+                "sources": [
+                  "中国甘肃网（2019）"
+                ]
+              }
+            ],
+            "mainstream": null
+          },
+          {
+            "topic": "张郃死因与责任",
+            "positions": [
+              {
+                "claim": "本传仅记“飞矢中郃右膝”",
+                "evidence": "《三国志·张郃传》",
+                "sources": [
+                  "《三国志》"
+                ]
+              },
+              {
+                "claim": "《魏略》记司马懿强令追击",
+                "evidence": "裴注引《魏略》",
+                "sources": [
+                  "《三国志》裴注"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "峡谷古道遗址（谷宽约 50 米），存古道残迹；已建三国文化旅游产业园（部分建成）",
+        "opening_hours": "约 08:00—18:00（以当地公告为准）",
+        "ticket": "免费（产业园以公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "中国甘肃网（2019、2023）",
+          "《全国三国文化遗存调查报告》",
+          "坐标由 GCJ-02 读数换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.3941,
+          34.2306
+        ]
+      },
+      "properties": {
+        "id": "gs-lixian-qishanbao",
+        "name": "祁山堡",
+        "aliases": [
+          "祁山武侯祠",
+          "祁山堡址",
+          "六出祁山景区"
+        ],
+        "category": "遗址",
+        "tier": 1,
+        "province": "甘肃省",
+        "city": "陇南市",
+        "county": "礼县",
+        "address": "祁山镇祁山村南（西汉水北岸孤峰）",
+        "lat": 34.2306,
+        "lng": 105.3941,
+        "related_people": [
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮出祁山"
+        ],
+        "year": "228",
+        "summary": "建兴六年（228）与九年（231）诸葛亮两次出祁山攻魏；今礼县祁山镇西汉水北岸孤峰城址即祁山堡，《水经注》载“山上有城……诸葛亮攻祁山，即斯城也”；堡上武侯祠现存清代、民国殿宇，2023 年以“祁山堡址（包括武侯祠）”列入甘肃省第九批省级文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·诸葛亮传》",
+            "note": "亮身率诸军攻祁山……关中响震；亮复出祁山，以木牛运",
+            "url": "https://m.guwendao.net/guwen/bookv_a67f5265d4d9.aspx"
+          },
+          {
+            "text": "《水经注·漾水》",
+            "note": "山上有城，极为严固，昔诸葛亮攻祁山，即斯城也"
+          },
+          {
+            "text": "甘肃省第九批省级文物保护单位名录",
+            "note": "祁山堡址（三国、清，包括武侯祠），2023",
+            "url": "http://www.gansu.gov.cn/gsszf/c100054/202304/169834641.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "出祁山次数",
+            "positions": [
+              {
+                "claim": "正史五次北伐，出祁山两次（228、231）",
+                "evidence": "《诸葛亮传》五次用兵记载",
+                "sources": [
+                  "《三国志·诸葛亮传》"
+                ]
+              },
+              {
+                "claim": "地方叙述“四出祁山”",
+                "evidence": "礼县地方学者将建威、石营道两次计入",
+                "sources": [
+                  "甘肃日报（2023）"
+                ]
+              },
+              {
+                "claim": "演义“六出祁山”",
+                "evidence": "《三国演义》及民间叙述",
+                "sources": [
+                  "《三国演义》"
+                ]
+              }
+            ],
+            "mainstream": null
+          },
+          {
+            "topic": "武侯祠始建年代",
+            "positions": [
+              {
+                "claim": "相传始建两晋/南北朝",
+                "evidence": "新华网、甘肃日报转述地方相传，无早期实物",
+                "sources": [
+                  "新华网（2016）"
+                ]
+              },
+              {
+                "claim": "明万历七年（1579）迁建堡上，现存清代民国殿宇",
+                "evidence": "《陇右金石录》辑祁山庙碑；清道光十二年重修",
+                "sources": [
+                  "甘肃日报（2024）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "孤峰堡体（石基夯土、四面如削）与堡顶武侯祠一进三院共存，祠内存 500 余年古柏；山下三国文化产业园 2024 年开放",
+        "opening_hours": "以景区公告为准",
+        "ticket": "约 15 元需预约（以景区公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "甘肃省文物保护单位（第九批，2023）"
+        ],
+        "data_sources": [
+          "甘肃省第九批省保名录",
+          "甘肃日报（2023、2024）",
+          "OpenStreetMap（堡体坐标）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.4545,
+          32.21497
+        ]
+      },
+      "properties": {
+        "id": "js-zhenjiang-tiewengcheng",
+        "name": "铁瓮城遗址",
+        "aliases": [
+          "铁瓮城",
+          "京城",
+          "子城"
+        ],
+        "category": "遗址",
+        "tier": 1,
+        "province": "江苏省",
+        "city": "镇江市",
+        "county": "京口区",
+        "address": "北固山前峰鼓楼岗一带（今镇江烈士陵园区域）",
+        "lat": 32.21497,
+        "lng": 119.4545,
+        "related_people": [
+          "孙权",
+          "孙韶"
+        ],
+        "related_events": [
+          "孙权筑京城"
+        ],
+        "year": "208",
+        "summary": "铁瓮城（京城/子城）为孙权建安年间在丹徒京口所筑孙吴早期城池，依北固山前峰、周长约 1000 米；1991 年起考古揭出六朝夯土包砖城垣与门墩，2013 年以“铁瓮城遗址”列入第七批全国重点文物保护单位；遗址本体埋于地下。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·宗室传·孙韶传》",
+            "note": "后为将军，屯京城；韶年十七，收河余众，缮治京城",
+            "url": "https://m.guwendao.net/guwen/bookv_9155e34f4862.aspx"
+          },
+          {
+            "text": "《元和郡县图志》逸文",
+            "note": "汉献帝建安十四年，孙权自吴理丹徒，号曰京城"
+          },
+          {
+            "text": "国务院第七批全国重点文物保护单位通知",
+            "note": "铁瓮城遗址（7-0154-1-154，东汉）",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [
+          {
+            "topic": "筑城年代",
+            "positions": [
+              {
+                "claim": "建安九年（204）前后已有京城、孙韶缮治",
+                "evidence": "《孙韶传》叙事在孙翊建安八年被杀之后",
+                "sources": [
+                  "《三国志·孙韶传》"
+                ]
+              },
+              {
+                "claim": "建安十四年（209）孙权自吴理丹徒号京城",
+                "evidence": "《元和郡县图志》逸文",
+                "sources": [
+                  "《元和郡县图志》"
+                ]
+              },
+              {
+                "claim": "建安十三年（208）前后徙治京口（通说）",
+                "evidence": "《吴主传》无“徙治京口”明文，属后世通说",
+                "sources": [
+                  "《三国志·吴主传》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "六朝夯土包砖城垣、门墩与历代官衙遗迹埋于地下；西城门遗址已建钢结构保护棚；地表为烈士陵园，不可正常参观",
+        "opening_hours": "不开放（本体埋藏地下，考古工地非常态开放）",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批）",
+          "镇江博物馆考古资料",
+          "OpenStreetMap（区位点，待实测）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.8222,
+          34.0273
+        ]
+      },
+      "properties": {
+        "id": "henan-xuchang-chunqiulou",
+        "name": "许昌春秋楼",
+        "aliases": [
+          "春秋楼（关宅）",
+          "关宅",
+          "大节亭"
+        ],
+        "category": "祠庙",
+        "tier": 2,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "魏都区",
+        "address": "文庙前街 186 号（春秋楼景区）",
+        "lat": 34.0273,
+        "lng": 113.8222,
+        "related_people": [
+          "关羽",
+          "曹操"
+        ],
+        "related_events": [
+          "关羽归曹居许"
+        ],
+        "year": "200",
+        "summary": "建安五年（200）曹操禽关羽以归、礼之甚厚，“秉烛夜读《春秋》”为《三国演义》及后世相传；许昌春秋楼（关宅）现存明清风格祠庙建筑群（关键殿宇 1995—1996 年重修），与许昌文庙同属第八批全国重点文物保护单位“许昌文庙”（2019）。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·关羽传》",
+            "note": "建安五年，曹公东征……曹公禽羽以归，拜为偏将军，礼之甚厚",
+            "url": "http://www.guoxue.com/shibu/24shi/sangzz/sgzz_036.htm"
+          },
+          {
+            "text": "《三国演义》第二十五回",
+            "note": "“秉烛立于户外，自夜达旦”——未言读《春秋》",
+            "url": "https://zh.wikisource.org/wiki/三國演義/第025回"
+          },
+          {
+            "text": "第八批全国重点文物保护单位名单",
+            "note": "许昌文庙（8-0365-3-168），含春秋楼/关宅",
+            "url": "http://www.ncha.gov.cn/art/2019/10/18/art_2289_157100.html"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "夜读《春秋》",
+            "positions": [
+              {
+                "claim": "关羽秉烛夜读《春秋》处（相传/演义）",
+                "evidence": "《三国演义》第 25 回有秉烛达旦而无“读《春秋》”，读《春秋》为后起祠庙叙事，正史无载",
+                "sources": [
+                  "《三国志·关羽传》",
+                  "《三国演义》第 25 回"
+                ]
+              },
+              {
+                "claim": "“五大关庙”之一（清雍正年间说）",
+                "evidence": "仅见景区与政府介绍，未见清代原始文献",
+                "sources": [
+                  "许昌市政府景区页"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "明清风格祠庙建筑群分东西两院：东院关宅以春秋楼为主体，西院许昌文庙；关圣殿 1996 年旧址重修",
+        "opening_hours": "以景区公告为准",
+        "ticket": "约 25 元（以景区公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第八批，2019，许昌文庙）",
+          "国家 4A 级旅游景区（2025）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第八批）",
+          "许昌市政府景区页",
+          "去哪儿 POI 坐标（与照片 EXIF 交叉核对）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.77832,
+          34.02095
+        ]
+      },
+      "properties": {
+        "id": "henan-xuchang-balingqiao",
+        "name": "许昌灞陵桥",
+        "aliases": [
+          "灞陵桥",
+          "八里桥",
+          "灞陵桥关帝庙",
+          "许昌关帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 1,
+        "province": "河南省",
+        "city": "许昌市",
+        "county": "魏都区",
+        "address": "许继大道西段 7 号（灞陵桥景区）",
+        "lat": 34.02095,
+        "lng": 113.77832,
+        "related_people": [
+          "关羽",
+          "曹操"
+        ],
+        "related_events": [
+          "关羽辞曹归刘"
+        ],
+        "year": "200",
+        "summary": "关羽辞曹归刘见《三国志·关羽传》（200），桥西许昌关帝庙为清康熙二十八年（1689）创建的三进清代建筑群，2013 年列入第七批全国重点文物保护单位；原灞陵桥 1969 年拆除，现桥 1991—1993 年仿汉重建，“挑袍”情节仅见《三国演义》。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·关羽传》",
+            "note": "羽尽封其所赐，拜书告辞，而奔先主于袁……曹公曰：彼各为其主，勿追也",
+            "url": "http://www.guoxue.com/shibu/24shi/sangzz/sgzz_036.htm"
+          },
+          {
+            "text": "《三国演义》第二十七回",
+            "note": "用青龙刀尖挑锦袍披于身上——挑袍情节",
+            "url": "https://ctext.org/wiki.pl?if=gb&chapter=934450"
+          },
+          {
+            "text": "国务院第七批全国重点文物保护单位通知",
+            "note": "许昌关帝庙（7-1206-3-504，清）",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "桥名与情节",
+            "positions": [
+              {
+                "claim": "“灞陵”系讹传",
+                "evidence": "清雍正元年碑“城西官道八里有桥，俗讹称灞陵桥”；灞陵桥实在长安东",
+                "sources": [
+                  "许昌网（2021）"
+                ]
+              },
+              {
+                "claim": "挑袍为演义情节",
+                "evidence": "《三国演义》第 27 回；正史只记拜书告辞",
+                "sources": [
+                  "《三国演义》第 27 回"
+                ]
+              }
+            ],
+            "mainstream": null
+          },
+          {
+            "topic": "现存桥体性质",
+            "positions": [
+              {
+                "claim": "现桥 1991—1993 年仿汉重建",
+                "evidence": "原桥 1969 年拆除；现桥参照汉画像砖设计",
+                "sources": [
+                  "许昌党史方志网"
+                ]
+              },
+              {
+                "claim": "国保仅关帝庙，桥遗址为许昌市保",
+                "evidence": "第七批国保名单为“许昌关帝庙”；“灞陵桥遗址”入市保名录",
+                "sources": [
+                  "国务院第七批通知",
+                  "许昌市名城保护名录"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "桥西清代关帝庙建筑群（三进院九殿一阁）保存较完整；桥为仿汉重建；存左良玉“汉关帝挑袍处”碑等",
+        "opening_hours": "以景区公告为准",
+        "ticket": "约 30 元（以景区公告为准）",
+        "visitable": true,
+        "nearby": [
+          "henan-xuchang-chunqiulou"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，许昌关帝庙）",
+          "许昌市文物保护单位（灞陵桥遗址，批次待核）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批）",
+          "许昌党史方志网",
+          "坐标经维基与高德互证"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.4781,
+          35.3902
+        ]
+      },
+      "properties": {
+        "id": "sd-linyi-yangdugucheng",
+        "name": "诸葛亮故里（阳都故城）",
+        "aliases": [
+          "阳都故城",
+          "诸葛亮故里纪念馆",
+          "诸葛村"
+        ],
+        "category": "遗址",
+        "tier": 1,
+        "province": "山东省",
+        "city": "临沂市",
+        "county": "沂南县",
+        "address": "砖埠镇孙家黄疃村（今诸葛村），东临沂河、北临汶河",
+        "lat": 35.3902,
+        "lng": 118.4781,
+        "related_people": [
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮出生"
+        ],
+        "year": "181",
+        "summary": "《三国志·诸葛亮传》载“诸葛亮字孔明，琅邪阳都人也”，公元 181 年诸葛亮生于阳都；阳都故城（商周至汉代城址）位于今沂南县砖埠镇孙家黄疃村，2006 年列为第三批山东省文物保护单位，1992 年建诸葛亮故里纪念馆。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·诸葛亮传》",
+            "note": "诸葛亮字孔明，琅邪阳都人也。汉司隶校尉诸葛丰后也",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷35"
+          },
+          {
+            "text": "山东省第三批文物保护单位名录",
+            "note": "阳都故城（商—汉，沂南县，2006）"
+          },
+          {
+            "text": "临沂市政府《阳都故城遗址保护规划》",
+            "note": "2023 年 11 月公布",
+            "url": "https://www.linyi.gov.cn/info/7495/363782.htm"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "“故里”表述",
+            "positions": [
+              {
+                "claim": "出生地阳都（正史籍贯明确）",
+                "evidence": "《三国志·诸葛亮传》“琅邪阳都人也”，学界与官方基本无异议",
+                "sources": [
+                  "《三国志·诸葛亮传》"
+                ]
+              },
+              {
+                "claim": "“故里”三地说（临沂/南阳/襄阳旅游宣传混用）",
+                "evidence": "核心争议实为躬耕地而非出生地；具体宅第无考古实证",
+                "sources": [
+                  "中新网（2015）",
+                  "中国侨网（2012）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "城址平面近方形，城内耕土下约 1 米为汉代文化层，东段城基依稀可辨；纪念馆（1992 年建）在遗址范围内",
+        "opening_hours": "田野遗址全天；纪念馆约 9:00—18:00（以当地公告为准）",
+        "ticket": "遗址免费；纪念馆约 10 元（以现场为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山东省文物保护单位（第三批，2006）"
+        ],
+        "data_sources": [
+          "山东省第三批省保名录",
+          "临沂市政府保护规划（2023）",
+          "坐标由 GCJ-02 读数换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.794056,
+          32.04488
+        ]
+      },
+      "properties": {
+        "id": "js-nanjing-liuchao",
+        "name": "南京六朝博物馆",
+        "aliases": [
+          "六朝博物馆"
+        ],
+        "category": "博物馆",
+        "tier": 2,
+        "province": "江苏省",
+        "city": "南京市",
+        "county": "玄武区",
+        "address": "长江路 302 号",
+        "lat": 32.04488,
+        "lng": 118.794056,
+        "related_people": [],
+        "related_events": [
+          "孙吴建都建业"
+        ],
+        "year": "",
+        "summary": "六朝博物馆建于六朝建康宫城（台城）遗址之上，2014 年开放，负一层原址展示六朝夯土城墙；展陈以孙吴建业为六朝叙事起点，藏三国吴青瓷釉下彩羽人纹盘口壶等文物，为南京市博物总馆（第三批国家一级博物馆）分馆。",
+        "sources": [
+          {
+            "text": "求是网《六朝博物馆》",
+            "note": "原址展示六朝台城夯土墙遗址",
+            "url": "https://www.qstheory.cn/laigao/ycjx/2024-04/28/c_1130133426.htm"
+          },
+          {
+            "text": "江苏广电（2024-12-08）",
+            "note": "丁奉家族墓出土文物展（230 余件）",
+            "url": "https://m.jstv.com/news/2024/12/8/1315276469222490112.html"
+          },
+          {
+            "text": "南京市文旅局·六朝博物馆",
+            "url": "https://wlj.nanjing.gov.cn/whcg/bwg/lcbwg/"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "馆址含六朝建康宫城夯土城墙原址展示；常设“六朝历史文明”陈列，展出文物 1100 余件",
+        "opening_hours": "约 09:00—17:30（17:00 停止售票，周一闭馆，以馆方公告为准）",
+        "ticket": "30 元（以馆方公告为准）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "南京市博物总馆为国家一级博物馆（第三批，2016），本馆为分馆"
+        ],
+        "data_sources": [
+          "南京市文旅局",
+          "求是网（2024）",
+          "OpenStreetMap（坐标）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.871682,
+          30.413717
+        ]
+      },
+      "properties": {
+        "id": "hubei-ezhou-bowuguan",
+        "name": "鄂州市博物馆",
+        "aliases": [
+          "三国吴都博物馆"
+        ],
+        "category": "博物馆",
+        "tier": 2,
+        "province": "湖北省",
+        "city": "鄂州市",
+        "county": "鄂城区",
+        "address": "寒溪路 7 号（西山东麓）",
+        "lat": 30.413717,
+        "lng": 114.871682,
+        "related_people": [
+          "孙权"
+        ],
+        "related_events": [
+          "孙权都武昌"
+        ],
+        "year": "",
+        "summary": "鄂州市博物馆以三国吴都武昌为主题：藏孙邻墓错金银铜弩机、“黄武元年”官铸铜罐、黄龙元年重列神兽镜等吴都出土文物，设“三国吴都历史文化”陈列；2024 年获评国家一级博物馆。",
+        "sources": [
+          {
+            "text": "人民日报海外版（2026-02-03）",
+            "note": "孙邻弩机、黄武元年铜罐、黄龙元年神兽镜",
+            "url": "https://paper.people.com.cn/rmrbhwb/pc/content/202602/03/content_30137765.html"
+          },
+          {
+            "text": "馆方·馆情介绍",
+            "note": "1959 年建馆、2014 年新馆开放、馆藏 8 万余件",
+            "url": "https://www.ezbwg.com/ReadNews-rss.asp?NewsID=1204"
+          },
+          {
+            "text": "鄂州市政府·简介及服务指南",
+            "url": "https://www.ezhou.gov.cn/gk/zdlyxxgk/whty/bowuguan/202111/t20211105_439099.html"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "5 个基本陈列含“三国吴都历史文化”；馆藏 8 万余件，一级文物 72 件",
+        "opening_hours": "约 09:00—17:00（16:00 停止入馆，周一闭馆，以馆方公告为准）",
+        "ticket": "免费（凭身份证入馆）",
+        "visitable": true,
+        "nearby": [
+          "hubei-ezhou-wuwangcheng"
+        ],
+        "media": [],
+        "honors": [
+          "国家一级博物馆（第五批，2024）",
+          "国家 AAA 级旅游景区"
+        ],
+        "data_sources": [
+          "馆方官网",
+          "人民日报海外版（2026）",
+          "OpenStreetMap（坐标）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.778619,
+          33.850665
+        ]
+      },
+      "properties": {
+        "id": "ah-bozhou-bowuguan",
+        "name": "亳州市博物馆",
+        "aliases": [
+          "亳州博物馆"
+        ],
+        "category": "博物馆",
+        "tier": 2,
+        "province": "安徽省",
+        "city": "亳州市",
+        "county": "谯城区",
+        "address": "芍花路 209 号",
+        "lat": 33.850665,
+        "lng": 115.778619,
+        "related_people": [
+          "曹操"
+        ],
+        "related_events": [
+          "曹操宗族墓群"
+        ],
+        "year": "",
+        "summary": "亳州市博物馆藏曹操宗族墓群（董园、元宝坑等）出土银缕玉衣、铜猪及 600 余块文字砖，设“汉魏风骨”与文字砖专题展；2020 年获评国家二级博物馆，馆址在曹氏公园（曹操公园）西侧。",
+        "sources": [
+          {
+            "text": "亳州文明网·馆介",
+            "note": "基本陈列 8 部分、展出文物 810 余件套",
+            "url": "http://bz.wenming.cn/zt/20170314/20170314/201703/t20170314_3159111.html"
+          },
+          {
+            "text": "北京晚报《曹操宗族墓里的“工匠日记”》",
+            "note": "文字砖 630 余块、2000 余字",
+            "url": "https://bjwb-app.bjd.com.cn/content/s69fad558e4b0687a28951b61.html"
+          },
+          {
+            "text": "中国博物馆协会第四批国家二级博物馆名单",
+            "url": "https://www.chinamuseum.org.cn/cma/detailss.html?id=19&contentId=9002"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "A考古实证",
+        "disputes": [
+          {
+            "topic": "银缕玉衣出土墓主",
+            "positions": [
+              {
+                "claim": "董园 2 号墓为曹腾墓，1 号墓为曹嵩墓",
+                "evidence": "维基百科“曹操宗族墓群”等多源",
+                "sources": [
+                  "维基百科·曹操宗族墓群"
+                ]
+              },
+              {
+                "claim": "董园 2 号墓为曹嵩墓，银缕玉衣即曹嵩殓服",
+                "evidence": "三联生活周刊等报道",
+                "sources": [
+                  "三联生活周刊（2013）"
+                ]
+              },
+              {
+                "claim": "玉衣出自 1 号墓、铜猪出自 2 号墓",
+                "evidence": "新浪（2025）图注口径",
+                "sources": [
+                  "新浪（2025）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "仿汉城堡式馆舍：基本陈列《穿越五千年—亳州文化寻源》设“汉魏风骨”等 8 部分；藏文字砖 600 余块",
+        "opening_hours": "约 09:00—17:00（16:30 停止入馆，周一闭馆，以馆方公告为准）",
+        "ticket": "免费（凭身份证入馆）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "国家二级博物馆（第四批，2020）"
+        ],
+        "data_sources": [
+          "中国博物馆协会第四批名单",
+          "亳州文明网",
+          "坐标由 GCJ-02 读数换算（约数，待复核）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.028986,
+          33.071294
+        ]
+      },
+      "properties": {
+        "id": "sn-hanzhong-bowuguan",
+        "name": "汉中市博物馆",
+        "aliases": [
+          "古汉台",
+          "汉中博物馆"
+        ],
+        "category": "博物馆",
+        "tier": 2,
+        "province": "陕西省",
+        "city": "汉中市",
+        "county": "汉台区",
+        "address": "东大街 26 号（古汉台）",
+        "lat": 33.071294,
+        "lng": 107.028986,
+        "related_people": [
+          "曹操",
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮北伐",
+          "褒斜道"
+        ],
+        "year": "",
+        "summary": "汉中市博物馆以古汉台（第三批陕西省保“汉台遗址”）为馆址，藏褒斜道石门十三品摩崖石刻（含传曹操书《衮雪》），“褒斜古栈道”陈列展示诸葛亮北伐所经蜀道；2024 年获评国家一级博物馆。",
+        "sources": [
+          {
+            "text": "光明日报（馆长常虹访谈）",
+            "note": "1970 年石门十三品凿迁入馆；诸葛亮第五次北伐走褒斜道",
+            "url": "https://www.chinakongzi.org/content/4267_590917.html"
+          },
+          {
+            "text": "人民日报海外版（2016-11-15）",
+            "note": "《衮雪》传曹操书，署“魏王”小字款",
+            "url": "http://paper.people.com.cn/rmrbhwb/html/2016-11/15/content_1727693.htm"
+          },
+          {
+            "text": "陕西省第三批省保通知",
+            "note": "汉台遗址（1992）",
+            "url": "https://zh.wikisource.org/zh-hans/陕西省人民政府关于公布陕西省第三批重点文物保护单位及撤销陕西省第一、二批部分重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [
+          {
+            "topic": "《衮雪》作者",
+            "positions": [
+              {
+                "claim": "传为曹操书",
+                "evidence": "石刻署“魏王”小字款，博物馆与媒体沿用“相传/被认为”",
+                "sources": [
+                  "人民日报海外版（2016）"
+                ]
+              },
+              {
+                "claim": "归属无确证",
+                "evidence": "无直接文献与鉴证结论，不作定论",
+                "sources": [
+                  "汉中市博物馆"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "馆园合一的群落式博物馆（古汉台、拜将坛等），设“石门十三品”“褒斜古栈道”等 7 个基本陈列",
+        "opening_hours": "约 08:30—18:00（周一闭馆，以馆方公告为准）",
+        "ticket": "免费（预约入馆）",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "国家一级博物馆（第五批，2024）",
+          "陕西省文物保护单位（第三批，1992，汉台遗址）"
+        ],
+        "data_sources": [
+          "陕西省第三批省保名录",
+          "光明日报（2026）",
+          "OpenStreetMap（坐标）"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
         "contributors": []
       }
     }

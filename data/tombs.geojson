@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国名人墓 v0.1（26 条：第一梯队 12、第二梯队 12、分条 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
+  "note": "三国名人墓 v0.1（27 条：第一梯队 12、第二梯队 12、分条 2、费祎墓 1）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -2239,6 +2239,81 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7106,
+          32.3324
+        ]
+      },
+      "properties": {
+        "id": "sc-guangyuan-feiyimu",
+        "name": "费祎墓",
+        "aliases": [
+          "敬侯祠",
+          "费祎祠",
+          "费公墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "昭化区",
+        "address": "昭化镇昭化古城西门外战胜坝街（敬侯祠内）",
+        "lat": 32.3324,
+        "lng": 105.7106,
+        "related_people": [
+          "费祎"
+        ],
+        "related_events": [
+          "费祎遇刺",
+          "汉寿开府"
+        ],
+        "year": "253",
+        "summary": "蜀汉大将军费祎于延熙十六年（253）正月岁首大会在汉寿（今昭化）遇刺身亡、谥敬侯，葬于汉寿城西；今昭化古城西门外存墓祠合一的敬侯祠与费祎墓，2007 年列为四川省第七批文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·费祎传》",
+            "note": "十六年岁首大会，魏降人郭循在坐。祎欢饮沉醉，为循手刃所害，谥曰敬侯",
+            "url": "https://ctext.org/text.pl?node=603811&if=gb&remap=gb"
+          },
+          {
+            "text": "《三国志·蜀书·后主传》",
+            "note": "十六年春正月，大将军费祎为魏降人郭循所杀于汉寿",
+            "url": "https://zh.wikisource.org/zh-hans/三國志/卷33"
+          },
+          {
+            "text": "四川省第七批省级文物保护单位通知",
+            "note": "费祎墓（三国，广元市元坝区，2007）",
+            "url": "https://zh.wikisource.org/wiki/四川省人民政府关于公布第七批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "墓祠合一：封土高约 3 米、墓碑两块（清乾隆/光绪两说）与“文武官员至此下马”碑；祠内存门厅、诗廊、仪门、事迹馆等",
+        "opening_hours": "随昭化古城景区（以景区公告为准）",
+        "ticket": "含于昭化古城景点通票（以景区公告为准）",
+        "visitable": true,
+        "nearby": [
+          "sc-guangyuan-zhaohua"
+        ],
+        "media": [],
+        "honors": [
+          "四川省文物保护单位（第七批，2007）"
+        ],
+        "data_sources": [
+          "四川省第七批省保名录",
+          "维基百科（坐标）",
+          "昭化古城景区资料"
+        ],
+        "updated_at": "2026-12-11",
+        "review_status": "已核",
         "contributors": []
       }
     }
