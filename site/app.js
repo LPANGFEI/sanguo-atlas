@@ -6,18 +6,28 @@ const DATA_FILES = ["data/tombs.geojson", "data/sites.geojson"];
 const TIER_COLORS = { 1: "#b3261e", 2: "#c26a12", 3: "#7a7a6d" };
 const TIER_NAMES = { 1: "一级", 2: "二级", 3: "三级" };
 
+const FACTION_BY_PERSON = {
+  曹操: "wei", 曹丕: "wei", 曹植: "wei", 曹休: "wei", 曹腾: "wei", 曹嵩: "wei",
+  司马懿: "wei", 邓艾: "wei",
+  诸葛亮: "shu", 刘备: "shu", 关羽: "shu", 张飞: "shu", 赵云: "shu", 马超: "shu",
+  庞统: "shu", 姜维: "shu", 诸葛瞻: "shu", 谯周: "shu", 费祎: "shu",
+  孙权: "wu", 朱然: "wu", 周瑜: "wu", 鲁肃: "wu", 丁奉: "wu", 甘宁: "wu",
+  吕蒙: "wu", 张昭: "wu",
+};
+const FACTION_NAMES = { wei: "魏", shu: "蜀", wu: "吴", other: "其他" };
+
 const map = L.map("map", { zoomControl: true, minZoom: 4 }).setView([34.5, 110.5], 5);
 
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 });
-const carto = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+const light = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16,
+  attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, DeLorme, NAVTEQ',
 });
 osm.addTo(map);
-L.control.layers({ "OpenStreetMap": osm, "浅色底图": carto }, null, { position: "topright" }).addTo(map);
+L.control.layers({ "OpenStreetMap": osm, "浅色底图": light }, null, { position: "topright" }).addTo(map);
 
 // ---------- 工具 ----------
 function esc(s) {
@@ -28,6 +38,21 @@ function esc(s) {
 
 function list(arr, sep = "、") {
   return Array.isArray(arr) && arr.length ? arr.map(esc).join(sep) : "";
+}
+
+function factionOf(p) {
+  const person = (p.related_people || [])[0];
+  return FACTION_BY_PERSON[person] || "other";
+}
+
+function tombGlyph(p) {
+  const person = (p.related_people || [])[0] || p.name || "";
+  return person.charAt(0);
+}
+
+function yearValue(y) {
+  const m = String(y || "").match(/\d{3,4}/);
+  return m ? Number(m[0]) : 9999;
 }
 
 // ---------- 弹窗 ----------
@@ -89,14 +114,106 @@ function popupHtml(f) {
 }
 
 // ---------- 数据加载与渲染 ----------
-const allFeatures = [];   // { feature, layer }
+const allFeatures = [];   // { feature, layer, themeLayer }
 const markers = L.layerGroup().addTo(map);
+const themeMarkers = L.layerGroup();
+let themeMode = false;
+let factionFilter = "all";
+let popupOpen = false;
 
 function renderMarkers() {
   markers.clearLayers();
+  themeMarkers.clearLayers();
+
+  if (themeMode) {
+    if (map.hasLayer(markers)) map.removeLayer(markers);
+    if (!map.hasLayer(themeMarkers)) themeMarkers.addTo(map);
+    renderThemeMarkers();
+    return;
+  }
+
+  if (map.hasLayer(themeMarkers)) map.removeLayer(themeMarkers);
+  if (!map.hasLayer(markers)) markers.addTo(map);
   allFeatures.forEach(({ feature, layer }) => {
     if (layer._visible) markers.addLayer(layer);
   });
+}
+
+function renderThemeMarkers() {
+  themeMarkers.clearLayers();
+  if (!themeMode) return;
+
+  const visible = allFeatures.filter((item) => item.themeLayer && item.layer._visible);
+  const zoom = map.getZoom();
+  const threshold = zoom <= 5 ? 44 : zoom <= 7 ? 34 : 24;
+  const clusters = [];
+
+  visible.forEach((item) => {
+    const p = item.feature.properties;
+    const pt = map.latLngToContainerPoint([p.lat, p.lng]);
+    let cluster = clusters.find((c) => c.pt.distanceTo(pt) <= threshold);
+    if (!cluster) {
+      cluster = { pt: pt.clone(), count: 0, items: [], latlngs: [] };
+      clusters.push(cluster);
+    }
+    cluster.count += 1;
+    cluster.items.push(item);
+    cluster.latlngs.push([p.lat, p.lng]);
+    cluster.pt = L.point(
+      cluster.pt.x + (pt.x - cluster.pt.x) / cluster.count,
+      cluster.pt.y + (pt.y - cluster.pt.y) / cluster.count
+    );
+  });
+
+  clusters.forEach((c) => {
+    if (c.items.length === 1) {
+      themeMarkers.addLayer(c.items[0].themeLayer);
+      return;
+    }
+    const center = L.latLng(
+      c.latlngs.reduce((sum, ll) => sum + ll[0], 0) / c.latlngs.length,
+      c.latlngs.reduce((sum, ll) => sum + ll[1], 0) / c.latlngs.length
+    );
+    const marker = L.marker(center, {
+      icon: clusterIcon(c.items),
+      zIndexOffset: 1000,
+      title: `${c.items.length} 座墓`,
+      alt: `${c.items.length} 座墓`,
+      keyboard: true,
+    });
+    marker.on("click", () => {
+      const bounds = L.latLngBounds(c.latlngs);
+      const ne = bounds.getNorthEast();
+      const sw = bounds.getSouthWest();
+      if (Math.abs(ne.lat - sw.lat) < 1e-6 && Math.abs(ne.lng - sw.lng) < 1e-6) {
+        map.setView(center, Math.min(map.getZoom() + 2, 13), { animate: false });
+      } else {
+        map.fitBounds(bounds.pad(0.6), { maxZoom: 10, animate: false });
+      }
+    });
+    themeMarkers.addLayer(marker);
+  });
+
+  applyActivePin();
+}
+
+function clusterIcon(items) {
+  const factions = [...new Set(items.map((it) => factionOf(it.feature.properties)))];
+  const ticks = factions.map((f) => `<span class="tick ${f}"></span>`).join("");
+  return L.divIcon({
+    className: "tomb-cluster-icon",
+    html: `<div class="tomb-cluster"><span class="cluster-count">${items.length}</span><span class="cluster-unit">座</span><span class="cluster-ticks">${ticks}</span></div>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+  });
+}
+
+function applyActivePin() {
+  document.querySelectorAll(".tomb-pin.active").forEach((el) => el.classList.remove("active"));
+  if (!activeId) return;
+  const item = allFeatures.find((it) => it.feature.properties.id === activeId);
+  const el = item?.themeLayer?.getElement()?.querySelector(".tomb-pin");
+  if (el) el.classList.add("active");
 }
 
 function makeMarker(f) {
@@ -111,11 +228,37 @@ function makeMarker(f) {
   }).bindPopup(popupHtml(f), { maxWidth: 360 });
 }
 
+function makeThemeMarker(f) {
+  const p = f.properties;
+  const tier = Number(p.tier) || 3;
+  const faction = factionOf(p);
+  const major = tier === 1;
+  const w = major ? 32 : 28;
+  const h = major ? 40 : 36;
+  const icon = L.divIcon({
+    className: "tomb-icon",
+    html: `<div class="tomb-pin ${faction}${major ? " major" : ""}"><span>${esc(tombGlyph(p))}</span></div>`,
+    iconSize: [w, h],
+    iconAnchor: [w / 2, h],
+    popupAnchor: [0, -h + 4],
+  });
+  return L.marker([p.lat, p.lng], {
+    icon,
+    title: p.name,
+    alt: p.name,
+    keyboard: true,
+  }).bindPopup(popupHtml(f), { maxWidth: 360 });
+}
+
 // ---------- 侧栏 ----------
 const listEl = document.getElementById("site-list");
 const metaEl = document.getElementById("list-meta");
 const searchEl = document.getElementById("search");
 const categoryEl = document.getElementById("category-filter");
+const statsEl = document.getElementById("stats");
+const factionEl = document.getElementById("faction-filter");
+const themeMetaEl = document.getElementById("theme-meta");
+const viewLinks = [...document.querySelectorAll(".view-switch a")];
 let activeId = null;
 
 function currentFilters() {
@@ -129,10 +272,15 @@ function currentFilters() {
   };
 }
 
-function matches(f, { tiers, category, q }) {
-  const p = f.properties;
-  if (!tiers.has(Number(p.tier) || 3)) return false;
-  if (category && p.category !== category) return false;
+function matches(item, { tiers, category, q }) {
+  const p = item.feature.properties;
+  if (themeMode) {
+    if (!item.isTomb) return false;
+    if (factionFilter !== "all" && factionOf(p) !== factionFilter) return false;
+  } else {
+    if (!tiers.has(Number(p.tier) || 3)) return false;
+    if (category && p.category !== category) return false;
+  }
   if (q) {
     const hay = [p.name, ...(p.aliases || []), ...(p.related_people || []),
       p.province, p.city, p.county, p.summary]
@@ -146,32 +294,84 @@ function applyFilter() {
   const filters = currentFilters();
   let shown = 0;
   allFeatures.forEach((item) => {
-    item.layer._visible = matches(item.feature, filters);
+    item.layer._visible = matches(item, filters);
     if (item.layer._visible) shown++;
   });
   renderMarkers();
   renderList(filters);
-  metaEl.textContent = `显示 ${shown} / ${allFeatures.length} 个点位`;
+  const tombTotal = allFeatures.filter((it) => it.isTomb).length;
+  metaEl.textContent = themeMode
+    ? `显示 ${shown} / ${tombTotal} 座名人墓`
+    : `显示 ${shown} / ${allFeatures.length} 个点位`;
+}
+
+function listItemHtml({ feature }) {
+  const p = feature.properties;
+  const tier = Number(p.tier) || 3;
+  const faction = factionOf(p);
+  const dot = themeMode
+    ? `<span class="dot ${faction}"></span>`
+    : `<span class="dot t${tier}"></span>`;
+  const badge = themeMode
+    ? `<span class="badge tier${tier}">${TIER_NAMES[tier] || ""}</span>`
+    : `<span class="badge">${esc(p.category || "")}</span>`;
+  const sub = themeMode
+    ? [p.year, [p.province, p.city].filter(Boolean).join(" · "), (p.related_people || []).join("、")]
+        .filter(Boolean).join(" · ")
+    : `${[p.province, p.city].filter(Boolean).join(" · ")}${p.related_people ? " · " + p.related_people.join("、") : ""}`;
+  return `
+    <li data-id="${esc(p.id)}" tabindex="0" role="button" class="${p.id === activeId ? "active" : ""}">
+      <div class="item-head">
+        ${dot}
+        <span class="item-name">${esc(p.name)}</span>
+        ${badge}
+      </div>
+      <div class="item-sub">${esc(sub)}</div>
+    </li>`;
 }
 
 function renderList(filters) {
-  const items = allFeatures
-    .filter((item) => item.layer._visible)
-    .sort((a, b) => (a.feature.properties.tier - b.feature.properties.tier)
-      || String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh"));
-  listEl.innerHTML = items.map(({ feature }) => {
-    const p = feature.properties;
-    const tier = Number(p.tier) || 3;
-    return `
-      <li data-id="${esc(p.id)}" class="${p.id === activeId ? "active" : ""}">
-        <div class="item-head">
-          <span class="dot t${tier}"></span>
-          <span class="item-name">${esc(p.name)}</span>
-          <span class="badge">${esc(p.category || "")}</span>
-        </div>
-        <div class="item-sub">${esc([p.province, p.city].filter(Boolean).join(" · "))}${p.related_people ? " · " + esc(p.related_people.join("、")) : ""}</div>
-      </li>`;
-  }).join("");
+  const items = allFeatures.filter((item) => item.layer._visible);
+
+  if (themeMode) {
+    items.sort((a, b) => {
+      const pa = a.feature.properties;
+      const pb = b.feature.properties;
+      const ya = yearValue(pa.year);
+      const yb = yearValue(pb.year);
+      if (ya !== yb) return ya - yb;
+      const ta = Number(pa.tier) || 3;
+      const tb = Number(pb.tier) || 3;
+      if (ta !== tb) return ta - tb;
+      return String(pa.name).localeCompare(String(pb.name), "zh");
+    });
+    const order = ["wei", "shu", "wu", "other"];
+    const groups = new Map(order.map((f) => [f, []]));
+    items.forEach((it) => groups.get(factionOf(it.feature.properties)).push(it));
+    listEl.innerHTML = order.filter((f) => groups.get(f).length).map((f) => `
+      <li class="list-group-head ${f}" role="presentation">
+        <span class="group-bar"></span>${FACTION_NAMES[f]}
+        <span class="group-count">${groups.get(f).length} 座</span>
+      </li>
+      ${groups.get(f).map(listItemHtml).join("")}
+    `).join("");
+    return;
+  }
+
+  items.sort((a, b) => ((Number(a.feature.properties.tier) || 3) - (Number(b.feature.properties.tier) || 3))
+    || String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh"));
+  listEl.innerHTML = items.map(listItemHtml).join("");
+}
+
+function focusOn(item) {
+  const p = item.feature.properties;
+  const targetZoom = themeMode ? Math.max(map.getZoom(), 12) : Math.max(map.getZoom(), 8);
+  map.closePopup();
+  map.setView([p.lat, p.lng], targetZoom, { animate: false });
+  if (themeMode) renderThemeMarkers();
+  const layer = themeMode ? item.themeLayer : item.layer;
+  if (layer) layer.openPopup();
+  applyActivePin();
 }
 
 listEl.addEventListener("click", (e) => {
@@ -180,24 +380,134 @@ listEl.addEventListener("click", (e) => {
   const item = allFeatures.find((it) => it.feature.properties.id === li.dataset.id);
   if (!item) return;
   activeId = li.dataset.id;
-  map.setView([item.feature.properties.lat, item.feature.properties.lng], Math.max(map.getZoom(), 8));
-  item.layer.openPopup();
+  focusOn(item);
   renderList(currentFilters());
 });
 
+listEl.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const li = e.target.closest("li[data-id]");
+  if (!li) return;
+  e.preventDefault();
+  li.click();
+});
+
 map.on("popupopen", (e) => {
-  const latlng = e.popup.getLatLng();
-  const item = allFeatures.find((it) =>
-    it.feature.properties.lat === latlng.lat && it.feature.properties.lng === latlng.lng);
+  popupOpen = true;
+  const item = allFeatures.find((it) => it.layer === e.layer || it.themeLayer === e.layer);
   if (item) {
     activeId = item.feature.properties.id;
     renderList(currentFilters());
+    applyActivePin();
   }
+});
+
+map.on("popupclose", () => {
+  popupOpen = false;
+  if (themeMode) renderThemeMarkers();
 });
 
 searchEl.addEventListener("input", applyFilter);
 categoryEl.addEventListener("change", applyFilter);
 document.querySelectorAll("#tier-filter input").forEach((i) => i.addEventListener("change", applyFilter));
+
+factionEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-faction]");
+  if (!btn) return;
+  factionFilter = btn.dataset.faction;
+  updateFactionChips();
+  applyFilter();
+  fitToVisible();
+});
+
+map.on("zoomend moveend", () => {
+  if (themeMode && !popupOpen) renderThemeMarkers();
+});
+
+map.on("resize", () => {
+  if (themeMode && !popupOpen) renderThemeMarkers();
+});
+
+function tombStats() {
+  const tombs = allFeatures.filter((it) => it.isTomb);
+  const counts = { all: tombs.length, wei: 0, shu: 0, wu: 0, other: 0 };
+  const tiers = { 1: 0, 2: 0, 3: 0 };
+  tombs.forEach((it) => {
+    const p = it.feature.properties;
+    counts[factionOf(p)] += 1;
+    const t = Number(p.tier) || 3;
+    tiers[t] = (tiers[t] || 0) + 1;
+  });
+  return { tombs, counts, tiers };
+}
+
+function renderThemeMeta() {
+  const { tombs, counts, tiers } = tombStats();
+  themeMetaEl.textContent = `${tombs.length} 座 · 一级 ${tiers[1] || 0} · 二级 ${tiers[2] || 0}${tiers[3] ? ` · 三级 ${tiers[3]}` : ""}`;
+  factionEl.querySelectorAll("button[data-faction]").forEach((btn) => {
+    const f = btn.dataset.faction;
+    const b = btn.querySelector("b");
+    if (b) b.textContent = f === "all" ? counts.all : (counts[f] ?? 0);
+  });
+}
+
+function updateFactionChips() {
+  factionEl.querySelectorAll("button[data-faction]").forEach((btn) => {
+    const active = btn.dataset.faction === factionFilter;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function updateStats() {
+  if (!themeMode) {
+    statsEl.textContent = `v0.1 · ${allFeatures.length} 个点位 · 数据持续核实中`;
+    return;
+  }
+  const { tombs, counts } = tombStats();
+  statsEl.textContent = `名人墓 ${tombs.length} 座 · 魏 ${counts.wei} / 蜀 ${counts.shu} / 吴 ${counts.wu}`;
+}
+
+function fitToVisible() {
+  const visible = allFeatures.filter((it) => it.layer._visible);
+  if (!visible.length) return;
+  const bounds = L.latLngBounds(visible.map((it) => [it.feature.properties.lat, it.feature.properties.lng]));
+  if (bounds.isValid()) {
+    map.fitBounds(bounds, { padding: themeMode ? [36, 36] : [24, 24], animate: false });
+  }
+}
+
+function setThemeMode(on, { fit = true } = {}) {
+  themeMode = on;
+  activeId = null;
+  map.closePopup();
+  document.body.classList.toggle("theme-tombs", on);
+  viewLinks.forEach((a) => {
+    const active = (a.dataset.view === "tombs") === on;
+    a.classList.toggle("active", active);
+    if (active) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  if (on) {
+    searchEl.value = "";
+    categoryEl.value = "";
+    document.querySelectorAll("#tier-filter input").forEach((i) => { i.checked = true; });
+    factionFilter = "all";
+  }
+  searchEl.placeholder = on
+    ? "搜索墓主 / 名称 / 地点…"
+    : "搜索名称 / 别名 / 人物 / 地点…";
+  updateFactionChips();
+  applyFilter();
+  if (fit) fitToVisible();
+  updateStats();
+  document.title = on ? "三国名人墓 · 三国遗迹舆图" : "三国遗迹舆图 · sanguo-atlas";
+}
+
+window.addEventListener("hashchange", () => {
+  const on = location.hash === "#tombs";
+  if (on !== themeMode) setThemeMode(on);
+});
 
 // ---------- 启动 ----------
 (async () => {
@@ -209,11 +519,13 @@ document.querySelectorAll("#tier-filter input").forEach((i) => i.addEventListene
         return r.json();
       }))
     );
-    collections.forEach((fc) => {
+    collections.forEach((fc, idx) => {
+      const isTomb = DATA_FILES[idx]?.includes("tombs");
       (fc.features || []).forEach((f) => {
         if (!f.geometry || f.geometry.type !== "Point") return;
         const layer = makeMarker(f);
-        allFeatures.push({ feature: f, layer });
+        const themeLayer = isTomb ? makeThemeMarker(f) : null;
+        allFeatures.push({ feature: f, layer, themeLayer, isTomb });
       });
     });
 
@@ -221,13 +533,9 @@ document.querySelectorAll("#tier-filter input").forEach((i) => i.addEventListene
       .sort((a, b) => String(a).localeCompare(String(b), "zh"));
     categoryEl.innerHTML += categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 
-    applyFilter();
-
-    const bounds = L.latLngBounds(allFeatures.map((it) => [it.feature.properties.lat, it.feature.properties.lng]));
-    if (bounds.isValid()) map.fitBounds(bounds.pad(0.15));
-
-    document.getElementById("stats").textContent =
-      `v0.1 · ${allFeatures.length} 个点位 · 数据持续核实中`;
+    renderThemeMeta();
+    updateFactionChips();
+    setThemeMode(location.hash === "#tombs", { fit: true });
     loading.classList.add("hidden");
   } catch (err) {
     loading.textContent = "数据加载失败：" + err.message;

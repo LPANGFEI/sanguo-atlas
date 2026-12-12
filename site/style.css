@@ -8,6 +8,10 @@
   --t1: #b3261e;
   --t2: #c26a12;
   --t3: #7a7a6d;
+  --wei: #3c5673;
+  --shu: #a33a2b;
+  --wu: #3f6b55;
+  --other: #6d6253;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -43,6 +47,25 @@ body {
 }
 .repo-link:hover { border-bottom-color: var(--paper); }
 
+.view-switch {
+  display: flex;
+  gap: 2px;
+  align-self: center;
+  padding: 2px;
+  border: 1px solid rgba(247, 242, 231, .28);
+  border-radius: 4px;
+}
+.view-switch a {
+  padding: 3px 10px;
+  border-radius: 3px;
+  color: var(--paper);
+  font-size: 13px;
+  text-decoration: none;
+  opacity: .72;
+}
+.view-switch a:hover { opacity: 1; }
+.view-switch a.active { background: var(--accent); opacity: 1; }
+
 #layout {
   flex: 1;
   display: flex;
@@ -58,6 +81,82 @@ body {
   border-right: 1px solid var(--line);
   background: var(--paper);
 }
+
+/* ---------- 名人墓主题 ---------- */
+.theme-intro,
+.faction-filter { display: none; }
+
+body.theme-tombs .theme-intro { display: flex; }
+body.theme-tombs .faction-filter { display: flex; }
+body.theme-tombs .tier-filter,
+body.theme-tombs #category-filter { display: none; }
+body.theme-tombs #legend { display: none; }
+body.theme-tombs #theme-legend { display: block; }
+body.theme-tombs .leaflet-tile-pane {
+  filter: grayscale(.5) sepia(.18) saturate(.55) brightness(1.03);
+}
+
+.theme-intro {
+  gap: 12px;
+  padding: 16px 14px 12px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #f1e8d4 0%, var(--paper) 100%);
+}
+.theme-seal {
+  width: 44px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px rgba(247, 242, 231, .35);
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-size: 26px;
+  line-height: 1;
+}
+.theme-copy h2 {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 1.1;
+}
+.theme-lead {
+  margin: 5px 0 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.theme-meta {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+
+.faction-filter {
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.faction-filter button {
+  flex: 1;
+  padding: 5px 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.faction-filter button b { margin-left: 1px; font-weight: 700; }
+.faction-filter button:hover { border-color: var(--ink-soft); color: var(--ink); }
+.faction-filter button.active { background: var(--paper-dark); border-color: var(--ink); color: var(--ink); }
+.faction-filter button[data-faction="wei"].active { border-color: var(--wei); color: var(--wei); }
+.faction-filter button[data-faction="shu"].active { border-color: var(--shu); color: var(--shu); }
+.faction-filter button[data-faction="wu"].active { border-color: var(--wu); color: var(--wu); }
 
 .filters {
   padding: 12px 14px;
@@ -90,6 +189,10 @@ body {
 .dot.t1 { background: var(--t1); }
 .dot.t2 { background: var(--t2); }
 .dot.t3 { background: var(--t3); }
+.dot.wei { background: var(--wei); }
+.dot.shu { background: var(--shu); }
+.dot.wu { background: var(--wu); }
+.dot.other { background: var(--other); }
 
 #category-filter {
   padding: 6px 8px;
@@ -120,6 +223,29 @@ body {
 }
 #site-list li:hover { background: var(--paper-dark); }
 #site-list li.active { background: var(--paper-dark); border-left: 3px solid var(--accent); padding-left: 11px; }
+
+#site-list li.list-group-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px 5px;
+  border-bottom: 1px solid var(--paper-dark);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: default;
+}
+#site-list li.list-group-head:hover { background: var(--paper); }
+.list-group-head .group-bar { width: 3px; height: 13px; border-radius: 2px; }
+.list-group-head.wei .group-bar { background: var(--wei); }
+.list-group-head.shu .group-bar { background: var(--shu); }
+.list-group-head.wu .group-bar { background: var(--wu); }
+.list-group-head.other .group-bar { background: var(--other); }
+.list-group-head .group-count { margin-left: auto; font-size: 11px; letter-spacing: 0; }
 
 .item-head { display: flex; align-items: center; gap: 6px; }
 .item-name { font-size: 15px; font-weight: 700; }
@@ -167,6 +293,112 @@ body {
 #legend .dot { margin-right: 5px; }
 .legend-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--ink-soft); line-height: 1.5; }
 
+#theme-legend {
+  display: none;
+  position: absolute;
+  right: 12px;
+  bottom: 24px;
+  z-index: 500;
+  max-width: 240px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(247, 242, 231, .95);
+  font-size: 12px;
+  line-height: 1.9;
+}
+#theme-legend .legend-title { font-weight: 700; margin-bottom: 2px; }
+#theme-legend .legend-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--ink-soft); line-height: 1.5; }
+.faction-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+.faction-dot.wei { background: var(--wei); }
+.faction-dot.shu { background: var(--shu); }
+.faction-dot.wu { background: var(--wu); }
+
+/* ---------- 墓碑标记 ---------- */
+.tomb-icon { background: none; border: none; }
+.tomb-pin {
+  position: relative;
+  width: 28px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(44, 36, 23, .55);
+  border-radius: 14px 14px 3px 3px;
+  background: var(--pin, var(--other));
+  box-shadow: 0 2px 4px rgba(44, 36, 23, .25);
+  color: var(--paper);
+  font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .25);
+  transform-origin: 50% 100%;
+  transition: transform .15s ease;
+}
+.tomb-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 1.5px;
+  height: 7px;
+  background: rgba(44, 36, 23, .45);
+  transform: translateX(-50%);
+}
+.tomb-pin.wei { --pin: var(--wei); }
+.tomb-pin.shu { --pin: var(--shu); }
+.tomb-pin.wu { --pin: var(--wu); }
+.tomb-pin.other { --pin: var(--other); }
+.tomb-pin.major {
+  width: 32px;
+  height: 40px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(139, 37, 0, .16), 0 2px 5px rgba(44, 36, 23, .28);
+  font-size: 17px;
+}
+.tomb-icon:hover .tomb-pin { transform: translateY(-2px); }
+.tomb-pin.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tomb-cluster-icon { background: none; border: none; }
+.tomb-cluster {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 2px 5px rgba(44, 36, 23, .28), inset 0 0 0 3px rgba(139, 37, 0, .07);
+  color: var(--ink);
+  line-height: 1;
+  transition: transform .15s ease;
+}
+.tomb-cluster-icon:hover .tomb-cluster { transform: translateY(-2px); }
+.tomb-cluster .cluster-count { font-size: 15px; font-weight: 700; }
+.tomb-cluster .cluster-unit { margin-top: 1px; color: var(--ink-soft); font-size: 9px; }
+.tomb-cluster .cluster-ticks { display: flex; gap: 2px; margin-top: 2px; }
+.tomb-cluster .tick { width: 4px; height: 4px; border-radius: 50%; }
+.tick.wei { background: var(--wei); }
+.tick.shu { background: var(--shu); }
+.tick.wu { background: var(--wu); }
+.tick.other { background: var(--other); }
+
+.view-switch a:focus-visible,
+.faction-filter button:focus-visible,
+#site-list li[data-id]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 #loading {
   position: absolute;
   top: 50%; left: 50%;
@@ -212,6 +444,35 @@ body {
 @media (max-width: 760px) {
   #layout { flex-direction: column-reverse; }
   #sidebar { width: 100%; height: 42vh; border-right: none; border-top: 1px solid var(--line); }
-  #legend { display: none; }
+  #legend,
+  body.theme-tombs #theme-legend { display: none; }
   .stats { display: none; }
+  .view-switch { order: 5; flex-basis: 100%; justify-content: center; }
+  body.theme-tombs #sidebar { height: 52vh; }
+  .theme-intro { padding: 12px 14px 10px; }
+  .theme-seal { width: 38px; height: 42px; font-size: 22px; }
+  .theme-copy h2 { font-size: 21px; }
+  .theme-lead { display: none; }
+  .faction-filter { padding: 8px 12px; }
+  body.theme-tombs .theme-intro { padding: 8px 12px; gap: 9px; }
+  body.theme-tombs .theme-seal { width: 32px; height: 36px; font-size: 19px; }
+  body.theme-tombs .theme-copy h2 { font-size: 19px; letter-spacing: 2px; }
+  body.theme-tombs .theme-meta { font-size: 10px; }
+  body.theme-tombs .faction-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  body.theme-tombs .faction-filter button {
+    flex: 0 0 calc(50% - 2px);
+    padding: 4px 0;
+    font-size: 11px;
+  }
+  body.theme-tombs .side-foot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomb-pin,
+  .tomb-cluster { transition: none; }
 }

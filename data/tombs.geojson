@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国名人墓 v0.1（27 条：第一梯队 12、第二梯队 12、分条 2、费祎墓 1）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
+  "note": "三国名人墓 v0.1（29 条：一级 17、二级 12；含分条 2、费祎墓 1、一级补缺 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -2314,6 +2314,162 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.78109,
+          33.8647
+        ]
+      },
+      "properties": {
+        "id": "ah-bozhou-caoshijiazumu",
+        "name": "曹氏家族墓群",
+        "aliases": [
+          "曹操宗族墓群",
+          "曹氏宗族墓群",
+          "曹家孤堆"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "安徽省",
+        "city": "亳州市",
+        "county": "谯城区",
+        "address": "魏武大道 1029 号曹腾墓（墓群北侧；墓群分布于魏武大道两侧及城南董园、元宝坑、马园村一带）",
+        "lat": 33.8647,
+        "lng": 115.78109,
+        "related_people": [
+          "曹腾",
+          "曹嵩"
+        ],
+        "related_events": [],
+        "year": "东汉晚期",
+        "summary": "曹操宗族归葬地，分布于亳州城南魏武大道两侧约 10 平方公里范围内，含董园一号墓（曹嵩）、董园二号墓（曹腾）、元宝坑一号墓、马园汉墓等；1970 年代以来发掘出土银缕玉衣、铜缕玉衣、画像石刻与 374 块带字汉砖，2001 年以“曹氏家族墓群”列入第五批全国重点文物保护单位；曹腾墓 2003 年起对外开放。",
+        "sources": [
+          {
+            "text": "《水经注·阴沟水》",
+            "note": "记载谯城南曹氏家族冢墓"
+          },
+          {
+            "text": "《后汉书·宦者列传·曹腾》",
+            "note": "曹腾，沛国谯人，养子曹嵩嗣"
+          },
+          {
+            "text": "《三国志·魏书·武帝纪》及裴松之注",
+            "note": "曹嵩为曹操之父；董园一号墓一般认定为曹嵩墓"
+          },
+          {
+            "text": "亳州曹氏宗族墓群考古发掘资料",
+            "note": "1970 年代以来发掘；曹腾墓出土银缕玉衣、铜缕玉衣与带字汉砖 374 块"
+          },
+          {
+            "text": "第五批全国重点文物保护单位名录（2001）",
+            "note": "曹氏家族墓群，安徽省亳州市，东汉"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "墓群整体原址保护；曹腾墓对外开放，其余墓葬多回填保护",
+        "opening_hours": "08:00—17:00（曹腾墓，以景区公告为准）",
+        "ticket": "以景区公示为准",
+        "visitable": true,
+        "suggested_duration": "1—2 小时",
+        "nearby": [
+          "ah-bozhou-yunbingdao",
+          "ah-bozhou-bowuguan"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第五批，2001）"
+        ],
+        "data_sources": [
+          "第五批全国重点文物保护单位名录",
+          "亳州市博物馆/曹操公园公开资料",
+          "维基百科（墓群构成与出土文物交叉核对）",
+          "高德地图 POI（曹腾墓，GCJ-02 换算为 WGS-84，待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          118.81704,
+          31.99091
+        ]
+      },
+      "properties": {
+        "id": "js-nanjing-zhangzhaomu",
+        "name": "张昭家族墓",
+        "aliases": [
+          "张昭墓",
+          "南京南部新城张昭家族墓"
+        ],
+        "category": "陵墓",
+        "tier": 1,
+        "province": "江苏省",
+        "city": "南京市",
+        "county": "秦淮区",
+        "address": "南部新城油库公园地块（国际路与机场五路交叉口西侧，地铁 5 号线神机营站以西约 300 米）",
+        "lat": 31.99091,
+        "lng": 118.81704,
+        "related_people": [
+          "张昭"
+        ],
+        "related_events": [],
+        "year": "236",
+        "summary": "东吴重臣张昭（156—236）嘉禾五年卒；2022 年勘探、2023 年 11 月起，南京市考古研究院在南部新城油库公园地块发掘 8 座东西向排列的孙吴家族墓，主墓出土“辅吴将军章”“娄侯之印”两方龟纽金印，确认墓主为张昭；墓地规划原址保护并纳入油库公园，2024 年入选江苏地域文明探源工程十大重要发现。",
+        "sources": [
+          {
+            "text": "《三国志·吴书·张昭传》",
+            "note": "嘉禾五年卒，年八十一，谥文侯"
+          },
+          {
+            "text": "南京市考古研究院·张昭家族墓考古成果",
+            "note": "2022 年勘探、2023 年 11 月起发掘；8 座家族墓，出土“辅吴将军章”“娄侯之印”金印",
+            "url": "https://wlj.nanjing.gov.cn/whyw/202503/t20250306_5089198.html"
+          },
+          {
+            "text": "科技日报《南京发现三国时期东吴重臣张昭家族墓》",
+            "note": "2024-11-10；墓地位于油库公园地块丘陵最高处，计划原址保护",
+            "url": "https://www.stdaily.com/web/gdxw/2024-11/10/content_256141.html"
+          },
+          {
+            "text": "南京南部新城油库公园规划公开资料",
+            "note": "张昭墓遗址公园位于神机营站以西约 300 米"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "野外发掘结束，文物修复与资料整理中；规划原址保护并纳入油库公园（张昭墓遗址公园），尚未开放",
+        "opening_hours": "不开放（保护展示建设阶段）",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [
+          "js-nanjing-dingfengmu",
+          "js-nanjing-shitoucheng",
+          "js-nanjing-jiangling"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "南京市文化和旅游局（2025-03）",
+          "科技日报（2024-11）",
+          "南京市考古研究院公开成果",
+          "坐标为按神机营站（WGS-84）以西约 300 米推算的示意点（待复核）"
+        ],
+        "updated_at": "2026-12-12",
+        "review_status": "待复核",
         "contributors": []
       }
     }
