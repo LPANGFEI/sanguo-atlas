@@ -2870,11 +2870,11 @@
         "data_sources": [
           "百度百科·愍帝陵",
           "许昌市建安区三国文物古迹保护材料",
-          "示意坐标（张潘镇政府院内，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3272,11 +3272,11 @@
         "data_sources": [
           "百度百科·夏侯渊墓",
           "河南旅游资讯网",
-          "示意坐标（河街乡贺庄村北，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3340,11 +3340,11 @@
         "data_sources": [
           "许昌市第四批市保名单",
           "许昌市建安区三国文物古迹保护材料",
-          "示意坐标（张潘镇郄庄，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3435,11 +3435,11 @@
         "data_sources": [
           "百度百科·马腾墓",
           "许昌市第四批市保名单",
-          "示意坐标（苏桥镇中许村，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },

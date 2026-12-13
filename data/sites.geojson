@@ -3260,11 +3260,11 @@
         "data_sources": [
           "河南省第一批省保名录",
           "维基百科·博望坡之战",
-          "坐标由 GCJ-02 读数换算（约数，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -4874,11 +4874,11 @@
         "data_sources": [
           "中国遗产地图·灵台遗址（国保子项）",
           "《洛阳市汉魏故城保护条例》",
-          "示意坐标（汉魏故城南郊礼制区，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -4951,11 +4951,11 @@
         "data_sources": [
           "人民日报（2025-12-23）",
           "《洛阳市汉魏故城保护条例》",
-          "示意坐标（汉魏故城南郊礼制区，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -4964,8 +4964,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          112.632,
-          34.7032
+          112.6382,
+          34.698822
         ]
       },
       "properties": {
@@ -4982,8 +4982,8 @@
         "city": "洛阳市",
         "county": "洛龙区",
         "address": "佃庄镇太学村、东大郊村一带（汉魏故城南郊）",
-        "lat": 34.7032,
-        "lng": 112.632,
+        "lat": 34.698822,
+        "lng": 112.6382,
         "related_people": [
           "汉光武帝"
         ],
@@ -5031,11 +5031,11 @@
         "data_sources": [
           "《洛阳市汉魏故城保护条例》",
           "中国遗产地图（国保子项）",
-          "示意坐标（太学村、东大郊村一带，待复核）"
+          "维基共享资源照片坐标（汉魏洛阳故城·太学遗址国保碑，WGS-84，2026-12-13 复核）"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -5304,11 +5304,11 @@
         "data_sources": [
           "许昌日报（2023）",
           "百度百科·魏文帝庙",
-          "示意坐标（郭集村，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -5402,11 +5402,11 @@
         "data_sources": [
           "建安区政府·张公祠",
           "许昌市民政局《张飞庙》",
-          "示意坐标（门道张村，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -5497,11 +5497,11 @@
         "data_sources": [
           "河南旅游资讯网",
           "许昌市地名文化遗产名录（2025）",
-          "示意坐标（许田村西，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -5663,11 +5663,11 @@
         "data_sources": [
           "百度百科·司马氏祖茔",
           "温县司马懿文化研讨会报道",
-          "示意坐标（三陵村西，待复核）"
+          "2026-12-13 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -5846,8 +5846,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          112.945,
-          34.9157
+          112.938308,
+          34.911225
         ]
       },
       "properties": {
@@ -5864,8 +5864,8 @@
         "city": "焦作市",
         "county": "温县",
         "address": "招贤乡安乐寨、古城一带",
-        "lat": 34.9157,
-        "lng": 112.945,
+        "lat": 34.911225,
+        "lng": 112.938308,
         "related_people": [
           "司马懿"
         ],
@@ -5909,11 +5909,11 @@
         "data_sources": [
           "百度百科·司马故里旧址",
           "中国日报（2022）",
-          "示意坐标（招贤乡安乐寨一带，待复核）"
+          "维基共享资源照片坐标（司马故里旧址省保碑，WGS-84，2026-12-13 复核）"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-13",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
