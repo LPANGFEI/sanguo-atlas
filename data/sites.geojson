@@ -1245,11 +1245,11 @@
           "《三国志》原文",
           "河南日报（2024）",
           "黄河水利委员会（2024）",
-          "坐标由 GCJ-02 读数换算（约数，待复核）；另见官渡汉井（郑州市保第四批，2026）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -5979,11 +5979,11 @@
         "data_sources": [
           "百度百科·己吾城",
           "百度百科·己吾县",
-          "示意坐标（黄岗镇己吾城村，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -6172,11 +6172,11 @@
         "data_sources": [
           "中新网（2010）",
           "百度百科·汉桑城",
-          "示意坐标（新野县城中心，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -6270,11 +6270,11 @@
         "data_sources": [
           "百度百科·议事台",
           "南阳大观网",
-          "示意坐标（新野县政府对面，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },

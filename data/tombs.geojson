@@ -1205,8 +1205,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          112.67056,
-          34.73889
+          112.670556,
+          34.738889
         ]
       },
       "properties": {
@@ -1222,8 +1222,8 @@
         "city": "洛阳市",
         "county": "偃师区",
         "address": "首阳山一带（陵位未确认）",
-        "lat": 34.73889,
-        "lng": 112.67056,
+        "lat": 34.738889,
+        "lng": 112.670556,
         "related_people": [
           "曹丕"
         ],
@@ -1287,12 +1287,12 @@
         "honors": [],
         "data_sources": [
           "《三国志》原文（维基文库）",
-          "维基数据 Q10566308（示意坐标）",
+          "维基百科·首陽陵条目坐标（邙山陵墓群子项信息框，WGS-84，2026-12-14 复核）",
           "光明网《洛阳西朱村曹魏墓考古发现及其学术价值》（2017）"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1536,12 +1536,12 @@
         "honors": [],
         "data_sources": [
           "《晋书》原文",
-          "维基数据 Q24838908（示意坐标）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "维基百科·高原陵"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -2966,11 +2966,11 @@
         "data_sources": [
           "河南旅游资讯网",
           "许昌市建安区三国文物古迹保护材料",
-          "示意坐标（张潘镇刘庄村，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3040,11 +3040,11 @@
         "data_sources": [
           "河南旅游资讯网",
           "许昌市建安区三国文物古迹保护材料",
-          "示意坐标（城角徐村东北，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3108,11 +3108,11 @@
         "data_sources": [
           "百度百科·毛墓",
           "许昌市建安区三国文物古迹保护材料",
-          "示意坐标（五女店镇毛王村，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3180,11 +3180,11 @@
         "data_sources": [
           "百度百科·贾诩墓",
           "许昌市建安区三国文物古迹保护材料",
-          "示意坐标（岗朱社区岗王村，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3530,11 +3530,11 @@
         "data_sources": [
           "百度百科·开封蔡邕墓",
           "朱绍侯：蔡邕故里探源",
-          "示意坐标（陈留镇三里桃花洞村，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
