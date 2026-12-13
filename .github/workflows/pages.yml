@@ -19,12 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 验证 GeoJSON 数据
-        run: |
-          shopt -s nullglob
-          for f in data/*.geojson; do
-            python3 scripts/validate_geojson.py "$f"
-          done
+      - name: 验证数据、候选池与文档一致性
+        run: python3 scripts/validate_geojson.py
       - name: 打包站点（含数据）
         run: |
           mkdir -p site/data

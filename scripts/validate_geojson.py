@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""《三国遗迹舆图》GeoJSON 数据校验器。
+"""《三国遗迹舆图》数据校验器 —— 门槛 + 看板二合一。
 
-只依赖 Python 3 标准库，逐条执行 docs/03「硬性校验规则」，
-并把 docs/02 / docs/03 里的枚举与必填约束落成可执行的检查。
+只依赖 Python 3 标准库。实现三件事：
+1. 逐条执行 docs/03「硬性校验规则」（schema 层，原有检查不变）；
+2. 候选池引用完整性：data/candidates/*.json 的 site_id 必须指向真实条目；
+3. 看板与待办：统计分级/坐标状态/省份覆盖，列出「候选待核实」与
+   「坐标待复核」两份清单，并校验 README 当前数字与实际一致。
 
-用法：
-    python3 scripts/validate_geojson.py              # 校验 data/**/*.geojson
-    python3 scripts/validate_geojson.py a.geojson    # 校验指定文件
-    python3 scripts/validate_geojson.py --strict     # 警告也视为失败
+用法（在仓库根目录执行）：
+    py scripts/validate_geojson.py              # 全量验收（CI 与批次收官用）
+    py scripts/validate_geojson.py a.geojson    # 仅校验指定文件（schema 层）
+    py scripts/validate_geojson.py --strict     # 警告也视为失败
 
-退出码：0 全部通过；1 存在错误（或 --strict 下的警告）；2 用法/文件问题。
+退出码：0 通过（可含警告）；1 存在错误（或 --strict 下的警告）；2 用法/文件问题。
 """
 
 from __future__ import annotations
@@ -19,11 +22,12 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# 规范常量（对应 docs/02、docs/03）
+# 规范常量（对应 docs/02、docs/03、docs/00）
 # ---------------------------------------------------------------------------
 
 CATEGORIES = {"遗址", "名城", "陵墓", "祠庙", "博物馆", "名胜", "传说点"}
@@ -40,6 +44,10 @@ ENTITY_NATURES = {
 EVIDENCE_LEVELS = {"A考古实证", "B正史明确", "C方志", "D地方传说"}
 
 REVIEW_STATUSES = {"草稿", "已核", "待复核"}
+
+COORD_STATUSES = {"已核", "待复核", "无法核实"}
+
+CANDIDATE_STATUSES = {"待核实", "已入库", "放弃"}
 
 MEDIA_TYPES = {"photo", "restoration", "document"}
 
@@ -80,6 +88,14 @@ COORD_TOLERANCE = 0.01
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
+# 正式数据文件（统计与待办只看这两个；示例文件不计入）
+CANONICAL_FILES = {"sites.geojson", "tombs.geojson"}
+
+CANDIDATE_DIR = Path("data/candidates")
+
+# README 当前数字锚点：『当前 N 条，一级 A、二级 B、三级 C』
+README_ANCHOR = re.compile(r"当前 (\d+) 条，一级 (\d+)、二级 (\d+)、三级 (\d+)")
+
 
 # ---------------------------------------------------------------------------
 # 报告器
@@ -93,6 +109,12 @@ class Report:
         self.feature_count = 0
         self.ids: dict[str, str] = {}
         self.nearby_refs: list[tuple[str, str, str]] = []
+        # 看板数据
+        self.file_stats: dict[str, dict] = {}
+        self.pending_coords: list[tuple[str, str, str]] = []
+        self.candidate_counter: Counter = Counter()
+        self.candidates_pending: list[tuple[str, str, str]] = []
+        self.linked_ids: dict[str, str] = {}
 
     def error(self, where: str, message: str) -> None:
         self.errors.append(f"{where}: {message}")
@@ -142,7 +164,7 @@ def valid_date(text: object) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# 各层校验
+# 各层校验（schema 层，与旧版一致）
 # ---------------------------------------------------------------------------
 
 
@@ -355,6 +377,18 @@ def validate_meta(p: dict, where: str, report: Report) -> None:
             f"review_status “{status}” 不在枚举内：{', '.join(sorted(REVIEW_STATUSES))}",
         )
 
+    # 坐标核实状态（docs/00 口径，2026-12-13 起必填）
+    coord = p.get("coord_status")
+    if coord is None:
+        report.error(
+            where, "缺少必填字段 coord_status（枚举：已核 / 待复核 / 无法核实）"
+        )
+    elif coord not in COORD_STATUSES:
+        report.error(
+            where,
+            f"coord_status “{coord}” 不在枚举内：{', '.join(sorted(COORD_STATUSES))}",
+        )
+
 
 # ---------------------------------------------------------------------------
 # Feature / FeatureCollection
@@ -449,14 +483,243 @@ def validate_file(path: Path, report: Report) -> None:
         report.warn(rel, "features 为空数组")
 
     report.feature_count += len(features)
+    stats = {
+        "count": 0,
+        "tiers": Counter(),
+        "coords": Counter(),
+        "reviews": Counter(),
+        "provinces": Counter(),
+    }
     for index, feature in enumerate(features):
         validate_feature(feature, rel, index, report)
+        props = feature.get("properties") if isinstance(feature, dict) else None
+        if not isinstance(props, dict):
+            continue
+        stats["count"] += 1
+        tier = props.get("tier")
+        if isinstance(tier, int) and not isinstance(tier, bool):
+            stats["tiers"][tier] += 1
+        coord = props.get("coord_status")
+        stats["coords"][coord if isinstance(coord, str) and coord else "<缺失>"] += 1
+        review = props.get("review_status")
+        stats["reviews"][review if isinstance(review, str) and review else "<未填写>"] += 1
+        stats["provinces"][str(props.get("province") or "<缺失>")] += 1
+        if path.name in CANONICAL_FILES and coord == "待复核":
+            report.pending_coords.append(
+                (
+                    str(props.get("province") or "?"),
+                    str(props.get("name") or "?"),
+                    str(props.get("id") or "?"),
+                )
+            )
+    report.file_stats[rel] = stats
+
+
+# ---------------------------------------------------------------------------
+# 候选池校验（data/candidates/*.json）
+# ---------------------------------------------------------------------------
+
+
+def validate_candidates_file(path: Path, report: Report) -> None:
+    rel = str(path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        report.error(rel, f"JSON 解析失败：{exc}")
+        return
+    except OSError as exc:
+        report.error(rel, f"无法读取：{exc}")
+        return
+
+    if not isinstance(data, dict):
+        report.error(rel, "顶层应为对象 {note, candidates}")
+        return
+    rows = data.get("candidates")
+    if not isinstance(rows, list):
+        report.error(rel, "缺少 candidates 数组")
+        return
+
+    province = path.stem
+    seen_names: set[str] = set()
+    for index, row in enumerate(rows):
+        where = f"{rel} candidates[{index}]"
+        if not isinstance(row, dict):
+            report.error(where, "应为对象")
+            continue
+        name = row.get("name")
+        if is_blank(name):
+            report.error(where, "缺少 name")
+        else:
+            where = f"{where} ({name})"
+            if name in seen_names:
+                report.error(where, "同文件内重名")
+            seen_names.add(name)
+
+        status = row.get("status")
+        if status not in CANDIDATE_STATUSES:
+            report.error(
+                where,
+                f"status “{status}” 不在枚举内：{', '.join(sorted(CANDIDATE_STATUSES))}",
+            )
+            continue
+        report.candidate_counter[status] += 1
+
+        tier_hint = row.get("tier_hint")
+        if tier_hint is not None and (
+            isinstance(tier_hint, bool)
+            or not isinstance(tier_hint, int)
+            or tier_hint not in (1, 2, 3)
+        ):
+            report.error(where, f"tier_hint 应为 1/2/3，实际为 {tier_hint!r}")
+
+        if status == "已入库":
+            site_id = row.get("site_id")
+            if is_blank(site_id):
+                report.error(where, "已入库候选缺少 site_id")
+            elif not isinstance(site_id, str) or site_id not in report.ids:
+                report.error(where, f"site_id “{site_id}” 悬空（数据中不存在）")
+            elif site_id in report.linked_ids:
+                report.warn(
+                    where,
+                    f"site_id “{site_id}” 已被候选 “{report.linked_ids[site_id]}” 回链",
+                )
+            else:
+                report.linked_ids[site_id] = str(name)
+        elif status == "待核实":
+            report.candidates_pending.append(
+                (province, str(name or "?"), str(row.get("loc") or ""))
+            )
+
+
+def check_candidate_coverage(report: Report) -> None:
+    """全量账本：每个正式数据条目都应有一条候选回链。"""
+    for site_id, where in sorted(report.ids.items()):
+        if site_id in report.linked_ids:
+            continue
+        if site_id.startswith("example-"):
+            continue
+        owner_file = Path(where.split(" features")[0]).name
+        if owner_file in CANONICAL_FILES:
+            report.warn(
+                f"{site_id}",
+                "正式数据条目没有候选池回链（应在 data/candidates/<省>.json 补一条已入库候选）",
+            )
 
 
 def check_nearby_refs(report: Report) -> None:
     for where, target, _owner in report.nearby_refs:
         if target not in report.ids:
             report.warn(where, f"nearby 引用了不存在的 id “{target}”")
+
+
+# ---------------------------------------------------------------------------
+# 看板与文档一致性
+# ---------------------------------------------------------------------------
+
+
+def canonical_stats(report: Report) -> tuple[int, Counter]:
+    total = 0
+    tiers: Counter = Counter()
+    for name, stats in report.file_stats.items():
+        if Path(name).name in CANONICAL_FILES:
+            total += stats["count"]
+            tiers.update(stats["tiers"])
+    return total, tiers
+
+
+def check_readme(report: Report) -> None:
+    path = Path("README.md")
+    if not path.is_file():
+        report.warn("README.md", "文件不存在，跳过数字一致性检查")
+        return
+    text = path.read_text(encoding="utf-8")
+    match = README_ANCHOR.search(text)
+    if not match:
+        report.error(
+            "README.md",
+            "缺少『当前 N 条，一级 A、二级 B、三级 C』数字锚点，无法做一致性校验",
+        )
+        return
+    claimed = tuple(int(g) for g in match.groups())
+    total, tiers = canonical_stats(report)
+    actual = (total, tiers.get(1, 0), tiers.get(2, 0), tiers.get(3, 0))
+    if claimed != actual:
+        report.error(
+            "README.md",
+            f"当前数字漂移：README 写 {claimed}，实际 {actual}；应改为"
+            f"『当前 {actual[0]} 条，一级 {actual[1]}、二级 {actual[2]}、三级 {actual[3]}』",
+        )
+
+
+def print_status_section(report: Report) -> None:
+    print("\n—— 看板 ——")
+    for name, stats in report.file_stats.items():
+        base = Path(name).name
+        tier_line = (
+            f"一级 {stats['tiers'].get(1, 0)}"
+            f"｜二级 {stats['tiers'].get(2, 0)}"
+            f"｜三级 {stats['tiers'].get(3, 0)}"
+        )
+        mark = "" if base in CANONICAL_FILES else "（示例，不计入合计）"
+        print(f"  {base:<22}{stats['count']:>3} 条｜{tier_line}{mark}")
+
+    total, tiers = canonical_stats(report)
+    print(
+        f"  正式数据合计      {total:>3} 条｜一级 {tiers.get(1, 0)}"
+        f"｜二级 {tiers.get(2, 0)}｜三级 {tiers.get(3, 0)}"
+    )
+
+    coords: Counter = Counter()
+    reviews: Counter = Counter()
+    provinces: Counter = Counter()
+    for name, stats in report.file_stats.items():
+        if Path(name).name in CANONICAL_FILES:
+            coords.update(stats["coords"])
+            reviews.update(stats["reviews"])
+            provinces.update(stats["provinces"])
+    print(
+        f"  坐标状态：已核 {coords.get('已核', 0)}｜待复核 {coords.get('待复核', 0)}"
+        f"｜无法核实 {coords.get('无法核实', 0)}"
+    )
+    review_line = "｜".join(f"{k} {v}" for k, v in reviews.most_common())
+    print(f"  内容审校：{review_line}")
+    if provinces:
+        prov_line = "、".join(f"{p}{n}" for p, n in provinces.most_common())
+        print(f"  省份覆盖（条）：{prov_line}")
+
+    cc = report.candidate_counter
+    print(
+        f"  候选账本：{sum(cc.values())} 条｜已入库 {cc.get('已入库', 0)}"
+        f"｜待核实 {cc.get('待核实', 0)}｜放弃 {cc.get('放弃', 0)}"
+    )
+
+    print(f"\n待办① 候选待核实（{len(report.candidates_pending)} 条）：")
+    if not report.candidates_pending:
+        print("  （无）")
+    else:
+        grouped: dict[str, list[str]] = {}
+        for province, name, loc in report.candidates_pending:
+            item = f"{name}（{loc}）" if loc else name
+            grouped.setdefault(province, []).append(item)
+        for province, items in grouped.items():
+            print(f"  · {province}（{len(items)}）：{'；'.join(items)}")
+
+    print(f"\n待办② 坐标待复核（{len(report.pending_coords)} 条）：")
+    if not report.pending_coords:
+        print("  （无）")
+    else:
+        grouped_coords: dict[str, list[str]] = {}
+        for province, name, _sid in report.pending_coords:
+            grouped_coords.setdefault(province, []).append(name)
+        for province, names in sorted(
+            grouped_coords.items(), key=lambda kv: (-len(kv[1]), kv[0])
+        ):
+            print(f"  · {province}（{len(names)}）：{'、'.join(names)}")
+
+
+# ---------------------------------------------------------------------------
+# 入口
+# ---------------------------------------------------------------------------
 
 
 def collect_files(args: list[str]) -> list[Path]:
@@ -473,10 +736,10 @@ def collect_files(args: list[str]) -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="校验《三国遗迹舆图》GeoJSON 数据（docs/03 硬规则）"
+        description="校验《三国遗迹舆图》数据（docs/03 硬规则 + 候选池引用 + 看板）"
     )
     parser.add_argument(
-        "files", nargs="*", help="待校验文件；缺省校验 data/**/*.geojson"
+        "files", nargs="*", help="待校验文件；缺省为全量验收（数据 + 候选池 + README）"
     )
     parser.add_argument("--strict", action="store_true", help="把警告也视为失败")
     options = parser.parse_args(argv)
@@ -491,6 +754,16 @@ def main(argv: list[str] | None = None) -> int:
         validate_file(path, report)
     check_nearby_refs(report)
 
+    full_mode = not options.files
+    if full_mode:
+        candidate_files = sorted(CANDIDATE_DIR.glob("*.json"))
+        if not candidate_files:
+            report.warn(str(CANDIDATE_DIR), "没有找到候选池文件")
+        for path in candidate_files:
+            validate_candidates_file(path, report)
+        check_candidate_coverage(report)
+        check_readme(report)
+
     for message in report.errors:
         print(f"ERROR  {message}")
     for message in report.warnings:
@@ -498,13 +771,16 @@ def main(argv: list[str] | None = None) -> int:
 
     print()
     print(
-        f"共校验 {len(files)} 个文件、{report.feature_count} 个点位："
+        f"共校验 {len(files)} 个数据文件、{report.feature_count} 个点位："
         f"{len(report.errors)} 个错误，{len(report.warnings)} 个警告"
     )
 
+    if full_mode:
+        print_status_section(report)
+
     if report.errors or (options.strict and report.warnings):
         return 1
-    print("通过 ✓")
+    print("\n通过 ✓")
     return 0
 
 
