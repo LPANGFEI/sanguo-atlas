@@ -1463,11 +1463,11 @@
         "data_sources": [
           "《三国志》原文",
           "北京日报（2026）",
-          "坐标经 BD-09→GCJ-02→WGS-84 换算（约数，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -1563,11 +1563,11 @@
         "data_sources": [
           "宜昌市文物保护单位名录",
           "《三国志》原文",
-          "坐标取市保保护范围基点（坐标系未注明，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -1576,8 +1576,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          111.3965,
-          30.573028
+          111.401453,
+          30.573716
         ]
       },
       "properties": {
@@ -1594,8 +1594,8 @@
         "city": "宜昌市",
         "county": "猇亭区",
         "address": "虎牙街道虎牙社区（猇亭大道 6 号，长江北岸虎牙山）",
-        "lat": 30.573028,
-        "lng": 111.3965,
+        "lat": 30.573716,
+        "lng": 111.401453,
         "related_people": [
           "陆逊",
           "刘备"
@@ -1667,12 +1667,12 @@
         "data_sources": [
           "宜昌市文旅局 A 级景区名录",
           "宜昌市文物保护单位名录",
-          "坐标取省保保护范围中心点（坐标系未注明，待复核）",
+          "维基共享资源照片坐标（三国猇亭古战场风景区门楼/石碑，WGS-84，2026-12-14 复核；为景区大门点，非战场核心区）",
           "2026-12-12 复核：仿古新建且景区闭园，按「仿古新建不进入二级」降为三级"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -6339,12 +6339,12 @@
         ],
         "data_sources": [
           "湖北省文物保护单位名录（第五批）",
-          "OpenStreetMap 水镜庄风景区（WGS-84）",
+          "2026-12-14 桌面复核：OSM 仅为风景区范围多边形（非庄院/白马洞本体），其余渠道穷尽，无 WGS-84 点位，转无法核实",
           "南漳县水镜庄景区公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -6433,12 +6433,12 @@
         ],
         "data_sources": [
           "湖北省文物保护单位名录（第三批）",
-          "OpenStreetMap 徐庶路（WGS-84，示意点）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "徐庶庙现存建筑与地方志资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -6515,8 +6515,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          112.146637,
-          32.041972
+          112.144714,
+          32.043026
         ]
       },
       "properties": {
@@ -6535,8 +6535,8 @@
         "city": "襄阳市",
         "county": "樊城区",
         "address": "樊城老城区（定中门、屏襄门、柜子城一带）",
-        "lat": 32.041972,
-        "lng": 112.146637,
+        "lat": 32.043026,
+        "lng": 112.144714,
         "related_people": [
           "关羽",
           "曹仁",
@@ -6600,12 +6600,12 @@
         ],
         "data_sources": [
           "湖北省文物保护单位名录（第四批）",
-          "OpenStreetMap 定中街（WGS-84，示意点）",
+          "维基共享资源照片坐标（定中门子项，WGS-84，2026-12-14 复核）",
           "襄阳市樊城区公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -6614,8 +6614,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          111.683,
-          30.75
+          111.682075,
+          30.789269
         ]
       },
       "properties": {
@@ -6632,8 +6632,8 @@
         "city": "宜昌市",
         "county": "当阳市",
         "address": "玉泉街道玉泉村（玉泉山东麓）",
-        "lat": 30.75,
-        "lng": 111.683,
+        "lat": 30.789269,
+        "lng": 111.682075,
         "related_people": [
           "关羽",
           "智者大师"
@@ -6672,12 +6672,12 @@
         ],
         "data_sources": [
           "全国重点文物保护单位名录（第二批）",
-          "维基百科·玉泉寺（WGS-84 坐标）",
-          "OpenStreetMap 玉泉寺（另一坐标点，差约 4.4 km，待复核）"
+          "维基共享资源照片坐标（玉泉寺及铁塔国保碑，WGS-84，2026-12-14 复核）",
+          "OpenStreetMap 玉泉寺庙体（WGS-84，与照片点约 180m 互证，2026-12-14 复核；旧「差 4.4 km」系误取玉泉寺火车站）"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -6764,12 +6764,12 @@
         ],
         "data_sources": [
           "湖北省文物保护单位名录（第六批）",
-          "OpenStreetMap 点军街道（WGS-84，示意点）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "点军区点军公园公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -6829,11 +6829,11 @@
         "data_sources": [
           "湖北省文物保护单位名录（第五批）",
           "第三次全国文物普查资料",
-          "高德 POI 白洋镇（GCJ-02→WGS-84，约数，代表点）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -6842,8 +6842,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          111.076075,
-          30.842697
+          111.076111,
+          30.8425
         ]
       },
       "properties": {
@@ -6860,8 +6860,8 @@
         "city": "宜昌市",
         "county": "夷陵区",
         "address": "三斗坪镇（长江南岸黄牛岩下）",
-        "lat": 30.842697,
-        "lng": 111.076075,
+        "lat": 30.8425,
+        "lng": 111.076111,
         "related_people": [
           "诸葛亮",
           "大禹"
@@ -6894,12 +6894,12 @@
         ],
         "data_sources": [
           "全国重点文物保护单位名录（第六批）",
-          "OpenStreetMap 黄陵庙（WGS-84）",
+          "维基百科·黄陵庙条目坐标（WGS-84，OSM 庙体约 2m 互证，2026-12-14 复核）",
           "宜昌市夷陵区公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -6962,12 +6962,12 @@
         ],
         "data_sources": [
           "湖北省文物保护单位名录（第五批）",
-          "高德 POI 春秋阁（GCJ-02→WGS-84，约数）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "沙市中山公园园史资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -7058,12 +7058,12 @@
         "honors": [],
         "data_sources": [
           "襄阳市地方志",
-          "高德 POI 鏖战岗路（GCJ-02→WGS-84，约数）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "关圣古镇公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -7261,12 +7261,12 @@
         ],
         "data_sources": [
           "当阳市文物保护资料",
-          "OpenStreetMap 太子桥街（WGS-84，示意点）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "当阳市玉阳街道公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -7469,13 +7469,12 @@
         ],
         "data_sources": [
           "荆门市文物保护单位名录（第一批）",
-          "OpenStreetMap 掇刀石街道（WGS-84，示意点）",
-          "掇刀区公开资料",
-          "高德 POI 掇刀石小学（GCJ-02→WGS-84，示意点，非遗址本体）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
+          "掇刀区公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -7543,12 +7542,12 @@
         "honors": [],
         "data_sources": [
           "嘉鱼县地方志",
-          "OpenStreetMap 陆溪镇（WGS-84，示意点）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "吴王行祠祠庙沿革资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },

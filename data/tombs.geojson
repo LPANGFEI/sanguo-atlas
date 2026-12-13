@@ -3595,12 +3595,12 @@
         ],
         "data_sources": [
           "武汉市文物保护单位名录（第五批）",
-          "高德 POI 鲁肃墓（GCJ-02→WGS-84，约数）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "汉阳区龟山公园公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -3669,12 +3669,12 @@
         ],
         "data_sources": [
           "宜昌市文物保护单位名录",
-          "OpenStreetMap 两河镇（WGS-84，示意点）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "当阳市两河镇公开资料"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
