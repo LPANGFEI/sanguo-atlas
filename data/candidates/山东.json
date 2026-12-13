@@ -1,0 +1,21 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "曹植墓",
+      "loc": "山东省聊城市东阿县鱼山",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sd-liaocheng-caozhimu",
+      "origin": "docs/06 §四.13"
+    },
+    {
+      "name": "诸葛亮故里（阳都故城）",
+      "loc": "山东 / 临沂 / 沂南",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sd-linyi-yangdugucheng",
+      "origin": "docs/07 §四.40"
+    }
+  ]
+}

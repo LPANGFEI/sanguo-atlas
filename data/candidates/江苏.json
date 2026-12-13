@@ -1,0 +1,62 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "蒋陵（孙权墓）",
+      "loc": "江苏省南京市玄武区钟山南麓梅花山",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "js-nanjing-jiangling",
+      "origin": "docs/06 §三.4"
+    },
+    {
+      "name": "丁奉墓",
+      "loc": "江苏省南京市（2020 年发掘）",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "js-nanjing-dingfengmu",
+      "origin": "docs/06 §四.18"
+    },
+    {
+      "name": "张昭家族墓",
+      "loc": "江苏省南京市南部新城",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "js-nanjing-zhangzhaomu",
+      "note": "未列文保，A + 原址真迹走通道一",
+      "origin": "docs/07 §十三"
+    },
+    {
+      "name": "石头城",
+      "loc": "江苏 / 南京 / 鼓楼（清凉山）",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "js-nanjing-shitoucheng",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "下邳故城遗址",
+      "loc": "江苏 / 徐州 / 睢宁",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "js-xuzhou-xiapi",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "铁瓮城遗址",
+      "loc": "江苏 / 镇江 / 京口",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "js-zhenjiang-tiewengcheng",
+      "origin": "docs/07 §四.38"
+    },
+    {
+      "name": "南京六朝博物馆",
+      "loc": "江苏 / 南京",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "js-nanjing-liuchao",
+      "origin": "docs/07 §五"
+    }
+  ]
+}

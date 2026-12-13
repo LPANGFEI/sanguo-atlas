@@ -1,0 +1,427 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "关陵（关羽身躯冢）",
+      "loc": "湖北省宜昌市当阳市",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hb-dangyang-guanling",
+      "origin": "docs/06 §三.7"
+    },
+    {
+      "name": "赤壁古战场",
+      "loc": "湖北 / 咸宁 / 赤壁",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hubei-xianning-chibi",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "长坂坡",
+      "loc": "湖北 / 宜昌 / 当阳",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-yichang-changbanpo",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "麦城遗址",
+      "loc": "湖北 / 宜昌 / 当阳",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-yichang-maicheng",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "猇亭古战场",
+      "loc": "湖北 / 宜昌 / 猇亭",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-yichang-xiaoting",
+      "note": "2026-12-12 由二级降三级（仿古新建）",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "襄阳古城",
+      "loc": "湖北 / 襄阳 / 襄城",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-gucheng",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "荆州古城",
+      "loc": "湖北 / 荆州 / 荆州区",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hubei-jingzhou-gucheng",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "吴王城遗址",
+      "loc": "湖北 / 鄂州 / 鄂城",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hubei-ezhou-wuwangcheng",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "古隆中",
+      "loc": "湖北 / 襄阳 / 襄城",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-gulongzhong",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "荆州关帝庙",
+      "loc": "湖北 / 荆州 / 荆州区",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-jingzhou-guandimiao",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "鄂州博物馆",
+      "loc": "湖北 / 鄂州",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-ezhou-bowuguan",
+      "origin": "docs/07 §五"
+    },
+    {
+      "name": "水镜庄",
+      "loc": "襄阳市南漳县城关镇",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-shuijingzhuang",
+      "origin": "docs/09 §三.1"
+    },
+    {
+      "name": "徐庶祠（徐庶庙、单公祠）",
+      "loc": "襄阳市南漳县城北郊单家庄",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-xushuci",
+      "origin": "docs/09 §三.1"
+    },
+    {
+      "name": "鹿门寺",
+      "loc": "襄阳市襄州区东津镇鹿门山",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-lumensi",
+      "origin": "docs/09 §三.1"
+    },
+    {
+      "name": "樊城城墙遗址",
+      "loc": "襄阳市樊城区老城区",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-fanchengchengqiang",
+      "origin": "docs/09 §三.1"
+    },
+    {
+      "name": "玉泉寺及铁塔",
+      "loc": "宜昌市当阳市玉泉街道玉泉村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-yichang-yuquansi",
+      "origin": "docs/09 §三.2"
+    },
+    {
+      "name": "汉寿亭侯点军碑",
+      "loc": "宜昌市点军区点军公园内",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-yichang-dianjunbei",
+      "origin": "docs/09 §三.2"
+    },
+    {
+      "name": "枝江烽燧遗址",
+      "loc": "宜昌市枝江市沿江 11 个行政村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hubei-yichang-zhijiangfengsui",
+      "origin": "docs/09 §三.2"
+    },
+    {
+      "name": "水淹七军古战场（鏖战岗）",
+      "loc": "襄阳市樊城区团山镇西北",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-shuiyanqijun",
+      "origin": "docs/09 §四.1"
+    },
+    {
+      "name": "仲宣楼",
+      "loc": "襄阳市襄城区襄阳城东南角城墙之上",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-xiangyang-zhongxuanlou",
+      "origin": "docs/09 §四.1"
+    },
+    {
+      "name": "黄陵庙",
+      "loc": "宜昌市夷陵区三斗坪镇",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-yichang-huanglingmiao",
+      "origin": "docs/09 §四.2"
+    },
+    {
+      "name": "娘娘井",
+      "loc": "宜昌市当阳市玉泉街道雄风村",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-yichang-niangniangjing",
+      "origin": "docs/09 §四.2"
+    },
+    {
+      "name": "太子桥",
+      "loc": "宜昌市当阳市玉阳街道太子桥街附近",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-yichang-taiziqiao",
+      "note": "原桥 2011 年拆除，实体性质已毁仅标识",
+      "origin": "docs/09 §四.2"
+    },
+    {
+      "name": "周仓墓",
+      "loc": "宜昌市当阳市两河镇",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hb-dangyang-zhoucangmu",
+      "origin": "docs/09 §四.2"
+    },
+    {
+      "name": "糜城遗址",
+      "loc": "宜昌市当阳市两河镇糜城村",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-yichang-micheng",
+      "origin": "docs/09 §四.2"
+    },
+    {
+      "name": "张翼德横矛处",
+      "loc": "宜昌市当阳市城北文化公园",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-yichang-hengmaochu",
+      "origin": "docs/09 §四.2"
+    },
+    {
+      "name": "掇刀石遗址（含马刨泉等）",
+      "loc": "荆门市掇刀区掇刀石街道",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-jingmen-duodaoshi",
+      "origin": "docs/09 §四.3"
+    },
+    {
+      "name": "春秋阁",
+      "loc": "荆州市沙市区中山公园内",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-jingzhou-chunqiuge",
+      "origin": "docs/09 §四.4"
+    },
+    {
+      "name": "陆口·吴王行祠",
+      "loc": "咸宁市嘉鱼县陆溪镇界石村",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-xianning-wuwangxingci",
+      "origin": "docs/09 §四.5"
+    },
+    {
+      "name": "鲁肃墓（汉阳）",
+      "loc": "武汉市汉阳区龟山公园内",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hb-wuhan-lusumu",
+      "note": "衣冠冢，异地搬迁；与岳阳鲁肃墓并列",
+      "origin": "docs/09 §四.6"
+    },
+    {
+      "name": "祢衡墓",
+      "loc": "武汉市汉阳区龟山南麓",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hb-wuhan-mihengmu",
+      "origin": "docs/09 §四.6"
+    },
+    {
+      "name": "卓刀泉",
+      "loc": "武汉市洪山区卓刀泉路 27 号",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-wuhan-zhuodaoquan",
+      "origin": "docs/09 §四.6"
+    },
+    {
+      "name": "黄鹤楼",
+      "loc": "武汉市武昌区蛇山",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-wuhan-huanghelou",
+      "note": "仿古新建，仅作三国始建线索",
+      "origin": "docs/09 §四.6"
+    },
+    {
+      "name": "西山吴王避暑宫",
+      "loc": "鄂州市鄂城区西山风景区",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-ezhou-xishan",
+      "origin": "docs/09 §四.7"
+    },
+    {
+      "name": "上庸古建筑",
+      "loc": "十堰市竹山县上庸镇集镇西区",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hubei-shiyan-shangyong",
+      "origin": "docs/09 §四.8"
+    },
+    {
+      "name": "乌林（洪湖）",
+      "loc": "荆州市洪湖市",
+      "status": "放弃",
+      "note": "并入赤壁古战场 disputes，不单列",
+      "origin": "docs/07 §六、docs/09 §六"
+    },
+    {
+      "name": "华容道（监利）",
+      "loc": "荆州市监利市",
+      "status": "放弃",
+      "note": "暂缓：无实体段，演义情节",
+      "origin": "docs/07 §六、docs/09 §六"
+    },
+    {
+      "name": "黄州赤壁（东坡赤壁）",
+      "loc": "黄冈市黄州区",
+      "status": "放弃",
+      "note": "学界认为非三国赤壁，作为苏轼名胜不入三国池",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "公安刘备城 / 油江口",
+      "loc": "荆州市公安县",
+      "status": "放弃",
+      "note": "暂缓：仅地名与方志，无文保著录",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "刘封城遗址",
+      "status": "放弃",
+      "note": "暂缓：景区纪念点，无独立文保",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "张飞擂鼓台（三游洞）",
+      "loc": "宜昌市夷陵区",
+      "status": "放弃",
+      "note": "暂缓：景区纪念点，无独立文保",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "刘表墓",
+      "loc": "襄阳市",
+      "status": "放弃",
+      "note": "暂缓：墓址多说不一，未见文保",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "马良墓",
+      "status": "放弃",
+      "note": "暂缓：三国关联仅地名/传说",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "远安回马坡",
+      "loc": "宜昌市远安县",
+      "status": "放弃",
+      "note": "暂缓：三国关联仅地名",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "临沮城遗址",
+      "loc": "宜昌市远安县",
+      "status": "放弃",
+      "note": "暂缓：实体时代未核实",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "黄盖湖",
+      "loc": "咸宁市赤壁市",
+      "status": "放弃",
+      "note": "湖泊地名，无文物实体",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "夏口城",
+      "loc": "武汉市",
+      "status": "放弃",
+      "note": "暂缓：无地面实体；与黄鹤楼始建相关",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "却月城",
+      "loc": "武汉市",
+      "status": "放弃",
+      "note": "暂缓：无地面实体",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "鲁山城",
+      "loc": "武汉市汉阳区",
+      "status": "放弃",
+      "note": "暂缓：无地面实体",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "凤雏庵",
+      "loc": "咸宁市赤壁市",
+      "status": "放弃",
+      "note": "赤壁景区子项，并入赤壁主条目",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "拜风台",
+      "loc": "咸宁市赤壁市",
+      "status": "放弃",
+      "note": "赤壁景区子项，并入赤壁主条目",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "关公义园 / 关羽祠（荆州）",
+      "loc": "荆州市",
+      "status": "放弃",
+      "note": "仿古新建，不入二级",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "武圣宫（恩施）",
+      "loc": "恩施州",
+      "status": "放弃",
+      "note": "明清关庙，远离三国事件线",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "荆州博物馆",
+      "loc": "荆州市",
+      "status": "放弃",
+      "note": "非三国主题馆，不单列",
+      "origin": "docs/09 §六"
+    },
+    {
+      "name": "阳新鲁肃墓",
+      "loc": "黄石市阳新县",
+      "status": "放弃",
+      "note": "并入岳阳鲁肃墓 disputes，不单列",
+      "origin": "docs/06 §十.4、docs/09 §六"
+    }
+  ]
+}

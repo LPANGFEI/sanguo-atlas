@@ -1,0 +1,23 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "貂蝉墓",
+      "status": "放弃",
+      "note": "文学人物，无确证历史实体，各地附会",
+      "origin": "docs/06 §六"
+    },
+    {
+      "name": "关羽衣冠冢（各地）",
+      "status": "放弃",
+      "note": "已有洛阳关林、当阳关陵两条代表，其余并入 disputes/备注",
+      "origin": "docs/06 §六"
+    },
+    {
+      "name": "曹操疑冢（七十二疑冢）",
+      "status": "放弃",
+      "note": "暂缓：传说群，无具体点位；在曹操高陵 disputes 中提及",
+      "origin": "docs/06 §六"
+    }
+  ]
+}

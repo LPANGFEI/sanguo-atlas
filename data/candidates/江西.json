@@ -1,0 +1,14 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "吕蒙墓",
+      "loc": "江西省南昌市麻丘镇",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "jx-nanchang-lvmengmu",
+      "note": "主条改南昌麻丘；阜南故里说查无墓地实体",
+      "origin": "docs/06 §四.23"
+    }
+  ]
+}

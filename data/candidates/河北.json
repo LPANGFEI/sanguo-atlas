@@ -1,0 +1,27 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "邺城遗址（含铜雀台三台）",
+      "loc": "河北 / 邯郸 / 临漳",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hebei-handan-yecheng",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "铜雀台",
+      "loc": "邯郸市临漳县",
+      "status": "放弃",
+      "note": "并入邺城遗址条目（同保护范围），不单列",
+      "origin": "docs/07 §六"
+    },
+    {
+      "name": "涿州三义宫",
+      "loc": "保定市涿州市",
+      "status": "放弃",
+      "note": "暂缓：现代重建为主，最高三级",
+      "origin": "docs/07 §六"
+    }
+  ]
+}

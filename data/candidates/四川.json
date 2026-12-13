@@ -1,0 +1,160 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "惠陵（刘备墓）",
+      "loc": "四川省成都市武侯区武侯祠内",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-chengdu-huiling",
+      "origin": "docs/06 §三.3"
+    },
+    {
+      "name": "诸葛瞻父子墓（诸葛双忠祠）",
+      "loc": "四川省德阳市绵竹市",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-mianzhu-zhugezhanmu",
+      "origin": "docs/06 §三.8"
+    },
+    {
+      "name": "庞统祠墓",
+      "loc": "四川省德阳市罗江区白马关",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-luojiang-pangtongcimu",
+      "origin": "docs/06 §三.9"
+    },
+    {
+      "name": "马超墓（新都）",
+      "loc": "四川省成都市新都区",
+      "status": "待核实",
+      "note": "与勉县马超墓两地并存，分条与否待定",
+      "origin": "docs/06 §三.10"
+    },
+    {
+      "name": "赵云祠墓（赵云墓）",
+      "loc": "四川省成都市大邑县",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-dayi-zhaoyunmu",
+      "origin": "docs/06 §三.11"
+    },
+    {
+      "name": "张飞墓（桓侯祠）",
+      "loc": "四川省南充市阆中市",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-langzhong-zhangfeimu",
+      "origin": "docs/06 §三.12"
+    },
+    {
+      "name": "姜维墓（剑阁，分条）",
+      "loc": "四川省广元市剑阁县",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "sc-guangyuan-jiangweimu",
+      "note": "2026-12-11 拍板分条立项",
+      "origin": "docs/06 §十 20a"
+    },
+    {
+      "name": "邓艾墓（剑阁）",
+      "loc": "四川省广元市剑阁县",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "sc-guangyuan-dengaimu",
+      "note": "纪念性建筑，碑刻与彰顺王庙沿革",
+      "origin": "docs/06 §四.21"
+    },
+    {
+      "name": "谯周墓",
+      "loc": "四川省南充市",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "sc-nanchong-qiaozhoumu",
+      "origin": "docs/06 §四.24"
+    },
+    {
+      "name": "费祎墓",
+      "loc": "四川省广元市昭化区",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "sc-guangyuan-feiyimu",
+      "note": "候选池唯一墓类，按体例入 tombs",
+      "origin": "docs/07 §四.41"
+    },
+    {
+      "name": "芦山姜维墓",
+      "loc": "四川省雅安市芦山县",
+      "tier_hint": 3,
+      "status": "放弃",
+      "note": "已并入 disputes（2007 四川省保）；如需收全可后补三级",
+      "origin": "docs/06 §十.4"
+    },
+    {
+      "name": "鲍三娘墓",
+      "loc": "四川省广元市昭化区",
+      "tier_hint": 3,
+      "status": "待核实",
+      "note": "第三梯队，建议三级，未入库",
+      "origin": "docs/06 §五.28"
+    },
+    {
+      "name": "阆中古城",
+      "loc": "四川 / 南充 / 阆中",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-nanchong-langzhong",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "昭化古城（葭萌故地）",
+      "loc": "四川 / 广元 / 昭化",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-guangyuan-zhaohua",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "成都武侯祠",
+      "loc": "四川 / 成都 / 武侯",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-chengdu-wuhouci",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "剑门关",
+      "loc": "四川 / 广元 / 剑阁",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-guangyuan-jianmenguan",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "白马关 / 落凤坡",
+      "loc": "四川 / 德阳 / 罗江",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "sc-luojiang-luofengpo",
+      "note": "白马关并入庞统祠墓互链，落凤坡单列",
+      "origin": "docs/07 §四.34"
+    },
+    {
+      "name": "雒城遗址",
+      "loc": "四川省广汉市雒城街道房湖公园一带",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-guanghan-luocheng",
+      "origin": "docs/07 §十三（清单外补遗）"
+    },
+    {
+      "name": "绵竹故城遗址",
+      "loc": "四川省德阳市旌阳区黄许镇",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sc-deyang-mianzhugucheng",
+      "origin": "docs/07 §十三（清单外补遗）"
+    }
+  ]
+}

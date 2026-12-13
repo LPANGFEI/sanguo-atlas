@@ -1,0 +1,21 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "解州关帝庙",
+      "loc": "山西 / 运城 / 盐湖（解州）",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sx-yuncheng-jiezhouguandimiao",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "常平关帝家庙",
+      "loc": "山西 / 运城 / 盐湖（常平）",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "sx-yuncheng-changpingguandijiamiao",
+      "origin": "docs/07 §三"
+    }
+  ]
+}

@@ -1,0 +1,426 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "曹操高陵",
+      "loc": "河南省安阳市殷都区安丰乡西高穴村",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hn-anyang-caocaogaoling",
+      "origin": "docs/06 §三.1"
+    },
+    {
+      "name": "关林（关羽首级冢）",
+      "loc": "河南省洛阳市洛龙区关林镇",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hn-luoyang-guanlin",
+      "origin": "docs/06 §三.6"
+    },
+    {
+      "name": "曹丕首阳陵",
+      "loc": "河南省洛阳市偃师区首阳山（陵位未确认）",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hn-luoyang-shouyangling",
+      "origin": "docs/06 §四.16"
+    },
+    {
+      "name": "曹休墓",
+      "loc": "河南省洛阳市孟津区",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hn-luoyang-caoxiumu",
+      "origin": "docs/06 §四.17"
+    },
+    {
+      "name": "司马懿高原陵",
+      "loc": "河南省洛阳市偃师区首阳山（陵位未确认）",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hn-luoyang-gaoyuanling",
+      "origin": "docs/06 §四.19"
+    },
+    {
+      "name": "吕布冢",
+      "loc": "河南省焦作市修武县一带（说法不一）",
+      "tier_hint": 3,
+      "status": "待核实",
+      "note": "第三梯队，传说性冢墓，未入库",
+      "origin": "docs/06 §五.27"
+    },
+    {
+      "name": "官渡古战场遗址",
+      "loc": "河南 / 郑州 / 中牟",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-zhengzhou-guandu",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "汉魏洛阳故城",
+      "loc": "河南 / 洛阳 / 洛龙",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "henan-luoyang-hanweiluoyang",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "汉魏许都故城",
+      "loc": "河南 / 许昌 / 建安",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "henan-xuchang-xudu",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "受禅台与受禅碑",
+      "loc": "河南 / 漯河 / 临颍",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "henan-luohe-shoushantai",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "南阳卧龙岗武侯祠",
+      "loc": "河南 / 南阳 / 卧龙",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hn-nanyang-wolonggang",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "许昌春秋楼",
+      "loc": "河南 / 许昌 / 魏都",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-xuchang-chunqiulou",
+      "origin": "docs/07 §四"
+    },
+    {
+      "name": "许昌灞陵桥（关帝庙）",
+      "loc": "河南 / 许昌 / 魏都",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "henan-xuchang-balingqiao",
+      "origin": "docs/07 §四"
+    },
+    {
+      "name": "博望坡遗址",
+      "loc": "河南 / 南阳 / 方城",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-nanyang-bowangpo",
+      "origin": "docs/07 §四"
+    },
+    {
+      "name": "汉魏洛阳故城遗址博物馆",
+      "loc": "洛阳市（汉魏洛阳故城遗址公园内）",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-luoyang-hanweimuseum",
+      "origin": "docs/08 §三.1"
+    },
+    {
+      "name": "灵台遗址",
+      "loc": "洛阳市（汉魏故城南郊礼制区）",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-luoyang-lingtai",
+      "origin": "docs/08 §三.1"
+    },
+    {
+      "name": "明堂遗址",
+      "loc": "洛阳市（汉魏故城南郊礼制区）",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-luoyang-mingtang",
+      "origin": "docs/08 §三.1"
+    },
+    {
+      "name": "太学遗址（熹平石经）",
+      "loc": "洛阳市（汉魏故城南郊礼制区）",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-luoyang-taixue",
+      "origin": "docs/08 §三.1"
+    },
+    {
+      "name": "辟雍碑",
+      "loc": "洛阳市偃师区东大郊村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-luoyang-piyongbei",
+      "origin": "docs/08 §三.1"
+    },
+    {
+      "name": "魏明帝高平陵",
+      "loc": "洛阳市汝阳县茹店村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hn-luoyang-gaopingling",
+      "origin": "docs/08 §三.1"
+    },
+    {
+      "name": "毓秀台",
+      "loc": "许昌市建安区张潘镇古城村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-xuchang-yuxiutai",
+      "origin": "docs/08 §三.2"
+    },
+    {
+      "name": "华佗墓",
+      "loc": "许昌市建安区苏桥镇石寨村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "hn-xuchang-huatuomu",
+      "origin": "docs/08 §三.2"
+    },
+    {
+      "name": "魏文帝庙",
+      "loc": "许昌市建安区将官池镇郭集村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-xuchang-weiwendimiao",
+      "origin": "docs/08 §三.2"
+    },
+    {
+      "name": "张公祠（张飞庙）",
+      "loc": "许昌市建安区张潘镇门道张村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-xuchang-zhanggongci",
+      "origin": "docs/08 §三.2"
+    },
+    {
+      "name": "射鹿台遗址",
+      "loc": "许昌市建安区陈曹乡许田村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-xuchang-shelutai",
+      "origin": "docs/08 §三.2"
+    },
+    {
+      "name": "山阳故城",
+      "loc": "焦作市山阳区新城街道墙南村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-jiaozuo-shanyang",
+      "origin": "docs/08 §三.3"
+    },
+    {
+      "name": "司马氏祖茔",
+      "loc": "焦作市温县番田镇三陵村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-jiaozuo-simashizuying",
+      "origin": "docs/08 §三.3"
+    },
+    {
+      "name": "司马故里旧址",
+      "loc": "焦作市温县招贤乡安乐寨、古城一带",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-jiaozuo-simaguli",
+      "origin": "docs/08 §三.3"
+    },
+    {
+      "name": "黎阳故城遗址",
+      "loc": "鹤壁市浚县黎阳街道河道村",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-hebi-liyang",
+      "origin": "docs/08 §三.4"
+    },
+    {
+      "name": "阮籍啸台与阮籍墓",
+      "loc": "开封市尉氏县城小东门南",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "henan-kaifeng-ruanjixiaotai",
+      "origin": "docs/08 §三.4"
+    },
+    {
+      "name": "愍帝陵（献帝衣冠冢）",
+      "loc": "许昌市建安区张潘镇政府院内",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-minling",
+      "note": "与汉献帝禅陵并列区分，衣冠冢",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "伏完墓",
+      "loc": "许昌市建安区（村待核）",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-fuwanmu",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "徐晃墓",
+      "loc": "许昌市建安区（村待核）",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-xuhuangmu",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "毛玠墓",
+      "loc": "许昌市建安区五女店镇毛王村",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-maojiamu",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "贾诩墓",
+      "loc": "许昌市建安区（村待核）",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-jiaxumu",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "夏侯渊墓",
+      "loc": "许昌市建安区（村待核）",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-xiahouyuanmu",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "郄虑墓",
+      "loc": "许昌市建安区张潘镇郄庄",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-xilvmu",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "马腾墓",
+      "loc": "许昌市建安区苏桥镇中许村",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-xuchang-matengmu",
+      "origin": "docs/08 §四.1"
+    },
+    {
+      "name": "蔡邕墓",
+      "loc": "开封市祥符区（杞县、尉氏另有说）",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "hn-kaifeng-caiyongmu",
+      "origin": "docs/08 §四.2"
+    },
+    {
+      "name": "己吾城遗址",
+      "loc": "商丘市宁陵县黄岗镇己吾城村",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "henan-shangqiu-jiwucheng",
+      "origin": "docs/08 §四.2"
+    },
+    {
+      "name": "虎牢关",
+      "loc": "郑州市荥阳市汜水镇",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "henan-zhengzhou-hulaoguan",
+      "origin": "docs/08 §四.2"
+    },
+    {
+      "name": "汉桑城",
+      "loc": "南阳市新野县城中心",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "henan-nanyang-hansangcheng",
+      "origin": "docs/08 §四.2"
+    },
+    {
+      "name": "新野议事台",
+      "loc": "南阳市新野县政府对面",
+      "tier_hint": 3,
+      "status": "已入库",
+      "site_id": "henan-nanyang-yishitai",
+      "origin": "docs/08 §四.2"
+    },
+    {
+      "name": "汉献帝禅陵",
+      "loc": "焦作市修武县七贤镇古汉村南",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "hn-jiaozuo-chanling",
+      "origin": "docs/08 §五.30"
+    },
+    {
+      "name": "八龙冢（荀淑墓）",
+      "loc": "许昌",
+      "status": "放弃",
+      "note": "暂缓：东汉人物，非三国",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "张潘二妃墓",
+      "loc": "许昌市建安区张潘镇",
+      "status": "放弃",
+      "note": "暂缓：墓主待考",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "邓艾墓（许昌建安区）",
+      "loc": "许昌市建安区",
+      "status": "放弃",
+      "note": "暂缓：保护级别与墓主待核",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "白马坡",
+      "loc": "安阳市滑县",
+      "status": "放弃",
+      "note": "暂缓：未找到明确文保与地面实体",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "杨修墓",
+      "loc": "漯河市临颍县",
+      "status": "放弃",
+      "note": "暂缓：未见文保著录",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "袁绍故里",
+      "status": "放弃",
+      "note": "暂缓：无明确实体",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "魏延故里",
+      "status": "放弃",
+      "note": "暂缓：无明确实体",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "许昌关帝庙",
+      "loc": "许昌市魏都区",
+      "status": "放弃",
+      "note": "与灞陵桥条目同实体，不重复立条",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "许昌文庙",
+      "loc": "许昌市魏都区",
+      "status": "放弃",
+      "note": "与春秋楼条目同实体，不重复立条",
+      "origin": "docs/08 §六"
+    },
+    {
+      "name": "西晋皇陵",
+      "loc": "洛阳市偃师区",
+      "status": "放弃",
+      "note": "与高原陵范围重叠，不单列",
+      "origin": "docs/08 §六"
+    }
+  ]
+}

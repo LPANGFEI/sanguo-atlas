@@ -1,0 +1,45 @@
+{
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "candidates": [
+    {
+      "name": "白帝城（含永安宫遗址）",
+      "loc": "重庆 / 奉节 / 夔门",
+      "tier_hint": 1,
+      "status": "已入库",
+      "site_id": "cq-fengjie-baidicheng",
+      "note": "国保白帝城不含永安宫，永安宫另列候选",
+      "origin": "docs/07 §三"
+    },
+    {
+      "name": "甘宁墓",
+      "loc": "重庆市万州区",
+      "tier_hint": 2,
+      "status": "已入库",
+      "site_id": "cq-wanzhou-ganningmu",
+      "note": "故里衣冠冢主条；阳新、南京直渎山说并列",
+      "origin": "docs/06 §四.22"
+    },
+    {
+      "name": "云阳张飞庙",
+      "loc": "重庆市云阳县（三峡工程异地搬迁）",
+      "tier_hint": 3,
+      "status": "待核实",
+      "note": "第三梯队，建议三级，异地搬迁未入库",
+      "origin": "docs/06 §五.26"
+    },
+    {
+      "name": "八阵图遗址（奉节鱼复浦）",
+      "loc": "重庆市奉节县",
+      "status": "待核实",
+      "note": "无地面实体暂不立项；奉节/青白江/勉县诸说留待二级批次评估",
+      "origin": "docs/07 §十三"
+    },
+    {
+      "name": "永安宫（夔州古建筑群）",
+      "loc": "重庆市奉节县",
+      "status": "待核实",
+      "note": "异地搬迁、证据 C 不达一级；建议 v0.2 二级批次另立",
+      "origin": "docs/07 §十三"
+    }
+  ]
+}
