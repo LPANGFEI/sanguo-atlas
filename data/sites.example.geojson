@@ -70,6 +70,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "草稿",
+        "coord_status": "待复核",
         "contributors": []
       }
     }

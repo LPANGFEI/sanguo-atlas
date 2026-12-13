@@ -99,6 +99,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -163,6 +164,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -248,6 +250,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -312,6 +315,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -375,6 +379,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -465,6 +470,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -532,6 +538,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -593,6 +600,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -653,6 +661,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -741,7 +750,8 @@
           "维基百科条目（坐标与保护批次交叉核对）"
         ],
         "updated_at": "2026-12-10",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -806,6 +816,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -872,6 +883,7 @@
         ],
         "updated_at": "2026-12-10",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -966,6 +978,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1077,6 +1090,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1181,7 +1195,8 @@
           "高德 POI GCJ-02 坐标经换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1276,7 +1291,8 @@
           "光明网《洛阳西朱村曹魏墓考古发现及其学术价值》（2017）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1354,6 +1370,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1427,7 +1444,8 @@
           "坐标为按“五塘广场站以东约 600 米”自站点坐标推算的示意点（待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1522,7 +1540,8 @@
           "维基百科·高原陵"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1630,6 +1649,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1732,7 +1752,8 @@
           "维基百科·北庙乡（乡级示意坐标，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1836,7 +1857,8 @@
           "新浪博客《甘宁墓争议》（低权重转引）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1943,7 +1965,8 @@
           "麻丘镇乡级示意坐标（待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -2030,7 +2053,8 @@
           "去哪儿 POI GCJ-02 坐标经换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -2138,6 +2162,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2240,7 +2265,8 @@
           "携程 POI GCJ-02 坐标经换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -2316,6 +2342,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2397,6 +2424,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2471,7 +2499,8 @@
           "坐标为按神机营站（WGS-84）以西约 300 米推算的示意点（待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -2547,6 +2576,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2647,6 +2677,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2745,6 +2776,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2841,7 +2873,8 @@
           "示意坐标（张潘镇政府院内，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -2936,7 +2969,8 @@
           "示意坐标（张潘镇刘庄村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3009,7 +3043,8 @@
           "示意坐标（城角徐村东北，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3076,7 +3111,8 @@
           "示意坐标（五女店镇毛王村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3147,7 +3183,8 @@
           "示意坐标（岗朱社区岗王村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3238,7 +3275,8 @@
           "示意坐标（河街乡贺庄村北，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3305,7 +3343,8 @@
           "示意坐标（张潘镇郄庄，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3399,7 +3438,8 @@
           "示意坐标（苏桥镇中许村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3493,7 +3533,8 @@
           "示意坐标（陈留镇三里桃花洞村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3558,7 +3599,8 @@
           "汉阳区龟山公园公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3631,7 +3673,8 @@
           "当阳市两河镇公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3703,6 +3746,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     }

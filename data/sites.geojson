@@ -112,6 +112,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -219,6 +220,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -323,6 +325,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -424,6 +427,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -522,6 +526,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -619,6 +624,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -722,6 +728,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -832,6 +839,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -930,6 +938,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1031,6 +1040,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1135,6 +1145,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1237,7 +1248,8 @@
           "坐标由 GCJ-02 读数换算（约数，待复核）；另见官渡汉井（郑州市保第四批，2026）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1352,6 +1364,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1453,7 +1466,8 @@
           "坐标经 BD-09→GCJ-02→WGS-84 换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1552,7 +1566,8 @@
           "坐标取市保保护范围基点（坐标系未注明，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1656,7 +1671,8 @@
           "2026-12-12 复核：仿古新建且景区闭园，按「仿古新建不进入二级」降为三级"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1749,7 +1765,8 @@
           "宝鸡市博物馆名录"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -1847,6 +1864,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -1952,6 +1970,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2046,6 +2065,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2157,6 +2177,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2294,6 +2315,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2390,6 +2412,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2462,6 +2485,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2567,6 +2591,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2668,6 +2693,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2766,6 +2792,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -2881,6 +2908,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -3001,6 +3029,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -3120,6 +3149,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -3233,7 +3263,8 @@
           "坐标由 GCJ-02 读数换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3348,7 +3379,8 @@
           "坐标由 GCJ-02 读数换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3468,7 +3500,8 @@
           "坐标由 GCJ-02 读数换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3581,7 +3614,8 @@
           "坐标由 GCJ-02 读数换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -3701,6 +3735,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -3801,6 +3836,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -3897,6 +3933,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4016,6 +4053,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4108,7 +4146,8 @@
           "坐标由 GCJ-02 读数换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -4176,6 +4215,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4248,6 +4288,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4344,7 +4385,8 @@
           "坐标由 GCJ-02 读数换算（约数，待复核）"
         ],
         "updated_at": "2026-12-11",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -4440,6 +4482,7 @@
         ],
         "updated_at": "2026-12-11",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4513,6 +4556,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4595,6 +4639,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4676,6 +4721,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4754,6 +4800,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -4830,7 +4877,8 @@
           "示意坐标（汉魏故城南郊礼制区，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -4906,7 +4954,8 @@
           "示意坐标（汉魏故城南郊礼制区，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -4985,7 +5034,8 @@
           "示意坐标（太学村、东大郊村一带，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -5065,6 +5115,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -5163,6 +5214,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -5255,7 +5307,8 @@
           "示意坐标（郭集村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -5352,7 +5405,8 @@
           "示意坐标（门道张村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -5446,7 +5500,8 @@
           "示意坐标（许田村西，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -5518,6 +5573,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -5610,7 +5666,8 @@
           "示意坐标（三陵村西，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -5684,6 +5741,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -5779,6 +5837,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -5853,7 +5912,8 @@
           "示意坐标（招贤乡安乐寨一带，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -5922,7 +5982,8 @@
           "示意坐标（黄岗镇己吾城村，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6019,6 +6080,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -6113,7 +6175,8 @@
           "示意坐标（新野县城中心，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6210,7 +6273,8 @@
           "示意坐标（新野县政府对面，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6279,7 +6343,8 @@
           "南漳县水镜庄景区公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6372,7 +6437,8 @@
           "徐庶庙现存建筑与地方志资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6440,6 +6506,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -6537,7 +6604,8 @@
           "襄阳市樊城区公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6608,7 +6676,8 @@
           "OpenStreetMap 玉泉寺（另一坐标点，差约 4.4 km，待复核）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6699,7 +6768,8 @@
           "点军区点军公园公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6762,7 +6832,8 @@
           "高德 POI 白洋镇（GCJ-02→WGS-84，约数，代表点）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6827,7 +6898,8 @@
           "宜昌市夷陵区公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6894,7 +6966,8 @@
           "沙市中山公园园史资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -6989,7 +7062,8 @@
           "关圣古镇公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -7052,6 +7126,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -7122,6 +7197,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -7189,7 +7265,8 @@
           "当阳市玉阳街道公开资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -7259,6 +7336,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -7330,6 +7408,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -7395,7 +7474,8 @@
           "高德 POI 掇刀石小学（GCJ-02→WGS-84，示意点，非遗址本体）"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -7467,7 +7547,8 @@
           "吴王行祠祠庙沿革资料"
         ],
         "updated_at": "2026-12-12",
-        "review_status": "待复核",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     },
@@ -7537,6 +7618,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -7605,6 +7687,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -7673,6 +7756,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     },
@@ -7737,6 +7821,7 @@
         ],
         "updated_at": "2026-12-12",
         "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     }
