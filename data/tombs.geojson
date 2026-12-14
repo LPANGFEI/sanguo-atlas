@@ -746,12 +746,12 @@
         ],
         "data_sources": [
           "陕西省文物保护单位名录（第三批）",
-          "公开地图标注坐标（GCJ-02，已按标准算法转换为 WGS-84）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "维基百科条目（坐标与保护批次交叉核对）"
         ],
-        "updated_at": "2026-12-10",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -1192,11 +1192,11 @@
         "data_sources": [
           "湖南省文物局官网",
           "维基百科（保护批次与沿革交叉核对）",
-          "高德 POI GCJ-02 坐标经换算（约数，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -1441,11 +1441,11 @@
         "data_sources": [
           "南京市文旅局（2025-07）",
           "《考古》2025 年第 4 期简报",
-          "坐标为按“五塘广场站以东约 600 米”自站点坐标推算的示意点（待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -1749,11 +1749,11 @@
         "data_sources": [
           "《三国志》原文",
           "央广网（2017）",
-          "维基百科·北庙乡（乡级示意坐标，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -1852,13 +1852,13 @@
         "media": [],
         "honors": [],
         "data_sources": [
-          "重庆旅游网（景区地理坐标东经 108°14′、北纬 30°40′，示意点）",
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实",
           "阳新县政府网",
           "新浪博客《甘宁墓争议》（低权重转引）"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -1962,11 +1962,11 @@
         "data_sources": [
           "中新网（2009）",
           "2017 年吕蒙岗遗址抢救性发掘报道",
-          "麻丘镇乡级示意坐标（待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -2050,11 +2050,11 @@
         "data_sources": [
           "《三国志》原文",
           "搜狐（2025）",
-          "去哪儿 POI GCJ-02 坐标经换算（约数，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -2262,11 +2262,11 @@
         "data_sources": [
           "搜狐（2021）",
           "邓氏宗亲网（低权重）",
-          "携程 POI GCJ-02 坐标经换算（约数，待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-11",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
@@ -2496,11 +2496,11 @@
           "南京市文化和旅游局（2025-03）",
           "科技日报（2024-11）",
           "南京市考古研究院公开成果",
-          "坐标为按神机营站（WGS-84）以西约 300 米推算的示意点（待复核）"
+          "2026-12-14 桌面复核：Wikidata/OSM/共享资源/公开文保资料穷尽，无 WGS-84 点位，转无法核实"
         ],
-        "updated_at": "2026-12-12",
+        "updated_at": "2026-12-14",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     },
