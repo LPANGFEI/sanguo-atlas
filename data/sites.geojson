@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国城址/遗址 v0.2（85 条：一级 31、二级 36、三级 18；含城址/古战场/祠庙/博物馆/运兵道/补遗/湖北首批 9/湖北第二批 12）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、review_status=待复核。",
+  "note": "三国城址/遗址 v0.2（94 条：一级 31、二级 40、三级 23；含城址/古战场/祠庙/博物馆/运兵道/补遗/湖北首批 9/湖北第二批 12/四川首批 9）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、coord_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -7821,6 +7821,750 @@
         "updated_at": "2026-12-12",
         "review_status": "已核",
         "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.563333,
+          32.213056
+        ]
+      },
+      "properties": {
+        "id": "sc-guangyuan-jianmenshudao",
+        "name": "剑门蜀道遗址（金牛道·翠云廊）",
+        "aliases": [
+          "剑门蜀道遗址",
+          "金牛道",
+          "翠云廊"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "剑阁县",
+        "address": "剑门关镇—汉阳镇—普安镇一带（翠云廊、剑州古城等段）",
+        "lat": 32.213056,
+        "lng": 105.563333,
+        "related_people": [
+          "诸葛亮",
+          "姜维",
+          "钟会"
+        ],
+        "related_events": [
+          "诸葛亮北伐",
+          "钟会伐蜀",
+          "姜维守剑阁"
+        ],
+        "year": "228—263",
+        "summary": "剑门蜀道遗址为战国至清代川陕古道（金牛道）遗存，2006 年列入第六批全国重点文物保护单位（广元市、剑阁县），含翠云廊古柏、剑州古城等核心段；三国时为蜀汉北伐与魏灭蜀的主通道，姜维曾凭剑阁拒钟会，翠云廊有张飞植柏传说。",
+        "sources": [
+          {
+            "text": "国务院第六批全国重点文物保护单位通知（国发〔2006〕19号）",
+            "note": "Ⅰ-181 剑门蜀道遗址，战国至清，四川省广元市、剑阁县",
+            "url": "https://www.mct.gov.cn/whzx/ggtz/200606/t20060609_694678.htm"
+          },
+          {
+            "text": "《三国志·蜀书·姜维传》",
+            "note": "钟会伐蜀，姜维合兵守剑阁拒之",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷44"
+          },
+          {
+            "text": "新华社《剑门蜀道翠云廊跨越千年苍翠如昔》（2023）",
+            "note": "翠云廊现存古柏 7778 株，为全国重点文物保护单位剑门蜀道遗址核心组成部分",
+            "url": "http://www.news.cn/politics/leaders/2023-07/26/c_1129769863.htm"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [
+          {
+            "topic": "翠云廊古柏栽植年代",
+            "positions": [
+              {
+                "claim": "张飞植柏说",
+                "evidence": "民间与方志传张飞镇守阆中时命军民植柏，「上午栽树，下午乘凉」",
+                "sources": [
+                  "中新网《四川三国遗址遗迹今何在？》（2016）",
+                  "剑阁地方志"
+                ]
+              },
+              {
+                "claim": "明代补植说",
+                "evidence": "现存古柏多经明代正德年间剑州知州李璧倡植及后世补植，平均树龄约千年",
+                "sources": [
+                  "新华社（2023）",
+                  "古柏调查资料"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "国保线性遗址：翠云廊古柏、剑州古城（普安）、剑门关等段；翠云廊核心段现存古柏 7000 余株",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-guangyuan-jianmenguan",
+          "sc-guangyuan-zhaohua",
+          "sc-guangyuan-jiangweimu"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006）"
+        ],
+        "data_sources": [
+          "国务院第六批全国重点文物保护单位名录",
+          "维基数据 Q48880987（坐标）",
+          "新华社（2023）",
+          "中新网（2016）"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.866715,
+          32.631814
+        ]
+      },
+      "properties": {
+        "id": "sc-guangyuan-chaotianxia",
+        "name": "朝天峡古栈道遗址（明月峡）",
+        "aliases": [
+          "明月峡古栈道遗址",
+          "朝天峡古栈道",
+          "嘉陵云栈"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "朝天区",
+        "address": "朝天镇南朝天峡东岸（明月峡景区）",
+        "lat": 32.631814,
+        "lng": 105.866715,
+        "related_people": [
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮北伐",
+          "钟会伐蜀"
+        ],
+        "year": "228—263",
+        "summary": "朝天峡古栈道遗址（明月峡）位于朝天镇南朝天峡东岸，始于战国、废于清；1991 年列第三批四川省文物保护单位，2006 年作为「剑门蜀道遗址」子项（编号 6-181）列入第六批全国重点文物保护单位；峡内尚存栈孔、青石板古驿道与筹笔驿遗迹，为金牛道入蜀咽喉。",
+        "sources": [
+          {
+            "text": "国务院第六批全国重点文物保护单位通知（国发〔2006〕19号）",
+            "note": "6-181 剑门蜀道遗址（子项：明月峡古栈道遗址）",
+            "url": "https://www.mct.gov.cn/whzx/ggtz/200606/t20060609_694678.htm"
+          },
+          {
+            "text": "四川省人民政府关于公布四川省全国重点文物保护单位和省级文物保护单位保护范围的通知（川府函〔2014〕199号）",
+            "note": "明月峡古栈道遗址保护范围：东至朝天关关口（含古今牛驿道、朝天关），南至常家沟，西至宝成线路基，北至明月峡地名碑北 100 米",
+            "url": "https://www.sc.gov.cn/10462/10883/11066/2014/11/5/10317614.shtml"
+          },
+          {
+            "text": "四川省第三批省级文物保护单位通知（川府发〔1991〕50号）",
+            "note": "朝天峡古栈道遗址，1991-04-16 公布"
+          },
+          {
+            "text": "《三国志·蜀书·姜维传》",
+            "note": "剑阁道（金牛道）为蜀汉北伐与魏灭蜀正面战场通道，姜维、钟会相持于剑阁",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷44"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "古栈道遗存：栈孔、青石板驿道、护险砭（拦马墙）及剑溪桥等古桥；景区内复原有木栈道（4A 景区）",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-guangyuan-jianmenshudao",
+          "sc-guangyuan-jianmenguan"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（剑门蜀道遗址子项，第六批，2006）",
+          "四川省文物保护单位（第三批，1991）",
+          "国家 4A 级旅游景区"
+        ],
+        "data_sources": [
+          "国务院第六批全国重点文物保护单位名录（6-181 子项）",
+          "维基数据 Q10899185（坐标）",
+          "四川省政府川府函〔2014〕199号",
+          "OpenStreetMap 明月峡景区节点（约 450 米互证）"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.582975,
+          31.476406
+        ]
+      },
+      "properties": {
+        "id": "sc-wenchuan-jiangweicheng",
+        "name": "姜维城遗址",
+        "aliases": [
+          "姜维城",
+          "汶川姜维城遗址"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "四川省",
+        "city": "阿坝藏族羌族自治州",
+        "county": "汶川县",
+        "address": "威州镇双河村（岷江与杂谷脑河交汇处南岸台地）",
+        "lat": 31.476406,
+        "lng": 103.582975,
+        "related_people": [
+          "姜维"
+        ],
+        "related_events": [
+          "姜维屯兵汶川（方志传说）"
+        ],
+        "year": "三国",
+        "summary": "姜维城遗址位于汶川县威州镇岷江与杂谷脑河交汇处南岸台地，遗址年代自新石器时代至明清，存汉代夯土城墙与明代石砌城墙；相传蜀汉姜维曾屯兵筑城于此，2002 年列第六批四川省保，2006 年以「营盘山和姜维城遗址」列第六批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "国务院第六批全国重点文物保护单位通知（国发〔2006〕19号）",
+            "note": "Ⅰ-177 营盘山和姜维城遗址，新石器时代，四川省茂县、汶川县",
+            "url": "https://www.mct.gov.cn/whzx/ggtz/200606/t20060609_694678.htm"
+          },
+          {
+            "text": "四川省第六批省级文物保护单位（2002-12-27 公布）",
+            "note": "姜维城遗址，新石器—明清，汶川县"
+          },
+          {
+            "text": "四川考古《汶川姜维城遗址》",
+            "note": "遗址位于威州镇双河村，考古发掘含新石器至明清遗存",
+            "url": "https://www.sckg.com/xinshiqishidai/1541.html"
+          },
+          {
+            "text": "汶川县人民政府网《汶川初步完成重点文物保护规划》（2009）",
+            "note": "5·12 地震致姜维城遗址严重损毁，开展保护规划",
+            "url": "https://wenchuan.gov.cn/wcxrmzf/c100133/200901/046298de5dbd4437959312eca32fa8df.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "城址始筑与姜维的关联",
+            "positions": [
+              {
+                "claim": "姜维屯兵筑城说",
+                "evidence": "方志与地方叙事以姜维名之，传蜀汉姜维曾屯兵筑城于此",
+                "sources": [
+                  "地方方志与汶川县公开资料"
+                ]
+              },
+              {
+                "claim": "汉城早于三国说",
+                "evidence": "考古调查所见汉代夯土城墙表明城址在三国之前已存在，姜维关联属后世命名",
+                "sources": [
+                  "四川考古《汶川姜维城遗址》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "遗址含新石器时代至明清文化层；存汉代夯土城墙与明代石砌城墙；2008 年地震受损后纳入保护规划",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（营盘山和姜维城遗址，第六批，2006）",
+          "四川省文物保护单位（第六批，2002）"
+        ],
+        "data_sources": [
+          "国务院第六批全国重点文物保护单位名录",
+          "维基数据 Q21017464（坐标）",
+          "OpenStreetMap 姜维城遗址（31.4766, 103.5834）互证",
+          "汶川县人民政府网（2009）",
+          "四川考古（sckg.com）"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.08825,
+          30.765694
+        ]
+      },
+      "properties": {
+        "id": "sc-santai-qijiangyamu",
+        "name": "郪江崖墓群",
+        "aliases": [
+          "郪江崖墓"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "四川省",
+        "city": "绵阳市",
+        "county": "三台县",
+        "address": "郪江镇、安居镇（郪江两岸 52 个小墓群）",
+        "lat": 30.765694,
+        "lng": 105.08825,
+        "related_people": [],
+        "related_events": [],
+        "year": "东汉至两晋",
+        "summary": "郪江崖墓群分布于三台县郪江、安居两镇，已暴露崖墓 1600 余座，为东汉至两晋时期崖墓群，1996 年列第四批全国重点文物保护单位；所在郪江镇为汉魏郪县故地，属三国时代遗存而非具体人物墓。",
+        "sources": [
+          {
+            "text": "国务院第四批全国重点文物保护单位通知（1996-11-20）",
+            "note": "郪江崖墓群，汉，四川省三台县"
+          },
+          {
+            "text": "四川省第三批省级文物保护单位（1991-04-16 公布）",
+            "note": "郪江崖墓群"
+          },
+          {
+            "text": "四川考古《三台郪江崖墓》",
+            "note": "分布于郪江、安居两镇，52 个小墓群，已暴露崖墓 1600 余座",
+            "url": "https://www.sckg.com/qinhan/1778.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "已暴露崖墓 1600 余座、52 个小墓群；多室墓与仿木结构建筑雕刻",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第四批，1996）",
+          "四川省文物保护单位（第三批，1991）"
+        ],
+        "data_sources": [
+          "国务院第四批全国重点文物保护单位名录",
+          "维基数据 Q21018274（坐标）",
+          "四川考古（sckg.com）",
+          "维基百科 郪江崖墓群条目"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.92232,
+          30.15215
+        ]
+      },
+      "properties": {
+        "id": "sc-lushan-pingxianglou",
+        "name": "平襄楼",
+        "aliases": [
+          "姜庆楼"
+        ],
+        "category": "祠庙",
+        "tier": 2,
+        "province": "四川省",
+        "city": "雅安市",
+        "county": "芦山县",
+        "address": "芦阳街道（汉姜古城景区内）",
+        "lat": 30.15215,
+        "lng": 102.92232,
+        "related_people": [
+          "姜维"
+        ],
+        "related_events": [
+          "姜维进封平襄侯"
+        ],
+        "year": "元",
+        "summary": "平襄楼（姜庆楼）位于芦山县城，元代木构楼阁建筑，楼名取自蜀汉姜维「平襄侯」封爵，为纪念姜维而建；1961 年列四川省保（姜庆楼），2006 年列第六批全国重点文物保护单位（编号 6-0704）。",
+        "sources": [
+          {
+            "text": "国务院第六批全国重点文物保护单位通知（国发〔2006〕19号）",
+            "note": "6-0704 平襄楼，元，四川省芦山县",
+            "url": "https://www.mct.gov.cn/whzx/ggtz/200606/t20060609_694678.htm"
+          },
+          {
+            "text": "《三国志·蜀书·姜维传》",
+            "note": "亮卒后姜维统诸军，进封平襄侯",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷44"
+          },
+          {
+            "text": "四川省第二批文物保护单位（1961-07-13，姜庆楼；1980-07-07 重新公布）",
+            "note": "四川省第二批历史及革命文物保护单位名单"
+          },
+          {
+            "text": "北京日报《四川雅安、芦山三国遗迹巡礼》（2025）",
+            "note": "位于芦山县汉姜古城内，纪念姜维的祠庙，元代建筑遗存，第六批国保",
+            "url": "https://xinwen.bjd.com.cn/content/s68b91cb7d5de24ab6823508b.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "元代木构楼阁，位于芦山县城汉姜古城景区内",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-lushan-jiangcheng"
+        ],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006）",
+          "四川省文物保护单位（第二批，1961；1980 重新公布）"
+        ],
+        "data_sources": [
+          "国务院第六批全国重点文物保护单位名录（6-0704）",
+          "维基数据 Q21017463（坐标）",
+          "维基百科 姜庆楼（平襄楼）条目",
+          "北京日报（2025）"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.83992,
+          32.4594
+        ]
+      },
+      "properties": {
+        "id": "sc-qingchuan-qingxigucheng",
+        "name": "青溪古城（青溪古城墙）",
+        "aliases": [
+          "青溪古城墙",
+          "清溪古城",
+          "青溪镇"
+        ],
+        "category": "名城",
+        "tier": 3,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "青川县",
+        "address": "青溪镇（唐家河国家级自然保护区南缘）",
+        "lat": 32.4594,
+        "lng": 104.83992,
+        "related_people": [
+          "廖化"
+        ],
+        "related_events": [
+          "廖化屯田戍守青溪（方志）"
+        ],
+        "year": "229",
+        "summary": "青溪古城位于青川县青溪镇，传蜀汉建兴七年（229）廖化督造屯田戍守于此；现存明代城墙（东北段约 90 米、西南段约 140 米）与十字形石板街，2012 年以「青溪古城墙」列第八批四川省文物保护单位；2008 年后古城复建为景区。",
+        "sources": [
+          {
+            "text": "四川省第八批省级文物保护单位名单（2012）",
+            "note": "8-177 青溪古城墙，明，青川县",
+            "url": "https://zh.wikisource.org/zh-hans/四川省人民政府关于公布第八批省级文物保护单位名单的通知"
+          },
+          {
+            "text": "维基百科 青溪古城墙条目",
+            "note": "东北段遗址长 90 米、高 5.1 米；西南段长 140 米、高 8 米；采集有「洪武二年造」城砖"
+          },
+          {
+            "text": "青川县地方资料（青溪古城文旅介绍）",
+            "note": "传始建于蜀汉建兴七年（229），廖化督造屯田"
+          }
+        ],
+        "entity_nature": "原址重建",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "明代城墙残段（东北段约 90 米、西南段约 140 米）与十字石板街；古城复建为景区",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "四川省文物保护单位（第八批，2012）"
+        ],
+        "data_sources": [
+          "四川省第八批省级文物保护单位名录（8-177）",
+          "维基数据 Q21017848（坐标）",
+          "维基百科 青溪古城墙条目",
+          "青川县地方资料"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.20123,
+          30.88297
+        ]
+      },
+      "properties": {
+        "id": "sc-qingbaijiang-bazhentu",
+        "name": "八阵图遗址（弥牟旱八阵）",
+        "aliases": [
+          "弥牟八阵图",
+          "旱八阵",
+          "八阵图"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "四川省",
+        "city": "成都市",
+        "county": "青白江区",
+        "address": "弥牟镇商贸街（八阵巷）",
+        "lat": 30.88297,
+        "lng": 104.20123,
+        "related_people": [
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮推演八阵图"
+        ],
+        "year": "三国",
+        "summary": "八阵图遗址位于青白江区弥牟镇（旧属新都），传为诸葛亮推演兵法、操练士卒所布「旱八阵」；现存土垒数座，1981 年公布为成都市文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·诸葛亮传》",
+            "note": "推演兵法，作八阵图",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷35"
+          },
+          {
+            "text": "成都市文物保护单位名录（1981 年公布）",
+            "note": "八阵图遗址，青白江区弥牟镇"
+          },
+          {
+            "text": "中文维基百科 青白江区各级文物保护单位列表",
+            "note": "八阵图，青白江区弥牟镇商贸街；坐标 30.88297, 104.20123"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "仅余土垒数座；弥牟镇存八阵巷等纪念标识",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "成都市文物保护单位（1981）"
+        ],
+        "data_sources": [
+          "《三国志·诸葛亮传》",
+          "成都市文物保护单位名录（1981）",
+          "中文维基百科 青白江区各级文物保护单位列表（坐标）"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.05299,
+          30.70668
+        ]
+      },
+      "properties": {
+        "id": "sc-chengdu-jiulidi",
+        "name": "九里堤遗址",
+        "aliases": [
+          "九里堤",
+          "诸葛堤",
+          "糜枣堰"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "四川省",
+        "city": "成都市",
+        "county": "金牛区",
+        "address": "九里堤街道九里堤中路 1 号",
+        "lat": 30.70668,
+        "lng": 104.05299,
+        "related_people": [
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮筑堤（传说）"
+        ],
+        "year": "三国",
+        "summary": "九里堤遗址位于金牛区九里堤中路 1 号，存古堤残段约 28 米；传为诸葛亮筑堤以防成都水患、称「诸葛堤」，学界另有唐西川节度使高骈筑糜枣堰之说；1981 年公布为成都市文物保护单位。",
+        "sources": [
+          {
+            "text": "成都市文物保护单位名录（1981 年公布）",
+            "note": "九里堤，金牛区九里堤中路 1 号"
+          },
+          {
+            "text": "中文维基百科 金牛区各级文物保护单位列表",
+            "note": "九里堤，金牛区九里堤街道九里堤中路 1 号；坐标 30.70668, 104.05299"
+          },
+          {
+            "text": "中新网《四川三国遗址遗迹今何在？》（2016）",
+            "note": "有学者研究认为九里堤修筑于唐代扩建罗城之时，明清之际附会为诸葛亮「诸葛堤」",
+            "url": "https://www.chinanews.com.cn/m/cul/2016/09-08/7998228.shtml"
+          },
+          {
+            "text": "成都公共文化服务平台 九里堤遗址条目",
+            "note": "又名诸葛亮堤、糜枣堰，传为诸葛亮修筑以防成都水患",
+            "url": "https://pandacd.cccic.org.cn/jz_landmark_detail.html?id=cfd3e19e-ff2b-4880-9637-87e67f40aeac"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "筑堤年代与主持者",
+            "positions": [
+              {
+                "claim": "诸葛亮筑堤说（诸葛堤）",
+                "evidence": "明清以来方志与民间称诸葛堤，传诸葛亮筑堤以防成都水患",
+                "sources": [
+                  "地方志与成都公共文化服务平台"
+                ]
+              },
+              {
+                "claim": "唐堤说（糜枣堰）",
+                "evidence": "有学者考证堤筑于唐代西川节度使高骈扩筑罗城之时，古称糜枣堰",
+                "sources": [
+                  "中新网（2016）"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "存古堤残段约 28 米（宽约 6 米）；遗址广场含古牌坊、诸葛庙与縻枣亭",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "成都市文物保护单位（1981）"
+        ],
+        "data_sources": [
+          "成都市文物保护单位名录（1981）",
+          "中文维基百科 金牛区各级文物保护单位列表（坐标）",
+          "中新网（2016）",
+          "成都公共文化服务平台"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.92176,
+          30.15158
+        ]
+      },
+      "properties": {
+        "id": "sc-lushan-jiangcheng",
+        "name": "姜城遗址",
+        "aliases": [
+          "姜城",
+          "芦山姜城"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "四川省",
+        "city": "雅安市",
+        "county": "芦山县",
+        "address": "芦阳街道老城区（汉姜古城景区一带）",
+        "lat": 30.15158,
+        "lng": 102.92176,
+        "related_people": [
+          "姜维"
+        ],
+        "related_events": [
+          "姜维筑城（相传）"
+        ],
+        "year": "三国",
+        "summary": "姜城遗址位于芦山县城老城区，为汉古城遗址，现存北城墙、南城墙各一段，2000 年于北城墙处发现汉代遗物；相传姜维曾于此筑城，芦山县城故别称「姜城」；为芦山县县级文物保护单位。",
+        "sources": [
+          {
+            "text": "芦山县人民政府网《芦山历史古迹简介》",
+            "note": "姜城遗址为芦山县县级文物保护单位，汉古城遗址，相传姜维于此筑城，尚存北城墙及南城墙各一段",
+            "url": "http://yals.gov.cn/xinwen/show/9546e2b7-a567-478f-88ec-bf1338caff7f.html"
+          },
+          {
+            "text": "百科 姜城遗址条目",
+            "note": "位于芦山县老城区，芦山县城故别称「姜城」"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "汉古城遗址：存北城墙、南城墙残段；2000 年北城墙出土汉代遗物",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-lushan-pingxianglou"
+        ],
+        "media": [],
+        "honors": [
+          "芦山县文物保护单位"
+        ],
+        "data_sources": [
+          "芦山县人民政府网《芦山历史古迹简介》",
+          "OpenStreetMap 汉姜古城节点（景区示意点，WGS-84）",
+          "百科 姜城遗址条目"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     }

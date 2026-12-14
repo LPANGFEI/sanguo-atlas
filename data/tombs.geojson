@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国名人墓 v0.2（44 条：一级 18、二级 14、三级 12；含分条 2、费祎墓 1、一级补缺 2、禅陵 1、河南第二批 10、湖北首批 1、湖北第二批 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、review_status=待复核。",
+  "note": "三国名人墓 v0.2（46 条：一级 18、二级 15、三级 13；含分条 2、费祎墓 1、一级补缺 2、禅陵 1、河南第二批 10、湖北首批 1、湖北第二批 2、四川首批 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、coord_status=待复核。",
   "features": [
     {
       "type": "Feature",
@@ -3747,6 +3747,171 @@
         "updated_at": "2026-12-12",
         "review_status": "已核",
         "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.72435,
+          31.47992
+        ]
+      },
+      "properties": {
+        "id": "sc-mianyang-jiangwanmu",
+        "name": "蒋琬墓",
+        "aliases": [
+          "蒋恭侯墓"
+        ],
+        "category": "陵墓",
+        "tier": 2,
+        "province": "四川省",
+        "city": "绵阳市",
+        "county": "涪城区",
+        "address": "工区街道西山公园内（子云亭风景区内）",
+        "lat": 31.47992,
+        "lng": 104.72435,
+        "related_people": [
+          "蒋琬"
+        ],
+        "related_events": [
+          "蒋琬还驻涪县"
+        ],
+        "year": "246",
+        "summary": "蜀汉大将军蒋琬于延熙九年（246）还驻涪县时病卒，谥恭侯；绵阳西山公园内存墓冢、墓碑、供台与神道石人像，为历代相承的蒋琬葬地，2012 年列第八批四川省文物保护单位。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·蒋琬传》",
+            "note": "延熙九年（246），蒋琬还驻涪县，疾笃而卒，谥曰恭侯",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷44"
+          },
+          {
+            "text": "四川省第八批省级文物保护单位名单（2012）",
+            "note": "8-56 蒋琬墓，三国，绵阳市涪城区",
+            "url": "https://zh.wikisource.org/zh-hans/四川省人民政府关于公布第八批省级文物保护单位名单的通知"
+          },
+          {
+            "text": "维基百科 蔣琬墓条目",
+            "note": "位于涪城区西山公园内"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "存墓冢（封土）、墓碑、供台与神道石人像；西山公园内",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "四川省文物保护单位（第八批，2012）"
+        ],
+        "data_sources": [
+          "四川省第八批省级文物保护单位名录（8-56）",
+          "维基数据 Q21018168（坐标）",
+          "维基百科 蔣琬墓条目",
+          "中国遗产地图（STELE）蒋琬墓条目"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.68685,
+          32.36017
+        ]
+      },
+      "properties": {
+        "id": "sc-guangyuan-baosanniangmu",
+        "name": "鲍三娘墓",
+        "aliases": [
+          "鲍三娘墓（曲回坝）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "昭化区",
+        "address": "昭化镇曲回村（曲回坝，昭化古城北 5 公里白龙江畔）",
+        "lat": 32.36017,
+        "lng": 105.68685,
+        "related_people": [
+          "鲍三娘"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "鲍三娘墓位于昭化古城北 5 公里曲回坝白龙江畔，传为三国人物鲍三娘（民间《花关索传》中关索之妻）之墓；墓冢残存，官方文物年代判定为清，1996 年随「昭化古城城门（含鲍三娘墓）」列入四川省第四批文物保护单位。",
+        "sources": [
+          {
+            "text": "四川省人民政府关于公布第四批省级文物保护单位的通知（川府发〔1996〕104号）",
+            "note": "昭化古城城门（含鲍三娘墓），清，广元市元坝区",
+            "url": "https://zh.wikisource.org/wiki/四川省人民政府关于公布第四批省级文物保护单位的通知"
+          },
+          {
+            "text": "维基百科 鮑三娘墓条目",
+            "note": "位于广元市昭化区，文物遗址年代判定为清"
+          },
+          {
+            "text": "地方报道《鲍三娘墓与谢阁兰碑》",
+            "note": "1914 年法国人谢阁兰曾私掘此墓并著录"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "D地方传说",
+        "disputes": [
+          {
+            "topic": "墓主身份与年代",
+            "positions": [
+              {
+                "claim": "传为蜀汉鲍三娘墓",
+                "evidence": "民间《花关索传》以鲍三娘为关索之妻；曲回坝存墓冢与清代残碑，地方传为鲍三娘墓",
+                "sources": [
+                  "地方传说与《花关索传》",
+                  "维基百科 鮑三娘墓条目"
+                ]
+              },
+              {
+                "claim": "官方文物年代判定为清，墓主无正史依据",
+                "evidence": "四川省第四批省保名录将「昭化古城城门（含鲍三娘墓）」时代标为清；《三国志》无鲍三娘其人",
+                "sources": [
+                  "四川省第四批省级文物保护单位名录",
+                  "《三国志》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "残存穹形土冢（被盗后残墓，冢顶高约 4 米，南北约 21 米、东西约 19 米）；墓碑残存",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-guangyuan-zhaohua",
+          "sc-guangyuan-feiyimu"
+        ],
+        "media": [],
+        "honors": [
+          "四川省文物保护单位（第四批，1996，昭化古城城门子项）"
+        ],
+        "data_sources": [
+          "四川省第四批省级文物保护单位名录",
+          "维基百科 鮑三娘墓条目",
+          "维基数据 Q21018456",
+          "OpenStreetMap 曲回村节点（村级示意点，WGS-84）"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "待复核",
         "contributors": []
       }
     }
