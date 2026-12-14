@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国城址/遗址 v0.2（94 条：一级 31、二级 40、三级 23；含城址/古战场/祠庙/博物馆/运兵道/补遗/湖北首批 9/湖北第二批 12/四川首批 9）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、coord_status=待复核。",
+  "note": "三国城址/遗址 v0.2（100 条：一级 31、二级 41、三级 28；含城址/古战场/祠庙/博物馆/运兵道/补遗/湖北首批 9/湖北第二批 12/四川首批 9/四川第二批 6）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、coord_status 标示。",
   "features": [
     {
       "type": "Feature",
@@ -8560,11 +8560,472 @@
         "data_sources": [
           "芦山县人民政府网《芦山历史古迹简介》",
           "OpenStreetMap 汉姜古城节点（景区示意点，WGS-84）",
-          "百科 姜城遗址条目"
+          "百科 姜城遗址条目",
+          "2026-12-15 复核：桌面穷尽（维基数据/维基百科/共享资源/OSM/公开检索），仅汉姜古城景区示意点，转无法核实"
         ],
         "updated_at": "2026-12-15",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.06558,
+          30.77909
+        ]
+      },
+      "properties": {
+        "id": "sc-nanchong-wanjuanlou",
+        "name": "万卷楼（陈寿纪念馆）",
+        "aliases": [
+          "陈寿万卷楼",
+          "万卷楼"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "四川省",
+        "city": "南充市",
+        "county": "顺庆区",
+        "address": "西山风景区玉屏山（牌坊湾村）",
+        "lat": 30.77909,
+        "lng": 106.06558,
+        "related_people": [
+          "陈寿"
+        ],
+        "related_events": [
+          "陈寿著《三国志》"
+        ],
+        "year": "三国",
+        "summary": "万卷楼位于南充市顺庆区西山风景区玉屏山，为纪念蜀汉史家、《三国志》作者陈寿的建筑群，由陈寿读书楼、陈寿纪念馆、藏书楼组成；相传陈寿读书处始于蜀汉建兴年间，原楼 20 世纪 60 年代毁，1990 年南充市人民政府择址玉屏山重建，现非文保单位。",
+        "sources": [
+          {
+            "text": "《晋书·陈寿传》",
+            "note": "陈寿，字承祚，巴西安汉（今南充）人；仕蜀为观阁令史，撰《三国志》"
+          },
+          {
+            "text": "南充市文化广播电视和旅游局《风景美如画 南充古韵万卷楼》",
+            "note": "现存万卷楼于 1990 年由政府恢复重建，由陈寿读书楼、陈寿纪念馆、藏书楼组成，建筑面积 2400 平方米",
+            "url": "https://www.nanchong.gov.cn/wgj/ztzl/wlzy/jqjd/201509/t20150901_1492515.html"
+          },
+          {
+            "text": "百科《南充市西山风景区》",
+            "note": "南充市人民政府于 1990 年择址于玉屏山重建万卷楼"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "1990 年择址重建建筑群（陈寿读书楼、陈寿纪念馆、藏书楼）；西山风景区景点",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-nanchong-qiaozhoumu"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《晋书·陈寿传》",
+          "南充市文广旅局官网（2015）",
+          "OpenStreetMap 万卷楼 attraction 节点（WGS-84）",
+          "中文维基百科 西山风景区"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.83216,
+          32.20289
+        ]
+      },
+      "properties": {
+        "id": "sc-pingwu-jiangyouguan",
+        "name": "江油关（南坝）",
+        "aliases": [
+          "江油关",
+          "蜀汉江油关",
+          "江油关遗址"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "四川省",
+        "city": "绵阳市",
+        "county": "平武县",
+        "address": "江油关镇（原南坝镇）场镇（涪江畔）",
+        "lat": 32.20289,
+        "lng": 104.83216,
+        "related_people": [
+          "邓艾",
+          "马邈"
+        ],
+        "related_events": [
+          "邓艾偷渡阴平",
+          "马邈降魏"
+        ],
+        "year": "263",
+        "summary": "江油关故址在今平武县江油关镇（原南坝镇），扼涪江险要、北通阴平古道；景耀六年（263）邓艾偷渡阴平先登江由，蜀守将马邈投降，魏军遂长驱直入成都；现存关楼为 2008 年地震后重建的仿古纪念建筑。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·邓艾传》",
+            "note": "邓艾自阴平道行无人之地七百余里，凿山通道，造作桥阁；先登至江由，蜀守将马邈降",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷28"
+          },
+          {
+            "text": "四川省地方志办《江油关：三国文化与灾后恢复重建有机结合的典范》",
+            "note": "南坝镇古称江油关；震后重建关楼与仿古汉阙",
+            "url": "http://www.scds.org.cn/2022-3/31/768-131-9100.htm"
+          },
+          {
+            "text": "中新网《四川三国遗址遗迹今何在？》（2016）",
+            "note": "从绵阳分叉经江油到平武南坝镇，汉代和三国时的关隘江油关就在这里",
+            "url": "https://www.chinanews.com.cn/m/cul/2016/09-08/7998228.shtml"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "关楼为灾后重建仿古纪念建筑；古关遗址本体无存",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-qingchuan-yinpinggudao"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志·邓艾传》",
+          "四川省地方志办（2022）",
+          "中新网（2016）",
+          "示意点：OpenStreetMap 江油关镇节点（WGS-84，镇政府示意，非关楼点位）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/OSM/公开检索）无关楼 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.75052,
+          32.60178
+        ]
+      },
+      "properties": {
+        "id": "sc-qingchuan-yinpinggudao",
+        "name": "阴平古道（摩天岭段）",
+        "aliases": [
+          "阴平道",
+          "阴平道遗址",
+          "阴平古道"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "四川省",
+        "city": "广元市",
+        "county": "青川县",
+        "address": "青溪镇金桥村、落衣沟村至唐家河国家级自然保护区摩天岭一带",
+        "lat": 32.60178,
+        "lng": 104.75052,
+        "related_people": [
+          "邓艾"
+        ],
+        "related_events": [
+          "邓艾偷渡阴平"
+        ],
+        "year": "263",
+        "summary": "阴平古道（阴平道）自阴平郡翻摩天岭入蜀，青川段经青溪镇、唐家河至摩天岭，为邓艾偷渡灭蜀最险路段；2022 年青川县人民政府公布「阴平道遗址」为县级文物保护单位（含碑湾里栈桥柱孔、裹毡亭段碥道、百雄关遗址等 11 处子项）。",
+        "sources": [
+          {
+            "text": "《三国志·魏书·邓艾传》",
+            "note": "艾自阴平道行无人之地七百余里，凿山通道，造作桥阁",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷28"
+          },
+          {
+            "text": "青川县人民政府关于公布阴平道遗址为县级文物保护单位的通知（青川府函〔2022〕51号）",
+            "note": "阴平道遗址为县级文物保护单位；附件名录 11 处（金桥村、落衣沟村、唐家河保护区等）",
+            "url": "https://zh.wikisource.org/wiki/青川县人民政府关于公布阴平道遗址为县级文物保护单位的通知"
+          },
+          {
+            "text": "四川在线《广元青川蜀道考古调查结果出炉，阴平古道又有新发现》（2020）",
+            "note": "最险峻路段在青川县唐家河国家级自然保护区摩天岭一带",
+            "url": "https://sichuan.scol.com.cn/xwtg/202012/57971897.html"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "古道路遗存：栈桥柱孔、碥道、摩崖壁龛、百雄关遗址等 11 处子项（青溪镇金桥村、落衣沟村、唐家河保护区）",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-qingchuan-qingxigucheng",
+          "sc-pingwu-jiangyouguan"
+        ],
+        "media": [],
+        "honors": [
+          "青川县文物保护单位（阴平道遗址，2022）"
+        ],
+        "data_sources": [
+          "《三国志·邓艾传》",
+          "青川府函〔2022〕51号",
+          "四川在线（2020）",
+          "示意点：Wikidata 唐家河国家级自然保护区（Q13799090）质心（WGS-84，保护区示意，非摩天岭垭口点位）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/共享资源/OSM/公开检索）无摩天岭段 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.23741,
+          30.38467
+        ]
+      },
+      "properties": {
+        "id": "sc-qionglai-huojing",
+        "name": "火井遗址（临邛火井）",
+        "aliases": [
+          "油榨古火（盐）井遗址",
+          "临邛火井",
+          "邛崃汉代古火井"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "四川省",
+        "city": "成都市",
+        "county": "邛崃市",
+        "address": "火井镇（古镇以西约 1.5 公里郑家坝花果山）",
+        "lat": 30.38467,
+        "lng": 103.23741,
+        "related_people": [
+          "诸葛亮"
+        ],
+        "related_events": [
+          "诸葛亮视察火井（传说）"
+        ],
+        "year": "汉",
+        "summary": "临邛火井（今邛崃火井镇）是世界最早天然气井之一，汉代已以井火煮盐（《华阳国志》载）；传诸葛亮曾亲临视察，当地有「孔明来火井」之谣；现存古火井遗址及纪念设施，属全国重点文物保护单位「茶马古道·邛崃段」子项「油榨古火（盐）井遗址」（第七批）。",
+        "sources": [
+          {
+            "text": "《华阳国志·蜀志》",
+            "note": "临邛县有火井……取井火煮之，一斛水得五斗盐"
+          },
+          {
+            "text": "四川省人民政府关于公布四川省全国重点文物保护单位和省级文物保护单位保护范围的通知（川府函〔2014〕199号）",
+            "note": "茶马古道·邛崃段（含平乐骑龙山古道、临济拴马岭古道、天台山土溪、紫荆村古道、夹关宫殿古道、油榨古火（盐）井遗址）",
+            "url": "https://www.sc.gov.cn/10462/10883/11066/2014/11/5/10317614.shtml"
+          },
+          {
+            "text": "国务院第七批全国重点文物保护单位（茶马古道，2013）",
+            "note": "邛崃段各子项入列"
+          },
+          {
+            "text": "腾讯新闻《邛崃汉代古火井——世界第一井》（2024）",
+            "note": "汉代火井遗址坐落在火井古镇以西 1.5 公里郑家坝花果山上"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "古火井遗址及古火井广场等纪念设施；位于火井古镇以西约 1.5 公里",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（茶马古道·邛崃段子项，第七批，2013）"
+        ],
+        "data_sources": [
+          "《华阳国志·蜀志》",
+          "川府函〔2014〕199号保护范围通知",
+          "国务院第七批全国重点文物保护单位名录（茶马古道）",
+          "示意点：OpenStreetMap 火井镇镇区节点（WGS-84，镇区示意，非古火井点位）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/共享资源/OSM/公开检索）无古火井 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.7678,
+          31.46837
+        ]
+      },
+      "properties": {
+        "id": "sc-mianyang-fuleshan",
+        "name": "富乐山（涪城会处·富乐堂）",
+        "aliases": [
+          "富乐山",
+          "东山",
+          "旗山",
+          "富乐堂"
+        ],
+        "category": "名胜",
+        "tier": 3,
+        "province": "四川省",
+        "city": "绵阳市",
+        "county": "游仙区",
+        "address": "富乐山公园（宝盖峰下，芙蓉溪畔）",
+        "lat": 31.46837,
+        "lng": 104.7678,
+        "related_people": [
+          "刘备",
+          "刘璋"
+        ],
+        "related_events": [
+          "涪城会"
+        ],
+        "year": "211",
+        "summary": "富乐山（又名东山、旗山）位于今绵阳市游仙区，建安十六年（211）刘备入蜀与刘璋会于涪城（今绵阳），宋《方舆胜览》载刘璋延刘备至此山，刘备叹「富哉！今日之乐乎」，山由此得名；富乐堂（富乐寺）始建宋代、清同治三年重修，1987 年后依三国故事兴建富乐山公园，有豫州园、富乐阁等纪念性园林建筑。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·先主传》",
+            "note": "建安十六年，先主至涪，璋自出迎，相见甚欢",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷32"
+          },
+          {
+            "text": "宋·祝穆《方舆胜览》",
+            "note": "汉建安十六年冬，昭烈入蜀，刘璋延至此山，望蜀之全胜，饮酒乐甚，刘备欢曰：富哉！今日之乐乎！（转引自绵阳地方资料）"
+          },
+          {
+            "text": "维基百科 富乐山条目",
+            "note": "又称东山、旗山，国家 AA 级旅游景区；1987 年开始兴建"
+          },
+          {
+            "text": "百科 富乐堂条目",
+            "note": "又名富乐寺，始建于宋，明末毁于兵火，清同治三年重修"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "1987 年后兴建的三国主题园林建筑群（富乐阁、豫州园、绵州碑林等）；富乐堂（富乐寺）存清同治三年重修建筑",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "国家 AA 级旅游景区"
+        ],
+        "data_sources": [
+          "《三国志·先主传》",
+          "《方舆胜览》（转引）",
+          "维基百科 富乐山条目",
+          "百科 富乐堂条目",
+          "示意点：Wikidata 游仙区（Q1199597）质心（WGS-84，市辖区示意，非公园实测）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/OSM/公开检索）无富乐山 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.01385,
+          30.80985
+        ]
+      },
+      "properties": {
+        "id": "sc-quxian-bamengshan",
+        "name": "八濛山古战场（宕渠之战遗址）",
+        "aliases": [
+          "八濛山",
+          "八蒙山",
+          "宕渠之战遗址"
+        ],
+        "category": "遗址",
+        "tier": 2,
+        "province": "四川省",
+        "city": "达州市",
+        "county": "渠县",
+        "address": "天星街道八濛社区（渠县城东南约 3 公里，三面环渠江）",
+        "lat": 30.80985,
+        "lng": 107.01385,
+        "related_people": [
+          "张飞",
+          "张郃"
+        ],
+        "related_events": [
+          "宕渠之战"
+        ],
+        "year": "215",
+        "summary": "建安二十年（215）张飞于宕渠蒙头（今渠县八濛山）大破张郃，为宕渠之战故地；八濛山三面环渠江，峰顶海拔 362.5 米，现存「八濛摩崖」石刻（后称桓侯碑）遗迹，山下曾建桓侯庙，为渠县八景「濛山晓雾」所在。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·张飞传》",
+            "note": "张郃别督诸军下巴西……飞率精卒万余人，从他道邀郃军交战，山道迮狭，前后不得相救，飞遂破郃",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+          },
+          {
+            "text": "百科 八濛山条目",
+            "note": "位于渠县天星街道八濛社区，三面环渠江；现存八濛摩崖石刻（后称桓侯碑）遗迹，山下曾建桓侯庙"
+          },
+          {
+            "text": "渠县概况资料",
+            "note": "八濛山古战场遗址为三国时蜀汉张飞大战曹魏张郃的战场遗址，距县城 3 千米"
+          },
+          {
+            "text": "百科 天星街道条目",
+            "note": "境内最高点位于八濛村，峰顶海拔 362.5 米"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "古战场山地遗址；存八濛摩崖石刻（桓侯碑）遗迹（原刻早佚，拓片流传），山下曾有桓侯庙",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志·张飞传》",
+          "百科 八濛山条目",
+          "百科 天星街道条目",
+          "渠县概况资料",
+          "示意点：Wikidata 天星街道（Q10939716）节点（WGS-84，街道示意，非八濛山峰顶）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/共享资源/OSM/公开检索）无八濛山 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     }

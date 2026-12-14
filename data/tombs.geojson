@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国名人墓 v0.2（46 条：一级 18、二级 15、三级 13；含分条 2、费祎墓 1、一级补缺 2、禅陵 1、河南第二批 10、湖北首批 1、湖北第二批 2、四川首批 2）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、coord_status=待复核。",
+  "note": "三国名人墓 v0.2（49 条：一级 18、二级 15、三级 16；含分条 2、费祎墓 1、一级补缺 2、禅陵 1、河南第二批 10、湖北首批 1、湖北第二批 2、四川首批 2、四川第二批 3）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、coord_status 标示。",
   "features": [
     {
       "type": "Feature",
@@ -3907,11 +3907,248 @@
           "四川省第四批省级文物保护单位名录",
           "维基百科 鮑三娘墓条目",
           "维基数据 Q21018456",
-          "OpenStreetMap 曲回村节点（村级示意点，WGS-84）"
+          "OpenStreetMap 曲回村节点（村级示意点，WGS-84）",
+          "2026-12-15 复核：桌面穷尽（维基数据/维基百科/共享资源/OSM/公开检索），仅曲回村村级示意点，转无法核实"
         ],
         "updated_at": "2026-12-15",
         "review_status": "已核",
-        "coord_status": "待复核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.22128,
+          30.90794
+        ]
+      },
+      "properties": {
+        "id": "sc-guanghan-dengzhimu",
+        "name": "邓芝墓",
+        "aliases": [
+          "邓芝墓（向阳镇）"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "四川省",
+        "city": "德阳市",
+        "county": "广汉市",
+        "address": "向阳镇",
+        "lat": 30.90794,
+        "lng": 104.22128,
+        "related_people": [
+          "邓芝"
+        ],
+        "related_events": [
+          "邓芝使吴"
+        ],
+        "year": "251",
+        "summary": "蜀汉车骑将军邓芝卒于延熙十四年（251），正史不载葬地；相传葬于古德阳县（今广汉一带），广汉市向阳镇存传为邓芝墓的墓冢。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·邓芝传》",
+            "note": "邓芝，字伯苗，义阳新野人；延熙十四年卒（251）",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷45"
+          },
+          {
+            "text": "维基百科 邓芝条目",
+            "note": "251 年逝世，葬于益州德阳县，今有一墓位于四川广汉市向阳镇"
+          },
+          {
+            "text": "百科 邓芝墓条目",
+            "note": "墓在四川广汉市向阳镇"
+          }
+        ],
+        "entity_nature": "纪念性建筑",
+        "evidence_level": "D地方传说",
+        "disputes": [],
+        "status": "传为邓芝墓冢（向阳镇）；现状与文保级别待核",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [
+          "sc-guanghan-luocheng"
+        ],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志·邓芝传》",
+          "维基百科 邓芝条目",
+          "百科 邓芝墓条目",
+          "示意点：Wikidata 向阳镇（Q10918269）节点（WGS-84，镇区示意，非墓冢点位）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/OSM/公开检索）无墓冢 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.16255,
+          30.81539
+        ]
+      },
+      "properties": {
+        "id": "sc-xindu-machaomu",
+        "name": "马超墓（新都）",
+        "aliases": [
+          "新都马超墓",
+          "马超墓遗址"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "四川省",
+        "city": "成都市",
+        "county": "新都区",
+        "address": "新都区马超西路一带（原桂林乡马超村，老地名桂林场）",
+        "lat": 30.81539,
+        "lng": 104.16255,
+        "related_people": [
+          "马超"
+        ],
+        "related_events": [
+          "马超归蜀"
+        ],
+        "year": "222",
+        "summary": "马超于章武二年（222）病卒，正史不载葬地，主说葬陕西勉县；四川新都旧志称城南宋桂林乡马超村有马超墓，1966 年墓遭挖毁，1985 年新都县列为县内重要文物遗址立碑，原址今已建成街区，仅存「马超墓遗址」碑。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·马超传》",
+            "note": "章武二年卒，时年四十七",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+          },
+          {
+            "text": "百度百科 马超墓（四川成都新都马超墓遗址）",
+            "note": "曾为县文物保护点；墓已毁，原址建起小区，所在道路命名马超路"
+          },
+          {
+            "text": "行政区划网文《成都马超墓是如何消失的？》",
+            "note": "马超墓位于今新都区马超西路入口处，老地名桂林场；1966 年墓被挖；1985 年原新都县公布为县内重要文物遗址"
+          }
+        ],
+        "entity_nature": "已毁仅标识",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "墓址",
+            "positions": [
+              {
+                "claim": "陕西勉县马超墓祠（主说）",
+                "evidence": "勉县定军山附近存马超墓祠，为历代祀奉所在",
+                "sources": [
+                  "陕西勉县马超墓祠公开资料"
+                ]
+              },
+              {
+                "claim": "四川新都马超墓（旧志说）",
+                "evidence": "新都旧志载城南宋桂林乡马超村有墓，1966 年毁，1985 年立碑保护，今仅存遗址碑",
+                "sources": [
+                  "新都地方志与百科资料",
+                  "行政区划网文"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "原墓 1966 年毁，原址建成街区，仅存「马超墓遗址」碑（马超西路一带）",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志·马超传》",
+          "百度百科 马超墓（新都）条目",
+          "行政区划网文《成都马超墓是如何消失的？》",
+          "示意点：Wikidata 马超西路站（Q60628317）节点（WGS-84，地铁站示意，非遗址碑点位）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/OSM/公开检索）无遗址碑 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8522,
+          31.07722
+        ]
+      },
+      "properties": {
+        "id": "sc-pengzhou-zhangsongmu",
+        "name": "张松墓祠",
+        "aliases": [
+          "张松墓",
+          "张松祠"
+        ],
+        "category": "陵墓",
+        "tier": 3,
+        "province": "四川省",
+        "city": "成都市",
+        "county": "彭州市",
+        "address": "丹景山镇双松村（双松树）；三圣寺在桂花镇三圣村",
+        "lat": 31.07722,
+        "lng": 103.8522,
+        "related_people": [
+          "张松"
+        ],
+        "related_events": [
+          "张松献图",
+          "张松被杀"
+        ],
+        "year": "212",
+        "summary": "张松为益州牧刘璋别驾，建安年间暗助刘备入蜀，事泄被杀；相传葬于今彭州市丹景山镇双松村（双松树），墓土冢残存高约 2 米、周长约 20 米，墓前残碑倒地；桂花镇三圣村三圣寺传为其故宅改建，尚存传为张松手植的古树。非文保单位，2016 年调查称无人管护。",
+        "sources": [
+          {
+            "text": "《三国志·蜀书·先主传》",
+            "note": "松兄广汉太守肃，惧祸逮己，白璋发其谋，于是璋收斩松",
+            "url": "https://zh.wikisource.org/wiki/三國志/卷32"
+          },
+          {
+            "text": "华西都市报《蜀中名士张松：一张地图促成三国鼎立》（2017，中新网转载）",
+            "note": "张松被杀后葬在今彭州市丹景山镇双松村一个叫双松树的地方；土冢残存高两米、周长约二十米",
+            "url": "https://www.chinanews.com.cn/m/cul/2017/07-08/8272320.shtml"
+          },
+          {
+            "text": "中新网《四川三国遗址遗迹今何在？》（2016）",
+            "note": "彭州的张松墓、张松祠……无人管护",
+            "url": "https://www.chinanews.com.cn/m/cul/2016/09-08/7998228.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "土冢残存高约 2 米、周长约 20 米，墓前残碑倒地；非文保单位，无人管护",
+        "opening_hours": "",
+        "ticket": "",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [],
+        "data_sources": [
+          "《三国志·先主传》",
+          "华西都市报（2017）",
+          "中新网（2016）",
+          "示意点：Wikidata 丹景山镇（Q10877320）节点（WGS-84，镇区示意，非墓冢点位）",
+          "2026-12-15 桌面穷尽（维基数据/维基百科/共享资源/OSM/公开检索）无墓冢 WGS-84 点位，coord_status=无法核实"
+        ],
+        "updated_at": "2026-12-15",
+        "review_status": "已核",
+        "coord_status": "无法核实",
         "contributors": []
       }
     }
