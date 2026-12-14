@@ -26,6 +26,10 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+# Windows 控制台默认 GBK 编码不了「✓」，替换为 ? 而不是抛异常导致退出码失真
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(errors="replace")
+
 # ---------------------------------------------------------------------------
 # 规范常量（对应 docs/02、docs/03、docs/00）
 # ---------------------------------------------------------------------------
