@@ -45,9 +45,10 @@
       "name": "吕布冢",
       "loc": "河南省焦作市修武县一带（说法不一）",
       "tier_hint": 3,
-      "status": "待核实",
-      "note": "第三梯队，传说性冢墓，未入库",
-      "origin": "docs/06 §五.27"
+      "status": "已入库",
+      "note": "第三梯队，传说性冢墓；2026-12-15 核实入库三级（修武县保，coord_status=无法核实）",
+      "origin": "docs/06 §五.27",
+      "site_id": "hn-jiaozuo-lvbuzhong"
     },
     {
       "name": "官渡古战场遗址",
