@@ -61,8 +61,8 @@ sanguo-atlas/
 │   └── 10-湖北五条待复核点公开信息检索.md # 五条待复核点公开信息与水淹七军方志考据（工作稿）
 ├── data/
 │   ├── candidates/           # 机读候选池（按省分文件：已入库/待核实/放弃账本）
-│   ├── sites.geojson         # 城址/遗址数据（85 条）
-│   ├── tombs.geojson         # 名人墓/陵墓数据（44 条）
+│   ├── sites.geojson         # 城址/遗址数据（100 条）
+│   ├── tombs.geojson         # 名人墓/陵墓数据（49 条）
 │   ├── sites.example.geojson # 数据示例（单条，含完整字段）
 │   └── sites.csv             # CSV 表头 + 示例行
 ├── site/                     # 在线舆图（Leaflet，部署到 GitHub Pages）
