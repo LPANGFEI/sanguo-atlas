@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国名人墓 v0.2（50 条：一级 18、二级 15、三级 17；含分条 2、费祎墓 1、一级补缺 2、禅陵 1、河南第二批 10、湖北首批 1、湖北第二批 2、四川首批 2、四川第二批 3、吕布冢 1）。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、coord_status 标示。",
+  "note": "三国名人墓；计数以 README.md 与校验器看板为准。坐标为 WGS-84；GCJ-02 换算值与示意坐标已在 data_sources 标注、coord_status 标示。",
   "features": [
     {
       "type": "Feature",

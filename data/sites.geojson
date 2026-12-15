@@ -7,7 +7,7 @@
       "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
     }
   },
-  "note": "三国城址/遗址 v0.2（100 条：一级 31、二级 41、三级 28；含城址/古战场/祠庙/博物馆/运兵道/补遗/湖北首批 9/湖北第二批 12/四川首批 9/四川第二批 6）。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、coord_status 标示。",
+  "note": "三国遗迹点位（城址/遗址/古战场/祠庙/博物馆/名胜等）；计数以 README.md 与校验器看板为准。坐标为 WGS-84；示意/换算坐标已在 data_sources 标注、coord_status 标示。",
   "features": [
     {
       "type": "Feature",

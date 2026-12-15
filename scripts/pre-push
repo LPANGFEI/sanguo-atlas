@@ -1,0 +1,10 @@
+#!/bin/sh
+# 推送前数据校验：《三国遗迹舆图》schema 硬规则 + 候选引用完整性 + README 数字一致性
+# 由全局 pre-push 调度器（~/.qoder/hooks/git/pre-push）调用。
+
+PY="py"
+if ! command -v py >/dev/null 2>&1; then
+  PY="C:/Users/79962/AppData/Local/Python/bin/python.exe"
+fi
+
+PYTHONIOENCODING=utf-8 "$PY" scripts/validate_geojson.py
