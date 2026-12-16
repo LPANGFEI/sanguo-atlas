@@ -15263,6 +15263,2672 @@
         "coord_status": "已核",
         "contributors": []
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.610075,
+          37.926117
+        ]
+      },
+      "properties": {
+        "id": "sx-yangquan-guanwangmiao",
+        "name": "阳泉关王庙",
+        "aliases": [
+          "关王庙",
+          "阳泉关帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "阳泉市",
+        "county": "郊区",
+        "address": "林里村玉泉山腰（原白泉乡）",
+        "lat": 37.926117,
+        "lng": 113.610075,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "宋",
+        "summary": "阳泉关王庙（关王庙）位于阳泉市郊区林里村玉泉山腰，创建年代不详，北宋宣和四年（1122）重修，元、明、清历代修葺扩建；坐西南朝东北依山而筑，分外院、下院、上院，占地约 4050 平方米。上院正殿（关帝殿）重建于宣和四年，面阔三间、进深三间，单檐歇山顶，梁架存宋代风格，脊檩有宣和四年墨书题记。1996 年以「关王庙」列入第四批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·关王庙（第四批国保）",
+            "note": "时代宋；阳泉市郊东北 5 公里白泉乡林里村玉泉山腰；宋宣和四年（1122）重修，元明清修葺扩建；占地 4050 ㎡；正殿重建于宣和四年，脊檩墨书题记",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dspgb_31163/202109/t20210908_1981529.shtml"
+          },
+          {
+            "text": "国务院关于公布第四批全国重点文物保护单位的通知",
+            "note": "关王庙，宋，山西省阳泉市（第四批，1996）",
+            "url": "https://zh.wikisource.org/wiki/国务院关于公布第四批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存上院正殿（宋构）、献殿、山门及乐楼、牌楼、马殿、钟鼓楼等（配殿仅存北侧一厦）",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第四批，1996）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第四批，1996）",
+          "山西省文物局·关王庙（第四批国保）",
+          "维基百科·阳泉关王庙；维基数据 Q15944598（37.925833,113.609722，WGS-84）",
+          "OpenStreetMap way 1433566243「关王庙」（37.926117,113.610075，amenity=place_of_worship、historic=heritage、religion=taoist，与维基数据约 44 米互证）",
+          "2026-12-17 坐标复核：OSM 庙体要素 + 维基数据互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.955615,
+          38.490994
+        ]
+      },
+      "properties": {
+        "id": "sx-xinzhou-dingxiangguanwangmiao",
+        "name": "定襄关王庙",
+        "aliases": [
+          "关王庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "忻州市",
+        "county": "定襄县",
+        "address": "县城北关定襄二中院内",
+        "lat": 38.490994,
+        "lng": 112.955615,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "宋",
+        "summary": "定襄关王庙位于定襄县城北关（今定襄二中院内），始建北宋宣和五年（1123），元至正六年（1346）、明嘉靖三十四年（1555）、清康熙二十八年（1689）修葺，均未改变宋代木构特点；现仅存无梁殿，坐西朝东，面阔三间、进深两间，歇山顶琉璃脊饰，梁架彻上露明造，斗栱形制达八种。2006 年以「定襄关王庙」（编号 Ⅲ-71，宋）列入第六批全国重点文物保护单位，为北方现存较早的武庙之一。",
+        "sources": [
+          {
+            "text": "山西省文物局·定襄关王庙（第六批国保）",
+            "note": "时代宋；定襄县城北关定襄二中；始建于宣和五年（1123），元至正六年、明嘉靖三十四年、清康熙二十八年修葺；仅存无梁殿，斗栱形制八种",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dlpgb/202109/t20210908_1981498.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第六批全国重点文物保护单位的通知",
+            "note": "Ⅲ-71 定襄关王庙，宋，山西省定襄县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第六批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；仅存无梁殿（宋构），位于定襄二中院内",
+        "opening_hours": "不开放（定襄二中校园内，以管理方公告为准）",
+        "ticket": "不适用",
+        "visitable": false,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006，编号 Ⅲ-71）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第六批，Ⅲ-71）",
+          "山西省文物局·定襄关王庙（第六批国保）",
+          "OpenStreetMap way 1457956455「关王庙」（38.490994,112.955615，amenity=place_of_worship、historic=heritage；Photon 反查北关村·晋昌镇·定襄县）",
+          "2026-12-17 坐标复核：OSM 庙体要素与官方地址「定襄县城北关定襄二中」相合；无维基数据条目与庙址照片，单来源已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.2875,
+          35.684444
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-longxiangguandimiao",
+        "name": "龙香关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "新绛县",
+        "address": "店头乡龙香村",
+        "lat": 35.684444,
+        "lng": 111.2875,
+        "related_people": [
+          "关羽",
+          "周仓",
+          "关平"
+        ],
+        "related_events": [],
+        "year": "元至民国",
+        "summary": "龙香关帝庙位于新绛县店头乡龙香村，创建于宋，历代重修；坐北朝南，现存戏台、献殿、正殿，正殿为元代遗构，面阔三间、进深三间，单檐悬山顶，减柱造，殿内保存关羽、周仓、关平等元代彩塑 7 尊。2006 年以「龙香关帝庙」（编号 Ⅲ-128，元至民国）列入第六批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·龙香关帝庙（第六批国保）",
+            "note": "时代元至民国；新绛县店头乡龙香村；创建于宋；正殿元代遗构，悬山顶减柱造；殿内关羽、周仓、关平元代彩塑 7 尊",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dlpgb/202109/t20210908_1984380.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第六批全国重点文物保护单位的通知",
+            "note": "Ⅲ-128 龙香关帝庙，元至民国，山西省新绛县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第六批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存正殿（元构）、献殿、戏台（清代）及元代彩塑 7 尊",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006，编号 Ⅲ-128）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第六批，Ⅲ-128）",
+          "山西省文物局·龙香关帝庙（第六批国保）",
+          "维基百科·龙香关帝庙；维基数据 Q11181903（35.684444,111.2875，WGS-84 单来源）",
+          "2026-12-17 坐标复核：OSM/Photon 周边未见庙址要素或村级节点，维基数据单来源，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.885278,
+          35.163333
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-zhailiguandimiao",
+        "name": "寨里关帝庙献殿",
+        "aliases": [
+          "寨里关帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "盐湖区",
+        "address": "泓芝驿镇寨里村",
+        "lat": 35.163333,
+        "lng": 110.885278,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元",
+        "summary": "寨里关帝庙献殿位于运城市盐湖区泓芝驿镇寨里村，关帝庙创建年代不详，现仅存元代献殿一座；献殿坐北朝南，面宽五间、进深四椽，单檐悬山顶，斗栱 11 朵四铺作单下昂，梁架彻上露明造，四椽栿与平梁彩绘与建筑同期。2006 年以「寨里关帝庙献殿」（编号 Ⅲ-142，元）列入第六批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·寨里关帝庙献殿（第六批国保）",
+            "note": "时代元；盐湖区泓芝驿镇寨里村；现仅存元代献殿，面宽五间、进深四椽，单檐悬山顶；斗栱 11 朵四铺作单下昂",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dlpgb/202109/t20210908_1984294.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第六批全国重点文物保护单位的通知",
+            "note": "Ⅲ-142 寨里关帝庙献殿，元，山西省运城市",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第六批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现仅存元代献殿一座",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第六批，2006，编号 Ⅲ-142）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第六批，Ⅲ-142）",
+          "山西省文物局·寨里关帝庙献殿（第六批国保）",
+          "维基百科·寨里关帝庙献殿；维基数据 Q10955732（35.163333,110.885278）",
+          "OpenStreetMap 寨里村节点（node 14374736111，35.163817,110.885257，place=village，与维基数据约 54 米）",
+          "2026-12-17 坐标复核：维基数据坐标落在寨里村节点旁，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.298714,
+          40.090689
+        ]
+      },
+      "properties": {
+        "id": "sx-datong-datongguandimiao",
+        "name": "大同关帝庙大殿",
+        "aliases": [
+          "大同关帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "大同市",
+        "county": "平城区",
+        "address": "鼓楼东街",
+        "lat": 40.090689,
+        "lng": 113.298714,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元",
+        "summary": "大同关帝庙（大殿）位于大同市平城区鼓楼东街，坐北朝南，占地约 3572 平方米；始建年代不详，《大同府志》载明代屡修，清康熙、乾隆年间增修，现仅存元代大殿及清代增建抱厦，2008 年复建山门、过殿、春秋楼、结义阁及东西配殿。大殿面阔三间、进深三间，单檐歇山顶，琉璃筒板瓦屋面，内柱盘龙彩绘、设木质重檐神龛。2013 年以「大同关帝庙大殿」（编号 7-0808-3-106，元）列入第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·大同关帝庙大殿（第七批国保）",
+            "note": "时代元；大同市城区鼓楼东街；占地 3572 ㎡；仅存大殿为元代建筑，2008 年复建山门、过殿、春秋楼、结义阁、东西配殿",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1986636.shtml"
+          },
+          {
+            "text": "山西省文物局·关帝庙（第三批省保）",
+            "note": "时代元、明、清；大同市内鼓楼东街；大殿元代遗物，大同市唯一元代建筑",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb/202109/t20210908_1983968.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0808-3-106 大同关帝庙大殿，元，山西省大同市城区",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存元代大殿及清代抱厦，2008 年复建山门、过殿、春秋楼、结义阁等",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0808-3-106）",
+          "山西省文物保护单位（第三批）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0808-3-106）",
+          "山西省文物局·大同关帝庙大殿（第七批国保）",
+          "山西省文物局·关帝庙（第三批省保）",
+          "维基百科·大同关帝庙；维基数据 Q10934151（40.090833,113.298889）",
+          "OpenStreetMap way 1447551676「关帝庙大殿」（40.090689,113.298714，building=temple、historic=heritage；邻 way 366451672「关帝庙」，与维基数据约 22 米互证）",
+          "共享资源照片 File:Datong Guandi Miao 2013.08.29 10-56-39.jpg（约 15 米）",
+          "2026-12-17 坐标复核：OSM + 维基数据 + 共享资源照片三源互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.666721,
+          36.25665
+        ]
+      },
+      "properties": {
+        "id": "sx-linfen-hongtongguandimiao",
+        "name": "洪洞关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "临汾市",
+        "county": "洪洞县",
+        "address": "大槐树镇关帝街",
+        "lat": 36.25665,
+        "lng": 111.666721,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元、明至清",
+        "summary": "洪洞关帝庙位于洪洞县大槐树镇关帝街，坐北朝南，占地 2072 平方米；据清光绪《洪洞县志》载元大德十年（1306）里人苏汉臣重建，明代创建关帝楼，清顺治二年（1645）增建戏楼、康熙四十九年（1710）扩建。中轴线自南向北为关帝楼（春秋楼，过街楼）、戏台、献殿、正殿，正殿保留元代遗构、献殿为明代遗构，余为清代建筑。2013 年以「洪洞关帝庙」（编号 7-0833-3-131，元、明至清）列入第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·洪洞关帝庙（第七批国保）",
+            "note": "时代元、明至清；洪洞县大槐树镇城中心关帝街；占地 2072 ㎡；元大德十年苏汉臣重建，明嘉靖十年创建关帝楼（原文误作 1351，应为 1531），清顺治二年增建戏楼、康熙四十九年扩建",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1987775.shtml"
+          },
+          {
+            "text": "山西省文物局·洪洞关帝庙（第四批省保）",
+            "note": "时代元、明至清；洪洞县",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb_31173/202109/t20210908_1983548.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0833-3-131 洪洞关帝庙，元、明至清，山西省临汾市洪洞县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存正殿（元构）、献殿（明构）、关帝楼、戏台、钟鼓楼及东西廊房",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0833-3-131）",
+          "山西省文物保护单位（第四批，2004）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0833-3-131）",
+          "山西省文物局·洪洞关帝庙（第七批国保）",
+          "山西省文物局·洪洞关帝庙（第四批省保）",
+          "维基百科·洪洞关帝庙；维基数据 Q11147118（36.2563,111.66677）",
+          "OpenStreetMap way 1384926658「关帝庙」（36.25665,111.666721，historic=monument，与维基数据约 39 米互证）",
+          "共享资源照片 File:Hongtongguandimiao.jpg（约 30 米）",
+          "2026-12-17 坐标复核：OSM + 维基数据 + 共享资源照片三源互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.38394,
+          36.31635
+        ]
+      },
+      "properties": {
+        "id": "sx-changzhi-lizhuangwumiao",
+        "name": "李庄武庙",
+        "aliases": [
+          "李庄关帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "长治市",
+        "county": "潞城区",
+        "address": "黄牛蹄乡李庄村",
+        "lat": 36.31635,
+        "lng": 113.38394,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元、清",
+        "summary": "李庄武庙（又名李庄关帝庙）位于长治市潞城区黄牛蹄乡李庄村，坐东朝西，占地约 1254 平方米；始建年代不详，庙内清光绪二十八年（1902）重修碑记及元至大二年（1309）修造题记表明元代已有建筑，清道光、光绪年间修葺增建；中轴现存山门、鼓楼、香亭、大殿，鼓楼为明代遗构，余多为清代。2013 年以「李庄武庙」（编号 7-0842-3-140，元、清）列入第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·李庄武庙（第七批国保）",
+            "note": "时代元、清；潞城市黄牛蹄乡李庄村；又名关帝庙；占地约 1254 ㎡；元至大二年（1309）修造题记；鼓楼明代遗构",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1987859.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0842-3-140 李庄武庙，元、清，山西省长治市潞城市",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存山门、鼓楼（明构）、香亭、大殿及配房、廊房等",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0842-3-140）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0842-3-140）",
+          "山西省文物局·李庄武庙（第七批国保）",
+          "维基百科·李庄武庙；维基数据 Q133306655（36.31635,113.38394，WGS-84 单来源）",
+          "OpenStreetMap 李庄村节点（36.318518,113.382424，place=village，与维基数据约 280 米）",
+          "2026-12-17 坐标复核：维基数据坐标落于李庄村内，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.084869,
+          35.657708
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-quanzhangguandimiao",
+        "name": "泉掌关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "新绛县",
+        "address": "泉掌镇泉掌村中心（西邻泉掌村委会）",
+        "lat": 35.657708,
+        "lng": 111.084869,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明",
+        "summary": "泉掌关帝庙位于新绛县泉掌镇泉掌村中心，坐北朝南，占地 412 平方米；创建年代不详，据梁脊板与石刻记载，明弘治八年（1495）至清乾隆五年（1740）间多次修葺。现仅存正殿，建于高 0.9 米台基上，面阔五间、进深五间，重檐歇山顶，副阶周匝设石雕柱 20 根（其中 11 根浮雕盘龙）。2013 年以「泉掌关帝庙」（编号 7-0847-3-145，明）列入第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·泉掌关帝庙（第七批国保）",
+            "note": "时代明；新绛县泉掌镇泉掌村中心西邻村委会；占地 412 ㎡；仅存正殿，重檐歇山顶，副阶周匝 20 根石雕柱；明弘治八年至清乾隆五年多次修葺",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1987903.shtml"
+          },
+          {
+            "text": "山西省文物局·泉掌关帝庙（第四批省保）",
+            "note": "时代元、明；新绛县古交镇泉掌村；仅存元代大殿，20 根石雕柱中 11 根浮雕盘龙柱",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb_31173/202109/t20210908_1982543.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0847-3-145 泉掌关帝庙，明，山西省运城市新绛县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存正殿（重檐歇山，石雕盘龙柱）",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0847-3-145）",
+          "山西省文物保护单位（第四批，2004）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0847-3-145）",
+          "山西省文物局·泉掌关帝庙（第七批国保）",
+          "山西省文物局·泉掌关帝庙（第四批省保）",
+          "维基百科·泉掌关帝庙；维基数据 Q11143187（35.65762,111.08487）",
+          "OpenStreetMap way 1450422802「关帝庙」（35.657708,111.084869，amenity=place_of_worship、historic=heritage，与维基数据约 10 米互证）",
+          "2026-12-17 坐标复核：OSM + 维基数据互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.551535,
+          37.867371
+        ]
+      },
+      "properties": {
+        "id": "sx-taiyuan-taiyuandaguandimiao",
+        "name": "太原大关帝庙",
+        "aliases": [
+          "大关帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "太原市",
+        "county": "迎泽区",
+        "address": "庙前街 36 号",
+        "lat": 37.867371,
+        "lng": 112.551535,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明至清",
+        "summary": "太原大关帝庙位于太原市迎泽区庙前街 36 号，坐北朝南，二进院落，占地约 3380 平方米；据《阳曲县志》载明代太原府城内有二十七座关帝庙，此庙规模最大故称大关帝庙。中轴自南向北为山门、正殿、春秋楼，正殿与春秋楼为明代遗构，余多为清代所建；正殿单檐歇山顶、孔雀蓝琉璃剪边，春秋楼为庙内最高建筑。2013 年以「太原大关帝庙」（编号 7-0861-3-159，明至清）列入第七批全国重点文物保护单位，今为太原市关帝庙博物馆。",
+        "sources": [
+          {
+            "text": "山西省文物局·太原大关帝庙（第七批国保）",
+            "note": "时代明至清；太原市迎泽区庙前街 36 号；占地约 3380 ㎡；《阳曲县志》载太原府城二十七座关帝庙中规模最大；正殿、春秋楼明代遗构",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1988033.shtml"
+          },
+          {
+            "text": "山西省文物局·大关帝庙（第四批省保）",
+            "note": "时代明、清；太原市迎泽区庙前街 36 号；正殿、春秋楼明代遗构，余皆清代",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb_31173/202109/t20210908_1982208.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0861-3-159 太原大关帝庙，明至清，山西省太原市迎泽区",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存山门、正殿（明构）、春秋楼（明构）、钟鼓楼、廊房、厢房、配楼；今太原市关帝庙博物馆",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0861-3-159）",
+          "山西省文物保护单位（第四批，2004）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0861-3-159）",
+          "山西省文物局·太原大关帝庙（第七批国保）",
+          "山西省文物局·大关帝庙（第四批省保）",
+          "维基百科·大关帝庙；维基数据 Q10933622（37.866944,112.551389）",
+          "OpenStreetMap node 5263825836「大关帝庙」（37.867371,112.551535，amenity=place_of_worship、religion=taoist，与维基数据约 49 米互证）",
+          "2026-12-17 坐标复核：OSM + 维基数据互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.99009,
+          35.01768
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-yunchengguanwangmiao",
+        "name": "运城关王庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "盐湖区",
+        "address": "中城街道红旗西街 61 号",
+        "lat": 35.01768,
+        "lng": 110.99009,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明至清",
+        "summary": "运城关王庙位于运城市盐湖区中城街道红旗西街 61 号，坐东朝西，占地约 2100 平方米，创建于元代；现存中轴山门、献殿、正殿，为明清遗构。山门前后檐雕龙石柱八根，前檐明柱有明正德四年（1509）题记；献殿单檐卷棚硬山顶；正殿单檐歇山顶、琉璃瓦屋面，殿内神龛小木作斗栱精美，脊檩下有明万历二十五年（1597）重修题记。2013 年以「运城关王庙」（编号 7-0869-3-167，明至清）列入第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·运城关王庙（第七批国保）",
+            "note": "时代明至清；盐湖区中城街道红旗西街 61 号；占地 2100 ㎡；创建于元代；山门雕龙石柱八根（正德四年题记），正殿万历二十五年重修题记",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1988097.shtml"
+          },
+          {
+            "text": "山西省文物局·运城关王庙（第四批省保）",
+            "note": "时代明；盐湖区红旗西街 61 号；创建于元代，明正德六年、嘉靖五年大修；山门、献殿、正殿明代建筑",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb_31173/202109/t20210908_1982450.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0869-3-167 运城关王庙，明至清，山西省运城市盐湖区",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存山门、献殿、正殿（明清遗构）",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0869-3-167）",
+          "山西省文物保护单位（第四批，2004）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0869-3-167）",
+          "山西省文物局·运城关王庙（第七批国保）",
+          "山西省文物局·运城关王庙（第四批省保）",
+          "维基百科·运城关王庙；维基数据 Q17061191（35.01768,110.99009，WGS-84 单来源）",
+          "2026-12-17 坐标复核：维基数据单来源，Photon 反查落于盐湖区中城街道红旗西街—凤凰路一带，与官方地址相合，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.60417,
+          35.68715
+        ]
+      },
+      "properties": {
+        "id": "sx-linfen-fadianguandimiao",
+        "name": "樊店关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "临汾市",
+        "county": "翼城县",
+        "address": "南唐乡樊店村中",
+        "lat": 35.68715,
+        "lng": 111.60417,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明至清",
+        "summary": "樊店关帝庙位于翼城县南唐乡樊店村中，坐北朝南，一进院落，占地约 1642 平方米；据戏台脊枋题记，明弘治十八年（1505）创建，清道光十一年（1831）重修。中轴南为戏台、北为正殿，戏台与正殿为明代建筑，倒座房、山门为清代；正殿面阔三间、进深五架，单檐悬山顶，斗栱三踩单昂。2013 年以「樊店关帝庙」（编号 7-0891-3-189，明至清）列入第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·樊店关帝庙（第七批国保）",
+            "note": "时代明至清；翼城县南唐乡樊店村中；占地 1642 ㎡；戏台脊枋题记明弘治十八年（1505）创建、清道光十一年重修；戏台与正殿明代建筑",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1988295.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0891-3-189 樊店关帝庙，明至清，山西省临汾市翼城县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存戏台、正殿（明代建筑）及倒座房、山门（清代）",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0891-3-189）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0891-3-189）",
+          "山西省文物局·樊店关帝庙（第七批国保）",
+          "维基百科·樊店关帝庙；维基数据 Q133306669（35.68715,111.60417，WGS-84 单来源）",
+          "OpenStreetMap 樊店村节点（node 11093404083，35.687961,111.603662，place=village，与维基数据约 67 米）",
+          "2026-12-17 坐标复核：维基数据坐标落于樊店村内，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.942706,
+          35.543261
+        ]
+      },
+      "properties": {
+        "id": "sx-jincheng-fuchengguandimiao",
+        "name": "府城关帝庙",
+        "aliases": [
+          "泽州府城关帝庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋城市",
+        "county": "泽州县",
+        "address": "金村镇府城村中",
+        "lat": 35.543261,
+        "lng": 112.942706,
+        "related_people": [
+          "关羽",
+          "刘备",
+          "张飞"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "府城关帝庙位于泽州县金村镇府城村中，坐北朝南，四进院落，占地约 4396 平方米；创建年代不详，清乾隆二十一年（1756）、四十七年（1782）重修。中轴自南向北为山门、戏台、关帝殿、三义殿，均为清代建筑；关帝殿前廊立四根滚龙柱，三义殿前廊四根石柱雕儒、释、道三教故事，内檐两山存壁画。2013 年以「府城关帝庙」（编号 7-0904-3-202，清）列入第七批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·府城关帝庙（第七批国保）",
+            "note": "时代清；泽州县金村镇府城村中；占地 4395.9 ㎡；清乾隆二十一年、四十七年重修；关帝殿滚龙柱，三义殿石柱雕三教故事与壁画",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dqpgb/202109/t20210908_1988407.shtml"
+          },
+          {
+            "text": "山西省文物局·关帝庙（第三批省保）",
+            "note": "时代清；泽州县城北 10 公里金村镇府城村；四进院落，关帝殿、三义殿",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb/202109/t20210908_1983266.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第七批全国重点文物保护单位的通知",
+            "note": "7-0904-3-202 府城关帝庙，清，山西省晋城市泽州县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第七批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存山门、戏台、关帝殿、三义殿等清代建筑群",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第七批，2013，编号 7-0904-3-202）",
+          "山西省文物保护单位（第三批）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第七批，7-0904-3-202）",
+          "山西省文物局·府城关帝庙（第七批国保）",
+          "山西省文物局·关帝庙（第三批省保）",
+          "维基百科·府城关帝庙；维基数据 Q11145332（35.54379,112.94276）",
+          "OpenStreetMap way 1418551404「关帝庙」（35.543261,112.942706，amenity=place_of_worship、historic=heritage，与维基数据约 59 米互证）",
+          "2026-12-17 坐标复核：OSM + 维基数据互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.778064,
+          37.264128
+        ]
+      },
+      "properties": {
+        "id": "sx-lvliang-fenyangguandimiao",
+        "name": "汾阳关帝庙",
+        "aliases": [
+          "铁马老爷庙"
+        ],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "吕梁市",
+        "county": "汾阳市",
+        "address": "鼓楼南街东侧",
+        "lat": 37.264128,
+        "lng": 111.778064,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明",
+        "summary": "汾阳关帝庙位于汾阳市鼓楼南街东侧，坐北朝南，占地约 5500 平方米；原名关王庙，因庙内旧有铸铁关羽骑马像俗称铁马老爷庙，始建于明正德、嘉靖年间，后代多有修葺。现存关帝殿及偏殿、中殿及朵殿、献殿、东西配殿、藏经楼、斋房院、照壁等；正殿有明嘉靖二十四年（1545）题迹，中殿为明正德十五年（1520）重建。2019 年以「汾阳关帝庙」（编号 8-0229-3-032，明）列入第八批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·关帝庙（第三批省保，汾阳）",
+            "note": "时代明；汾阳市鼓楼南街东侧；原名关王庙，俗称铁马老爷庙；占地 5500 ㎡；正殿嘉靖二十四年题迹，中殿正德十五年重建；明万历九年重修碑",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb/202109/t20210908_1984558.shtml"
+          },
+          {
+            "text": "山西省文物局·山西第八批全国重点文物保护单位简介",
+            "note": "汾阳关帝庙，明，山西省汾阳市（8-0229-3-032）",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dbpgb/202204/t20220420_5889519.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第八批全国重点文物保护单位的通知",
+            "note": "8-0229-3-032 汾阳关帝庙，明，山西省汾阳市",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第八批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存关帝殿、中殿、献殿、东西配殿、藏经楼、斋房院、照壁等",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第八批，2019，编号 8-0229-3-032）",
+          "山西省文物保护单位（第三批）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第八批，8-0229-3-032）",
+          "山西省文物局·关帝庙（第三批省保）",
+          "山西省文物局·山西第八批全国重点文物保护单位简介",
+          "维基百科·汾阳关帝庙；维基数据 Q11137555（37.263875,111.777909）",
+          "OpenStreetMap way 1384926715「关帝庙」（37.264128,111.778064，amenity=place_of_worship、historic=heritage，与维基数据约 31 米互证）",
+          "2026-12-17 坐标复核：OSM + 维基数据互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.38895,
+          36.34983
+        ]
+      },
+      "properties": {
+        "id": "sx-changzhi-laohetouguandimiao",
+        "name": "潦河头关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "长治市",
+        "county": "潞城区",
+        "address": "黄牛蹄乡潦河头村东",
+        "lat": 36.34983,
+        "lng": 113.38895,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元至清",
+        "summary": "潦河头关帝庙位于长治市潞城区黄牛蹄乡潦河头村东，坐北朝南，一进院落，占地约 456 平方米；创建年代不详，正殿为元代遗构，余为明、清建筑，正殿面阔三间、进深六椽，单檐悬山顶，四铺作单下昂。庙内遗存明成化十五年（1479）碑及清康熙十七年（1678）重修乐楼碑。2019 年以「潦河头关帝庙」（编号 8-0217-3-020，元至清）列入第八批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·潦河头关帝庙（第五批省保）",
+            "note": "时代元、清；长治市潞城市黄牛蹄乡潦河头村东；占地 456.12 ㎡；正殿元代遗构；明成化十五年碑、清康熙十七年重修乐楼碑",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1987534.shtml"
+          },
+          {
+            "text": "山西省文物局·山西第八批全国重点文物保护单位简介",
+            "note": "潦河头关帝庙，元至清，山西省长治市潞城区（8-0217-3-020）",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dbpgb/202204/t20220420_5889519.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第八批全国重点文物保护单位的通知",
+            "note": "8-0217-3-020 潦河头关帝庙，元至清，山西省长治市潞城区",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第八批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存正殿（元构）及山门等明清建筑",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第八批，2019，编号 8-0217-3-020）",
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第八批，8-0217-3-020）",
+          "山西省文物局·潦河头关帝庙（第五批省保）",
+          "山西省文物局·山西第八批全国重点文物保护单位简介",
+          "维基百科·潦河头关帝庙；维基数据 Q133309247（36.34983,113.38895，WGS-84）",
+          "共享资源照片 File:20260405 Laohetou Emperor Guan Temple 03.jpg（约 19 米）等 4 张",
+          "2026-12-17 坐标复核：维基数据 + 共享资源照片互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.005919,
+          36.431915
+        ]
+      },
+      "properties": {
+        "id": "sx-linfen-reliuguandimiao",
+        "name": "热留关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "临汾市",
+        "county": "古县",
+        "address": "古阳镇热留村",
+        "lat": 36.431915,
+        "lng": 112.005919,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明清",
+        "summary": "热留关帝庙位于古县古阳镇热留村，坐北朝南，一进院落，占地约 1220 平方米；据碑文载创建于宋，历代修葺，现存山门、戏台、献殿、正殿及东西廊房；正殿面宽七间、进深三间，重檐歇山顶，琉璃剪边，减柱造，元代手法显著（省保页时代作元、明、清，国保名单作明清）。2019 年以「热留关帝庙」（编号 8-0242-3-045，明清）列入第八批全国重点文物保护单位（原省保第四批，2004）。",
+        "sources": [
+          {
+            "text": "山西省文物局·热留关帝庙（第四批省保）",
+            "note": "时代元、明、清；古县古阳镇热留村；创建于宋；一进院落占地约 1220 ㎡；正殿面宽七间、进深三间，重檐歇山顶，减柱造",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb_31173/202109/t20210908_1983729.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第八批全国重点文物保护单位的通知",
+            "note": "8-0242-3-045 热留关帝庙，明清，山西省古县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第八批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；现存山门、戏台、献殿、正殿及东西廊房，正殿元代手法显著",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第八批，2019，编号 8-0242-3-045）",
+          "山西省文物保护单位（第四批，2004）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第八批，8-0242-3-045）",
+          "山西省文物局·热留关帝庙（第四批省保）",
+          "维基百科·热留关帝庙；维基数据 Q17035541（36.431731,112.006066）",
+          "OpenStreetMap way 1450032926「关帝庙」（36.431915,112.005919，amenity=place_of_worship、historic=heritage；Photon 反查古县古阳镇热留村，距热留村节点约 105 米，与维基数据约 24 米互证）",
+          "2026-12-17 坐标复核：OSM + 热留村节点 + 维基数据互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.16035,
+          35.13506
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-qiangxiaguandimiao",
+        "name": "墙下关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "夏县",
+        "address": "裴介镇墙下村",
+        "lat": 35.13506,
+        "lng": 111.16035,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "墙下关帝庙位于夏县裴介镇墙下村，坐北朝南，占地 25000 平方米；始建于清康熙十六年（1677），中轴现存乐楼、看亭、献亭、正殿、寝殿及配殿，乐楼梁脊板有清康熙二十年（1681）重修题记，门框板镌刻楹联。2019 年以「墙下关帝庙」（编号 8-0248-3-051，明清）列入第八批全国重点文物保护单位（原省保第五批，2016；省保页时代作清）。",
+        "sources": [
+          {
+            "text": "山西省文物局·墙下关帝庙（第五批省保）",
+            "note": "时代清；夏县裴介镇墙下村；始建清康熙十六年（1677）；占地 25000 ㎡；存乐楼、看亭、献亭、正殿、寝殿及配殿",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1987867.shtml"
+          },
+          {
+            "text": "国务院关于核定并公布第八批全国重点文物保护单位的通知",
+            "note": "8-0248-3-051 墙下关帝庙，明清，山西省夏县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于核定并公布第八批全国重点文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "国保单位；存乐楼、看亭、献亭、正殿、寝殿及配殿",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第八批，2019，编号 8-0248-3-051）",
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第八批，8-0248-3-051）",
+          "山西省文物局·墙下关帝庙（第五批省保）",
+          "维基数据 Q133309254（35.13506,111.16035，WGS-84 单来源）",
+          "OpenStreetMap 墙下村节点（node 6183722256，35.135879,111.160312，place=village，与维基数据约 91 米）",
+          "2026-12-17 坐标复核：维基数据坐标落于墙下村节点旁，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.498006,
+          35.897004
+        ]
+      },
+      "properties": {
+        "id": "sx-linfen-guandilou",
+        "name": "关帝楼",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "临汾市",
+        "county": "襄汾县",
+        "address": "陶寺乡陶寺村",
+        "lat": 35.897004,
+        "lng": 111.498006,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元",
+        "summary": "关帝楼位于襄汾县陶寺乡陶寺村，始建于元代，为重檐歇山顶楼阁式建筑，后人维修时于上下檐之间加腰檐，今为三重檐歇山顶。2004 年以「关帝楼」（第四批）列入山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·关帝楼（第四批省保）",
+            "note": "时代元；襄汾县陶寺乡陶寺村；重檐歇山顶楼阁式，后人加腰檐今为三重檐",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb_31173/202109/t20210908_1983346.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；三重檐歇山顶楼阁式建筑",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第四批，2004）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第四批，2004）",
+          "山西省文物局·关帝楼（第四批省保）",
+          "OpenStreetMap way 1551063496「关帝楼」（35.897004,111.498006，building=place_of_worship；Photon 陶寺村节点 35.898004,111.497414 约 120 米）",
+          "2026-12-17 坐标复核：OSM 关帝楼要素 + 陶寺村节点相合，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.54663,
+          34.940132
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-xiapingguandimiao",
+        "name": "下坪关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "平陆县",
+        "address": "曹川镇下坪村",
+        "lat": 34.940132,
+        "lng": 111.54663,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元、清",
+        "summary": "下坪关帝庙位于平陆县曹川镇下坪村，坐西朝东，占地约 1758 平方米；创建年代不详，据碑文载清乾隆三十五年（1770）、嘉庆二十三年（1818）、道光三十年（1850）、咸丰四年（1854）多次修缮；存三进院落，正殿为元代建筑，余为清代遗构，存清咸丰二年（1852）《重修碑记》。2016 年列入第五批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·下坪关帝庙（第五批省保）",
+            "note": "时代元、清；平陆县曹川镇下坪村；占地 1758 ㎡；三进院落；正殿元代建筑；清咸丰二年重修碑记",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1987724.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存三进院落，正殿元代建筑",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第五批，2016）",
+          "山西省文物局·下坪关帝庙（第五批省保）",
+          "示意点：OpenStreetMap 下坪村节点（node 8505872973，34.940132,111.54663，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.53469,
+          34.8928
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-sitouguandimiao",
+        "name": "寺头关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "平陆县",
+        "address": "曹川镇寺头村北高岭",
+        "lat": 34.8928,
+        "lng": 111.53469,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "元、明、清",
+        "summary": "寺头关帝庙位于平陆县曹川镇寺头村北高岭，坐北朝南，三进院落，占地约 2800 平方米；创建年代不详，据碑记与梁架题载明洪武四年（1371）至清乾隆三十三年（1768）多次重修；中轴存山门、献殿、正殿、春秋楼，正殿元代建筑、献殿明代建筑，余为清代。2016 年列入第五批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·寺头关帝庙（第五批省保）",
+            "note": "时代元、明、清；平陆县曹川镇寺头村北高岭；占地 2800 ㎡；正殿元代建筑、献殿明代建筑，轴线最北存春秋楼",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1987717.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存山门、献殿（明）、正殿（元）、春秋楼",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第五批，2016）",
+          "山西省文物局·寺头关帝庙（第五批省保）",
+          "示意点：OpenStreetMap 寺头村节点（node 8505872451，34.8928,111.53469，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.214495,
+          35.14178
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-xiaxianguandimiao",
+        "name": "夏县关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "夏县",
+        "address": "县城解放南路 11 号",
+        "lat": 35.14178,
+        "lng": 111.214495,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明",
+        "summary": "夏县关帝庙位于夏县城内解放南路 11 号，创建于元、增建于明，坐西朝东，占地 9000 平方米；中轴依次为山门、牌坊、献殿、正殿，正殿重檐歇山顶、平棊彩画精致，梁脊板有清乾隆三十二年（1767）重修题记，庙内存清碑 4 通。2016 年列入第五批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·夏县关帝庙（第五批省保）",
+            "note": "时代明；夏县城内解放南路 11 号；创建于元、增建于明；占地 9000 ㎡；正殿重檐歇山顶、平棊彩画；清乾隆三十二年题记",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1987863.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存山门、牌坊、献殿、正殿及配楼、厢房",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第五批，2016）",
+          "山西省文物局·夏县关帝庙（第五批省保）",
+          "示意点：OpenStreetMap 夏县县城节点（node 244082104，35.14178,111.214495，place=city，县城示意点，非庙址点位；官方地址解放南路 11 号）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，县城示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.095033,
+          39.633691
+        ]
+      },
+      "properties": {
+        "id": "sx-shuozhou-huazhaiguandimiao",
+        "name": "花寨关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "朔州市",
+        "county": "应县",
+        "address": "臧寨乡花寨村内东侧",
+        "lat": 39.633691,
+        "lng": 113.095033,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明、清",
+        "summary": "花寨关帝庙位于应县臧寨乡花寨村内东侧，坐北朝南，二进院落，占地 1264 平方米；时代明、清，现存正殿、戏台、东配殿，正殿后墙与东西山墙存历史壁画原作，戏台后檐墙有麒麟壁画。2016 年列入第五批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·花寨关帝庙（第五批省保）",
+            "note": "时代明、清；应县臧寨乡花寨村；占地 1264 ㎡；存正殿、戏台、东配殿，正殿存壁画原作",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1994364.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存正殿、戏台、东配殿",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第五批，2016）",
+          "山西省文物局·花寨关帝庙（第五批省保）",
+          "示意点：OpenStreetMap 花寨村节点（node 8530566416，39.633691,113.095033，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.074826,
+          39.018337
+        ]
+      },
+      "properties": {
+        "id": "sx-xinzhou-baodeguchengguandimiao",
+        "name": "保德故城关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "忻州市",
+        "county": "保德县",
+        "address": "故城村（县城西南约 8 公里）",
+        "lat": 39.018337,
+        "lng": 111.074826,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "保德故城关帝庙位于保德县故城村（县城西南约 8 公里），坐北朝南，东西并列三院（奶奶殿、关帝殿、观音殿），现存建筑均为清代遗构；关帝殿东西山墙及后檐墙存清代《三国演义》故事连环壁画，存清乾隆二十七年（1762）《创建观音殿碑记》。2016 年列入第五批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·保德故城关帝庙（第五批省保）",
+            "note": "时代清；忻州市保德县西南 8 公里故城村；三院并列；关帝殿存清代《三国演义》连环壁画；乾隆二十七年创建观音殿碑记",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1994384.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存三院并列清代建筑，关帝殿存清代三国演义连环壁画",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第五批，2016）",
+          "山西省文物局·保德故城关帝庙（第五批省保）",
+          "示意点：OpenStreetMap 保德县县城节点（node 6660788085，39.018337,111.074826，place=city，县城示意点，非庙址点位；故城村在县城西南约 8 公里，OSM 无村点）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址及故城村节点，县城示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.790286,
+          34.692184
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-donglvguandimiao",
+        "name": "东吕关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "芮城县",
+        "address": "东垆乡东吕村",
+        "lat": 34.692184,
+        "lng": 110.790286,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "东吕关帝庙位于芮城县东垆乡东吕村，占地约 1133 平方米，现存戏台和大殿；戏台为三台并列的连三戏台，下层通道东壁嵌元泰定五年（1328）《创修露台记》碣，庙内存清康熙三十三年（1694）《重修关帝庙碑》。2016 年列入第五批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·东吕关帝庙（第五批省保）",
+            "note": "时代清；芮城县东垆乡东吕村；占地 1133 ㎡；三连戏台与大殿；元泰定五年创修露台记碣、清康熙三十三年重修碑",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1987706.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存三连戏台与大殿",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第五批，2016）",
+          "山西省文物局·东吕关帝庙（第五批省保）",
+          "示意点：OpenStreetMap 东吕村节点（node 8282621500，34.692184,110.790286，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.241618,
+          37.440024
+        ]
+      },
+      "properties": {
+        "id": "sx-lvliang-majiabaoguandimiao",
+        "name": "麻家堡关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "吕梁市",
+        "county": "文水县",
+        "address": "南庄镇麻家堡村",
+        "lat": 37.440024,
+        "lng": 112.241618,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "麻家堡关帝庙位于文水县南庄镇麻家堡村，坐北朝南，二进院落；据清碑载始建于清康熙初年，乾隆三十年至光绪三十一年（1765—1905）多次修葺；现存正殿（山墙存工笔重彩人物壁画 40 平方米）、戏台及配殿、厢房等，庙内存清重修碑 10 通。2016 年列入第五批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·麻家堡关帝庙（第五批省保）",
+            "note": "时代清；文水县南庄镇麻家堡村；始建清康熙初年；正殿壁画 40 ㎡；庙内存清重修碑 10 通",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dwpsb/202109/t20210908_1986964.shtml"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存正殿壁画、戏台及配殿等",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第五批，2016）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第五批，2016）",
+          "山西省文物局·麻家堡关帝庙（第五批省保）",
+          "示意点：OpenStreetMap 麻家堡村节点（node 14271291478，37.440024,112.241618，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.035257,
+          37.974627
+        ]
+      },
+      "properties": {
+        "id": "sx-jinzhong-fengjiashanguandimiao",
+        "name": "冯家山关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋中市",
+        "county": "寿阳县",
+        "address": "平舒乡东郭义村冯家山自然村",
+        "lat": 37.974627,
+        "lng": 113.035257,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明至清",
+        "summary": "冯家山关帝庙位于寿阳县平舒乡东郭义村冯家山自然村，坐北朝南，占地 1784 平方米；时代明至清，现存戏台、山门、正殿、钟楼、东西配殿、东西耳房等建筑。2021 年以「冯家山关帝庙」（编号 6-115，明至清）列入第六批山西省文物保护单位（原县保第三批 3-2）。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 115 冯家山关帝庙，明至清，晋中市寿阳县平舒乡东郭义村冯家山自然村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          },
+          {
+            "text": "百度百科·冯家山关帝庙",
+            "note": "占地 1784 ㎡；存戏台、山门、正殿、钟楼、东西配殿、东西耳房等",
+            "url": "https://baike.baidu.com/item/冯家山关帝庙/63789208"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位；存戏台、山门、正殿、钟楼、东西配殿、东西耳房等",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-115）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-115）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 东郭义节点（node 5267442776，37.974627,113.035257，place=hamlet；冯家山自然村属东郭义村，OSM 无冯家山节点）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址与冯家山节点，行政村示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.153674,
+          35.977004
+        ]
+      },
+      "properties": {
+        "id": "sx-changzhi-dayuguandimiao",
+        "name": "大峪关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "长治市",
+        "county": "上党区",
+        "address": "荫城镇大峪村",
+        "lat": 35.977004,
+        "lng": 113.153674,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明、清",
+        "summary": "大峪关帝庙位于长治市上党区荫城镇大峪村，时代明、清。2021 年以「大峪关帝庙」（编号 6-147，明、清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 147 大峪关帝庙，明、清，长治市上党区荫城镇大峪村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-147）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-147）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 大峪村节点（node 10199179239，35.977004,113.153674，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.524497,
+          35.564326
+        ]
+      },
+      "properties": {
+        "id": "sx-jincheng-wuanguandimiao",
+        "name": "武安关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋城市",
+        "county": "沁水县",
+        "address": "嘉峰镇武安村",
+        "lat": 35.564326,
+        "lng": 112.524497,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明、清",
+        "summary": "武安关帝庙位于晋城市沁水县嘉峰镇武安村，时代明、清。2021 年以「武安关帝庙」（编号 6-234，明、清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 234 武安关帝庙，明、清，晋城市沁水县嘉峰镇武安村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-234）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-234）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "OpenStreetMap way 1384918926「武安关帝庙」（35.564326,112.524497，building=temple；Photon 反查晋城市南湾一带，北距嘉峰镇节点约 2.7 公里）",
+          "2026-12-17 坐标复核：OSM 庙体要素，名称与沁水县嘉峰镇武安村相符，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.778223,
+          36.562109
+        ]
+      },
+      "properties": {
+        "id": "sx-linfen-xialepingguandimiao",
+        "name": "下乐坪关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "临汾市",
+        "county": "霍州市",
+        "address": "大张镇下乐坪村",
+        "lat": 36.562109,
+        "lng": 111.778223,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明、清",
+        "summary": "下乐坪关帝庙位于临汾市霍州市大张镇下乐坪村，时代明、清。2021 年以「下乐坪关帝庙」（编号 6-254，明、清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 254 下乐坪关帝庙，明、清，临汾市霍州市大张镇下乐坪村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-254）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-254）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 下乐坪村节点（node 13339687429，36.562109,111.778223，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.02834,
+          35.698822
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-fanjiazhuangguandimiao",
+        "name": "范家庄关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "稷山县",
+        "address": "西社镇范家庄村",
+        "lat": 35.698822,
+        "lng": 111.02834,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "明、清",
+        "summary": "范家庄关帝庙位于运城市稷山县西社镇范家庄村，时代明、清。2021 年以「范家庄关帝庙」（编号 6-266，明、清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 266 范家庄关帝庙，明、清，运城市稷山县西社镇范家庄村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-266）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-266）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 范家庄村节点（node 13695752633，35.698822,111.02834，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.356061,
+          39.931271
+        ]
+      },
+      "properties": {
+        "id": "sx-datong-gaodianguandimiao",
+        "name": "高店关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "大同市",
+        "county": "云冈区",
+        "address": "西韩岭乡高店村",
+        "lat": 39.931271,
+        "lng": 113.356061,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "高店关帝庙位于大同市云冈区西韩岭乡高店村，时代清。2021 年以「高店关帝庙」（编号 6-50，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 50 高店关帝庙，清，大同市云冈区西韩岭乡高店村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-50）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-50）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 高店村节点（node 8498679961，39.931271,113.356061，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.28771,
+          37.426632
+        ]
+      },
+      "properties": {
+        "id": "sx-jinzhong-miaojiabaoguandimiao",
+        "name": "苗家堡关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋中市",
+        "county": "祁县",
+        "address": "城赵镇苗家堡村",
+        "lat": 37.426632,
+        "lng": 112.28771,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "苗家堡关帝庙位于晋中市祁县城赵镇苗家堡村，时代清。2021 年以「苗家堡关帝庙」（编号 6-80，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 80 苗家堡关帝庙，清，晋中市祁县城赵镇苗家堡村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-80）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-80）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 苗家堡村节点（node 14271291476，37.426632,112.28771，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.405619,
+          37.30316
+        ]
+      },
+      "properties": {
+        "id": "sx-jinzhong-wangxianguandimiao",
+        "name": "王贤关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋中市",
+        "county": "祁县",
+        "address": "古县镇王贤村",
+        "lat": 37.30316,
+        "lng": 112.405619,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "王贤关帝庙位于晋中市祁县古县镇王贤村，时代清。2021 年以「王贤关帝庙」（编号 6-81，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 81 王贤关帝庙，清，晋中市祁县古县镇王贤村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-81）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-81）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 王贤村节点（node 14209400581，37.30316,112.405619，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.967345,
+          36.961218
+        ]
+      },
+      "properties": {
+        "id": "sx-jinzhong-hongshanguandimiao",
+        "name": "洪山关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "介休市",
+        "county": "介休市",
+        "address": "洪山镇洪山村",
+        "lat": 36.961218,
+        "lng": 111.967345,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "洪山关帝庙位于介休市洪山镇洪山村，时代清。2021 年以「洪山关帝庙」（编号 6-89，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 89 洪山关帝庙，清，晋中市介休市洪山镇洪山村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-89）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-89）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "OpenStreetMap node 4827968026「关帝庙」（36.961218,111.967345，amenity=place_of_worship；Photon 反查介秦线·晋中市介休市，东邻洪山村可罕王祠 node 4827968027 约 76 米）",
+          "2026-12-17 坐标复核：OSM 庙体节点位于洪山村（可罕王祠旁），已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.916533,
+          37.029013
+        ]
+      },
+      "properties": {
+        "id": "sx-jinzhong-jiexiuguandimiao",
+        "name": "介休关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "介休市",
+        "county": "介休市",
+        "address": "北关街道东大街 95 号",
+        "lat": 37.029013,
+        "lng": 111.916533,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "介休关帝庙位于介休市北关街道东大街 95 号，时代清。2021 年以「介休关帝庙」（编号 6-94，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 94 介休关帝庙，清，晋中市介休市北关街道办事处北大街社区东大街 95 号",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-94）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-94）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "OpenStreetMap way 1384926698「介休关帝庙」（37.029013,111.916533；距介休市 city 节点约 230 米）",
+          "2026-12-17 坐标复核：OSM 庙体要素具名，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.166827,
+          37.127867
+        ]
+      },
+      "properties": {
+        "id": "sx-jinzhong-qidongguandimiao",
+        "name": "七洞关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋中市",
+        "county": "平遥县",
+        "address": "段村镇七洞村",
+        "lat": 37.127867,
+        "lng": 112.166827,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "七洞关帝庙位于晋中市平遥县段村镇七洞村，时代清。2021 年以「七洞关帝庙」（编号 6-103，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 103 七洞关帝庙，清，晋中市平遥县段村镇七洞村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-103）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-103）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 七洞村节点（node 14376715590，37.127867,112.166827，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.164889,
+          38.016177
+        ]
+      },
+      "properties": {
+        "id": "sx-jinzhong-wujiacunguandimiao",
+        "name": "武家村关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋中市",
+        "county": "寿阳县",
+        "address": "解愁乡武家村",
+        "lat": 38.016177,
+        "lng": 113.164889,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "武家村关帝庙位于晋中市寿阳县解愁乡武家村，时代清。2021 年以「武家村关帝庙」（编号 6-117，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 117 武家村关帝庙，清，晋中市寿阳县解愁乡武家村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-117）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-117）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 解愁乡节点（node 19992078，38.016177,113.164889，place=town；武家村属解愁乡，OSM 无武家村节点）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址与武家村节点，乡镇示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.736,
+          37.2857
+        ]
+      },
+      "properties": {
+        "id": "sx-lvliang-liujiabaoguandimiao",
+        "name": "刘家堡关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "吕梁市",
+        "county": "汾阳市",
+        "address": "栗家庄乡田村刘家堡自然村",
+        "lat": 37.2857,
+        "lng": 111.736,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "刘家堡关帝庙位于吕梁市汾阳市栗家庄乡田村刘家堡自然村，时代清。2021 年以「刘家堡关帝庙」（编号 6-134，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 134 刘家堡关帝庙，清，吕梁市汾阳市栗家庄乡田村刘家堡自然村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-134）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-134）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 栗家庄镇节点（node 7671014，37.2857,111.736，place=town；刘家堡自然村属田村，OSM 无村点）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址与刘家堡/田村节点，乡镇示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.447836,
+          36.531017
+        ]
+      },
+      "properties": {
+        "id": "sx-changzhi-sanguansanjiaoguandimiao",
+        "name": "三官三教关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "长治市",
+        "county": "黎城县",
+        "address": "东阳关镇枣镇村",
+        "lat": 36.531017,
+        "lng": 113.447836,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "三官三教关帝庙位于长治市黎城县东阳关镇枣镇村，时代清。2021 年以「三官三教关帝庙」（编号 6-183，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 183 三官三教关帝庙，清，长治市黎城县东阳关镇枣镇村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-183）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-183）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 枣镇村节点（node 9494443283，36.531017,113.447836，place=village，村中心示意点，非庙址点位）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址要素，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.523,
+          35.4943
+        ]
+      },
+      "properties": {
+        "id": "sx-jincheng-pangouguandimiao",
+        "name": "潘沟关帝庙",
+        "aliases": [],
+        "category": "祠庙",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋城市",
+        "county": "阳城县",
+        "address": "润城镇李街村潘沟自然村",
+        "lat": 35.4943,
+        "lng": 112.523,
+        "related_people": [
+          "关羽"
+        ],
+        "related_events": [],
+        "year": "清",
+        "summary": "潘沟关帝庙位于晋城市阳城县润城镇李街村潘沟自然村，时代清。2021 年以「潘沟关帝庙」（编号 6-213，清）列入第六批山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省人民政府关于公布第六批省级文物保护单位的通知",
+            "note": "序号 213 潘沟关帝庙，清，晋城市阳城县润城镇李街村潘沟自然村",
+            "url": "https://zh.wikisource.org/wiki/山西省人民政府关于公布第六批省级文物保护单位的通知"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [],
+        "status": "省保单位",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第六批，2021，编号 6-213）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第六批，2021，6-213）",
+          "山西省人民政府关于公布第六批省级文物保护单位的通知",
+          "示意点：OpenStreetMap 润城镇节点（node 2967380417，35.4943,112.523，place=town；潘沟自然村属李街村，OSM 无村点）",
+          "2026-12-17 坐标复核：OSM/Photon 无庙址与潘沟/李街节点，乡镇示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.493567,
+          37.729629
+        ]
+      },
+      "properties": {
+        "id": "sx-taiyuan-jinyanggucheng",
+        "name": "晋阳古城遗址",
+        "aliases": [],
+        "category": "遗址",
+        "tier": 3,
+        "province": "山西省",
+        "city": "太原市",
+        "county": "晋源区",
+        "address": "晋源街道古城营村一带",
+        "lat": 37.729629,
+        "lng": 112.493567,
+        "related_people": [],
+        "related_events": [],
+        "year": "春秋至五代",
+        "summary": "晋阳古城遗址位于太原市晋源区晋源街道古城营村一带，为春秋至五代时期城池遗址，延续使用近 1500 年；东汉、曹魏、西晋并州治晋阳，建安十八年（213）并州并入冀州、黄初元年（220）复置，三国时期城址沿用待考古细核。2001 年列入第五批全国重点文物保护单位；今设晋阳古城考古博物馆。",
+        "sources": [
+          {
+            "text": "山西省文物局·晋阳古城遗址（第五批国保）",
+            "note": "时代春秋至五代；太原市西南晋源镇、古城营村周围",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dwpgb/202109/t20210908_1984170.shtml"
+          },
+          {
+            "text": "国务院关于公布第五批全国重点文物保护单位和与现有全国重点文物保护单位合并项目的通知",
+            "note": "晋阳古城遗址，春秋至五代，山西省太原市（第五批，2001）",
+            "url": "https://zh.wikisource.org/wiki/国务院关于公布第五批全国重点文物保护单位和与现有全国重点文物保护单位合并项目的通知"
+          },
+          {
+            "text": "维基百科·并州",
+            "note": "东汉、曹魏、西晋并州治晋阳；建安十八年并州并入冀州，黄初元年复置",
+            "url": "https://zh.wikipedia.org/wiki/并州"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "A考古实证",
+        "disputes": [],
+        "status": "国保单位；城址遗址（城池区、墓葬区、宗教祭祀区）；今设晋阳古城考古博物馆",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第五批，2001）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第五批，2001）",
+          "山西省文物局·晋阳古城遗址（第五批国保）",
+          "维基百科·晋阳古城遗址；维基数据 Q11089408（37.743231,112.471106）",
+          "OpenStreetMap way 1447441261「晋阳古城遗址」（37.729629,112.493567，historic=archaeological_site；Photon 反查新晋祠路·金胜镇）",
+          "2026-12-17 坐标复核：OSM 遗址要素点已核；维基数据点偏西北约 2.6 公里（罗城—唐城街一带），属大遗址不同代表点，本条取 OSM 要素点"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.174111,
+          35.183927
+        ]
+      },
+      "properties": {
+        "id": "sx-yuncheng-yuwangcheng",
+        "name": "禹王城遗址",
+        "aliases": [],
+        "category": "遗址",
+        "tier": 2,
+        "province": "山西省",
+        "city": "运城市",
+        "county": "夏县",
+        "address": "禹王乡禹王村、庙后辛庄、郭里村一带",
+        "lat": 35.183927,
+        "lng": 111.174111,
+        "related_people": [
+          "汉献帝"
+        ],
+        "related_events": [],
+        "year": "东周至汉",
+        "summary": "禹王城遗址位于运城市夏县禹王乡一带（县城西北约 7.5 公里），即古安邑，为东周魏都安邑、秦汉河东郡治所在；汉献帝建安元年（196）正月在安邑郊祀上帝、改元建安（《后汉书·献帝纪》），曹魏河东郡治安邑。1988 年以「禹王城遗址」（编号 3-0206-1-026，东周至汉）列入第三批全国重点文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·禹王城遗址（第三批国保）",
+            "note": "时代东周至汉；夏县西北 7.5 公里中条山麓",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/qgzdwwbhdw/dspgb/202109/t20210908_1984400.shtml"
+          },
+          {
+            "text": "国务院关于公布第三批全国重点文物保护单位的通知",
+            "note": "3-0206-1-026 禹王城遗址，东周至汉，山西省夏县",
+            "url": "https://zh.wikisource.org/wiki/国务院关于公布第三批全国重点文物保护单位的通知"
+          },
+          {
+            "text": "《后汉书·献帝纪》",
+            "note": "建安元年春正月癸酉，郊祀上帝于安邑，大赦天下，改元建安"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "B正史明确",
+        "disputes": [],
+        "status": "国保单位；遗址（大城、中城、小城等）",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "全国重点文物保护单位（第三批，1988，编号 3-0206-1-026）"
+        ],
+        "data_sources": [
+          "全国重点文物保护单位名录（第三批，3-0206-1-026）",
+          "山西省文物局·禹王城遗址（第三批国保）",
+          "维基百科·安邑城；维基数据 Q17030164（35.18425,111.17433）",
+          "OpenStreetMap way 1447270144「禹王城遗址」（35.183927,111.174111，historic=archaeological_site；Photon 反查禹王镇·夏县，与维基数据约 36 米互证）",
+          "2026-12-17 坐标复核：OSM 遗址要素 + 维基数据互证，已核"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "已核",
+        "contributors": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.813311,
+          35.355457
+        ]
+      },
+      "properties": {
+        "id": "sx-jincheng-tianjingguan",
+        "name": "天井关",
+        "aliases": [
+          "太行关"
+        ],
+        "category": "遗址",
+        "tier": 3,
+        "province": "山西省",
+        "city": "晋城市",
+        "county": "泽州县",
+        "address": "晋庙铺镇（天井关村）",
+        "lat": 35.355457,
+        "lng": 112.813311,
+        "related_people": [],
+        "related_events": [],
+        "year": "汉、唐至清",
+        "summary": "天井关（又名太行关）位于泽州县晋庙铺镇太行陉要道，为汉、唐至清重要关隘，南延 25 公里分布天井关、碗子城、羊肠坂等十余处关城古道遗址；汉建武二年（26）司空王梁北守天井关击赤眉。曹操《苦寒行》「北上太行山……羊肠坂诘屈」所述羊肠坂是否即太行陉羊肠坂，有争议（另说壶关羊肠坂）。2004 年以「天井关」（第四批）列入山西省文物保护单位。",
+        "sources": [
+          {
+            "text": "山西省文物局·天井关（第四批省保）",
+            "note": "时代汉、唐至清；泽州县晋庙铺镇；南延 25 公里含天井关、碗子城、羊肠坂等十余处遗址；汉建武二年王梁北守天井关",
+            "url": "http://wwj.shanxi.gov.cn/wwzy/wwlb/bkydww/sjzdwwbhdw/dspsb_31173/202109/t20210908_1983274.shtml"
+          },
+          {
+            "text": "曹操《苦寒行》",
+            "note": "北上太行山，艰哉何巍巍……羊肠坂诘屈，车轮为之摧（建安十一年征高干途中作，地望有争议）"
+          },
+          {
+            "text": "《三国志·魏书·武帝纪》",
+            "note": "建安十一年（206）曹操征高干（原文不载行军路线）"
+          }
+        ],
+        "entity_nature": "原址真迹",
+        "evidence_level": "C方志",
+        "disputes": [
+          {
+            "topic": "《苦寒行》羊肠坂地望（曹操征高干路线）",
+            "positions": [
+              {
+                "claim": "太行陉天井关—碗子城—羊肠坂即曹操《苦寒行》所咏羊肠坂",
+                "evidence": "太行陉古有羊肠坂之名，历代诗文题咏（元好问《羊肠坂》等）；天井关南延含羊肠坂古道",
+                "sources": [
+                  "晋城市政协《羊肠坂百曲步云端》（2023-12-28）",
+                  "visitbeijing《羊肠坂上一只碗》"
+                ]
+              },
+              {
+                "claim": "曹操征高干或经壶关羊肠坂，未必取太行陉羊肠坂",
+                "evidence": "《三国志·武帝纪》载建安十一年征高干、围壶关；壶关太行大峡谷亦存羊肠坂；有考证认为太行陉羊肠坂系后世（如李白）行迹附会",
+                "sources": [
+                  "知乎《碗子城和羊肠坂》",
+                  "《三国志·魏书·武帝纪》"
+                ]
+              }
+            ],
+            "mainstream": null
+          }
+        ],
+        "status": "省保单位；现存天井关、碗子城、羊肠坂等关城古道遗址十余处",
+        "opening_hours": "以管理方公告为准",
+        "ticket": "以管理方公告为准",
+        "visitable": true,
+        "nearby": [],
+        "media": [],
+        "honors": [
+          "山西省文物保护单位（第四批，2004）"
+        ],
+        "data_sources": [
+          "山西省文物保护单位名录（第四批，2004）",
+          "山西省文物局·天井关（第四批省保）",
+          "示意点：OpenStreetMap 天井关村节点（node 5208037467，35.355457,112.813311，place=village，村中心示意点，非关址点位）",
+          "OSM 无天井关遗址要素（同名高速互通 motorway_junction、天井关隧道不取）",
+          "2026-12-17 坐标复核：无关址 WGS-84 点位，村级示意点，无法核实"
+        ],
+        "updated_at": "2026-12-17",
+        "review_status": "已核",
+        "coord_status": "无法核实",
+        "contributors": []
+      }
     }
   ]
 }
