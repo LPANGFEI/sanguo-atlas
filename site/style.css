@@ -194,6 +194,7 @@ body.theme-tombs .leaflet-tile-pane {
 .dot.shu { background: var(--shu); }
 .dot.wu { background: var(--wu); }
 .dot.other { background: var(--other); }
+.dot.approx { background: transparent; border: 1.5px dashed var(--ink-soft); }
 
 #category-filter {
   padding: 6px 8px;
@@ -263,6 +264,8 @@ body.theme-tombs .leaflet-tile-pane {
 .badge.tier1 { background: #f3d9d6; color: var(--t1); }
 .badge.tier2 { background: #f5e4cd; color: var(--t2); }
 .badge.tier3 { background: #e3e3dc; color: var(--t3); }
+.badge.approx { background: transparent; border: 1px dashed var(--ink-soft); color: var(--ink-soft); }
+.approx-tag { font-size: 11px; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: 3px; padding: 0 4px; white-space: nowrap; }
 
 .side-foot {
   padding: 10px 14px;
@@ -367,6 +370,8 @@ body.theme-tombs .leaflet-tile-pane {
 }
 .tomb-icon:hover .tomb-pin { transform: translateY(-2px); }
 .tomb-pin.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tomb-pin.approx { background: var(--paper); color: var(--pin); border-style: dashed; border-color: var(--pin); box-shadow: none; text-shadow: none; }
+.tomb-pin.major.approx { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(139, 37, 0, .16); }
 
 .tomb-cluster-icon { background: none; border: none; }
 .tomb-cluster {

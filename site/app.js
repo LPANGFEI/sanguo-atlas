@@ -43,6 +43,19 @@ function list(arr, sep = "、") {
   return Array.isArray(arr) && arr.length ? arr.map(esc).join(sep) : "";
 }
 
+const COORD_NOTE = {
+  "无法核实": "示意点（坐标无法核实，仅定位到乡镇/村/道路等，非本体点位）",
+  "待复核": "示意点（坐标待复核，非本体精确点位）",
+};
+
+function isApprox(p) {
+  return p.coord_status === "无法核实" || p.coord_status === "待复核";
+}
+
+function coordNote(p) {
+  return COORD_NOTE[p.coord_status] || "示意点（坐标未核实）";
+}
+
 function factionOf(p) {
   const person = (p.related_people || [])[0];
   return FACTION_BY_PERSON[person] || "other";
@@ -67,6 +80,7 @@ function popupHtml(f) {
     p.category ? `<span class="badge">${esc(p.category)}</span>` : "",
     p.entity_nature ? `<span class="badge">${esc(p.entity_nature)}</span>` : "",
     p.evidence_level ? `<span class="badge">${esc(p.evidence_level)}</span>` : "",
+    isApprox(p) ? `<span class="badge approx">示意点</span>` : "",
   ].join("");
 
   const loc = [p.province, p.city, p.county, p.address].filter(Boolean).map(esc).join("");
@@ -79,6 +93,7 @@ function popupHtml(f) {
     p.visitable != null ? `<div><b>可参观</b>${p.visitable ? "是" : "否"}</div>` : "",
     p.opening_hours ? `<div><b>开放</b>${esc(p.opening_hours)}</div>` : "",
     p.honors ? `<div><b>荣誉</b>${esc(p.honors)}</div>` : "",
+    isApprox(p) ? `<div><b>坐标</b>${esc(coordNote(p))}</div>` : "",
   ].join("");
 
   const sources = Array.isArray(p.sources) && p.sources.length
@@ -229,12 +244,14 @@ function applyActivePin() {
 function makeMarker(f) {
   const tier = Number(f.properties.tier) || 3;
   const color = TIER_COLORS[tier] || TIER_COLORS[3];
+  const approx = isApprox(f.properties);
   return L.circleMarker([f.properties.lat, f.properties.lng], {
     radius: tier === 1 ? 9 : 7,
     color: "#2c2417",
-    weight: 1.2,
+    weight: approx ? 1.4 : 1.2,
+    dashArray: approx ? "3 2" : null,
     fillColor: color,
-    fillOpacity: 0.88,
+    fillOpacity: approx ? 0.12 : 0.88,
   }).bindPopup(popupHtml(f), { maxWidth: 360 });
 }
 
@@ -243,11 +260,12 @@ function makeThemeMarker(f) {
   const tier = Number(p.tier) || 3;
   const faction = factionOf(p);
   const major = tier === 1;
+  const approx = isApprox(p);
   const w = major ? 32 : 28;
   const h = major ? 40 : 36;
   const icon = L.divIcon({
     className: "tomb-icon",
-    html: `<div class="tomb-pin ${faction}${major ? " major" : ""}"><span>${esc(tombGlyph(p))}</span></div>`,
+    html: `<div class="tomb-pin ${faction}${major ? " major" : ""}${approx ? " approx" : ""}"><span>${esc(tombGlyph(p))}</span></div>`,
     iconSize: [w, h],
     iconAnchor: [w / 2, h],
     popupAnchor: [0, -h + 4],
@@ -329,6 +347,7 @@ function listItemHtml({ feature }) {
     ? [p.year, [p.province, p.city].filter(Boolean).join(" · "), (p.related_people || []).join("、")]
         .filter(Boolean).join(" · ")
     : `${[p.province, p.city].filter(Boolean).join(" · ")}${p.related_people ? " · " + p.related_people.join("、") : ""}`;
+  const subHtml = `${esc(sub)}${isApprox(p) ? ` <span class="approx-tag">示意点</span>` : ""}`;
   return `
     <li data-id="${esc(p.id)}" tabindex="0" role="button" class="${p.id === activeId ? "active" : ""}">
       <div class="item-head">
@@ -336,7 +355,7 @@ function listItemHtml({ feature }) {
         <span class="item-name">${esc(p.name)}</span>
         ${badge}
       </div>
-      <div class="item-sub">${esc(sub)}</div>
+      <div class="item-sub">${subHtml}</div>
     </li>`;
 }
 
