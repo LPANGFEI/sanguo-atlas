@@ -33,6 +33,15 @@ const TYPES = {
   ".png": "image/png",
 };
 
+export function findChrome() {
+  return [
+    process.env.CHROME_BIN,
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  ].filter(Boolean).find((p) => fs.existsSync(p));
+}
+
 export async function ensureVendor() {
   for (const file of VENDOR_FILES) {
     const dest = path.join(VENDOR, file);
