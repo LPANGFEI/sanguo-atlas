@@ -338,6 +338,10 @@ function applyFilter() {
   metaEl.textContent = themeMode
     ? `${prefix}显示 ${shown} / ${scopeTotal} 座名人墓`
     : `${prefix}显示 ${shown} / ${scopeTotal} 个点位`;
+  if (themeMode) {
+    renderThemeMeta();
+    updateStats();
+  }
 }
 
 function listItemHtml({ feature }) {
@@ -478,7 +482,10 @@ map.on("resize", () => {
 });
 
 function tombStats() {
-  const tombs = allFeatures.filter((it) => it.isTomb);
+  const province = provinceEl.value;
+  const tombs = allFeatures.filter((it) =>
+    it.isTomb && (!province || it.feature.properties.province === province)
+  );
   const counts = { all: tombs.length, wei: 0, shu: 0, wu: 0, other: 0 };
   const tiers = { 1: 0, 2: 0, 3: 0 };
   tombs.forEach((it) => {
@@ -492,7 +499,8 @@ function tombStats() {
 
 function renderThemeMeta() {
   const { tombs, counts, tiers } = tombStats();
-  themeMetaEl.textContent = `${tombs.length} 座 · 一级 ${tiers[1] || 0} · 二级 ${tiers[2] || 0}${tiers[3] ? ` · 三级 ${tiers[3]}` : ""}`;
+  const prefix = provinceEl.value ? `${provinceEl.value} · ` : "";
+  themeMetaEl.textContent = `${prefix}${tombs.length} 座 · 一级 ${tiers[1] || 0} · 二级 ${tiers[2] || 0}${tiers[3] ? ` · 三级 ${tiers[3]}` : ""}`;
   factionEl.querySelectorAll("button[data-faction]").forEach((btn) => {
     const f = btn.dataset.faction;
     const b = btn.querySelector("b");
@@ -514,7 +522,24 @@ function updateStats() {
     return;
   }
   const { tombs, counts } = tombStats();
-  statsEl.textContent = `名人墓 ${tombs.length} 座 · 魏 ${counts.wei} / 蜀 ${counts.shu} / 吴 ${counts.wu}`;
+  const prefix = provinceEl.value ? `${provinceEl.value} · ` : "";
+  statsEl.textContent = `${prefix}名人墓 ${tombs.length} 座 · 魏 ${counts.wei} / 蜀 ${counts.shu} / 吴 ${counts.wu}`;
+}
+
+function updateProvinceOptions() {
+  const counts = new Map();
+  allFeatures.forEach((it) => {
+    const name = it.feature.properties.province;
+    if (!name) return;
+    counts.set(name, (counts.get(name) || 0) + (themeMode && !it.isTomb ? 0 : 1));
+  });
+  const current = provinceEl.value;
+  const options = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "zh"));
+  provinceEl.innerHTML = `<option value="">全部省份</option>` + options
+    .map(([name, count]) => `<option value="${esc(name)}">${esc(name)} (${count})</option>`)
+    .join("");
+  provinceEl.value = current;
 }
 
 function fitToVisible() {
@@ -522,6 +547,7 @@ function fitToVisible() {
   if (!visible.length) return;
   const bounds = L.latLngBounds(visible.map((it) => [it.feature.properties.lat, it.feature.properties.lng]));
   if (bounds.isValid()) {
+    map.invalidateSize();
     map.fitBounds(bounds, { padding: themeMode ? [36, 36] : [24, 24], animate: false });
   }
 }
@@ -531,6 +557,7 @@ function setThemeMode(on, { fit = true } = {}) {
   activeId = null;
   map.closePopup();
   document.body.classList.toggle("theme-tombs", on);
+  updateProvinceOptions();
   viewLinks.forEach((a) => {
     const active = (a.dataset.view === "tombs") === on;
     a.classList.toggle("active", active);
@@ -582,18 +609,10 @@ window.addEventListener("hashchange", () => {
       .sort((a, b) => String(a).localeCompare(String(b), "zh"));
     categoryEl.innerHTML += categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 
-    const provinceCounts = new Map();
-    allFeatures.forEach((it) => {
-      const name = it.feature.properties.province;
-      if (name) provinceCounts.set(name, (provinceCounts.get(name) || 0) + 1);
-    });
-    const provinceOptions = [...provinceCounts.entries()]
-      .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "zh"));
-    provinceEl.innerHTML += provinceOptions
-      .map(([name, count]) => `<option value="${esc(name)}">${esc(name)} (${count})</option>`)
-      .join("");
+    updateProvinceOptions();
+    const knownProvinces = new Set(allFeatures.map((it) => it.feature.properties.province).filter(Boolean));
     const wantProvince = new URLSearchParams(location.search).get("province");
-    if (wantProvince && provinceCounts.has(wantProvince)) {
+    if (wantProvince && knownProvinces.has(wantProvince)) {
       provinceEl.value = wantProvince;
     } else if (wantProvince) {
       syncProvinceUrl();

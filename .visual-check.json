@@ -1,0 +1,16 @@
+{
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 1100 },
+    { "name": "mobile", "width": 390, "height": 844, "mobile": true }
+  ],
+  "pages": [
+    { "name": "home-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop", "viewports": ["desktop"], "waitMs": 1800 },
+    { "name": "home-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile", "viewports": ["mobile"], "waitMs": 1800 },
+    { "name": "tombs-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop#tombs", "viewports": ["desktop"], "waitMs": 1800 },
+    { "name": "tombs-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile#tombs", "viewports": ["mobile"], "waitMs": 1800 },
+    { "name": "province-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&province=%E6%B2%B3%E5%8D%97%E7%9C%81", "viewports": ["desktop"], "waitMs": 1800 },
+    { "name": "province-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&province=%E6%B2%B3%E5%8D%97%E7%9C%81", "viewports": ["mobile"], "waitMs": 1800 },
+    { "name": "tombs-province-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&province=%E6%B2%B3%E5%8D%97%E7%9C%81#tombs", "viewports": ["desktop"], "waitMs": 1800 },
+    { "name": "tombs-province-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&province=%E6%B2%B3%E5%8D%97%E7%9C%81#tombs", "viewports": ["mobile"], "waitMs": 1800 }
+  ]
+}

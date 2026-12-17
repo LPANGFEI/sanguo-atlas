@@ -28,6 +28,21 @@
 发现错漏（尤其门票、开放时间），请开 Issue，标题格式：
 `[纠错] 点位名称 - 字段名`
 
+## 前端 / 页面改动自检（视觉回归）
+
+改 `site/` 下的页面、样式或交互后，建议跑一次无头截图对照，避免无意改版：
+
+```bash
+node scripts/visual/run.mjs              # 截图并与基线对比（首次运行自动建基线）
+node scripts/visual/run.mjs --seed       # 看过 diff 图、确认是有意改版后，更新基线
+node scripts/visual/run.mjs --page home  # 只跑某一页
+```
+
+- 需要本机装有 Chrome 或 Edge，以及共享脚本 `~/.agents/skills/visual-check/scripts/visual-check.mjs`（可用环境变量 `VISUAL_CHECK_SCRIPT` 指路径）。
+- 站点依赖的外部 Leaflet CDN 与 OSM 瓦片可能不可达：`run.mjs` 会先在 `.cache/visual/` 生成离线镜像（本地 Leaflet vendor + 占位瓦片，数据取 `data/` 最新 GeoJSON），不改动仓库内 `site/` 文件。
+- 截图、基线与 diff 图存放在 `.cache/visual/{baseline,current,diff}`（不入库）；页面清单与视口见根目录 `.visual-check.json`。清单里每页按视口拆成两条并各带 `vp` 参数：共享脚本对同一 URL 的再次导航不会刷新页面，拆开可保证移动端是独立加载而非桌面态缩放结果。
+- 只想手动浏览镜像：`node scripts/visual/mirror.mjs`（启动后访问 http://127.0.0.1:8766/index.html）。
+
 ## 禁止事项
 
 - 禁止提交抓取自高德 / 百度等平台的 POI 数据。
