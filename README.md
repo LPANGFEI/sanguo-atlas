@@ -46,7 +46,10 @@
 ```
 sanguo-atlas/
 ├── README.md
-├── .github/workflows/pages.yml # GitHub Pages 自动部署
+├── .github/
+│   ├── workflows/pages.yml   # GitHub Pages 自动部署
+│   └── ISSUE_TEMPLATE/correction.yml # 众包纠错 Issue 表单
+├── .visual-check.json        # 视觉回归页面清单与视口（桌面/移动）
 ├── docs/
 │   ├── 00-生产线.md          # 开工先读：批次契约、队列顺序、坐标口径、修订记录
 │   ├── 01-项目构想.md        # 完整决策记录与定位
@@ -61,13 +64,15 @@ sanguo-atlas/
 │   └── 10-湖北五条待复核点公开信息检索.md # 五条待复核点公开信息与水淹七军方志考据（工作稿）
 ├── data/
 │   ├── candidates/           # 机读候选池（按省分文件：已入库/待核实/放弃账本）
-│   ├── sites.geojson         # 城址/遗址数据（212 条）
-│   ├── tombs.geojson         # 名人墓/陵墓数据（69 条）
+│   ├── sites.geojson         # 城址/遗址数据（224 条）
+│   ├── tombs.geojson         # 名人墓/陵墓数据（70 条）
 │   ├── sites.example.geojson # 数据示例（单条，含完整字段）
 │   └── sites.csv             # CSV 表头 + 示例行
 ├── site/                     # 在线舆图（Leaflet，部署到 GitHub Pages）
 ├── scripts/
-│   └── validate_geojson.py   # 数据校验器（标准库，无依赖；门槛 + 看板二合一）
+│   ├── validate_geojson.py   # 数据校验器（标准库，无依赖；门槛 + 看板二合一）
+│   ├── pre-push              # 推送前数据校验入口
+│   └── visual/               # 无头截图回归与功能自检（mirror.mjs / run.mjs / test.mjs）
 ├── AGENTS.md                 # AI 会话工作协议（开工/批次/收官）
 ├── CONTRIBUTING.md
 ├── LICENSE                   # 代码：MIT
