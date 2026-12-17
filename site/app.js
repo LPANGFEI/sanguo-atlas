@@ -10,7 +10,7 @@ const FACTION_BY_PERSON = {
   曹操: "wei", 曹丕: "wei", 曹植: "wei", 曹休: "wei", 曹腾: "wei", 曹嵩: "wei",
   曹叡: "wei", 司马懿: "wei", 邓艾: "wei",
   徐晃: "wei", 毛玠: "wei", 贾诩: "wei", 夏侯渊: "wei", 郄虑: "wei",
-  张郃: "wei", 甄皇后: "wei",
+  张郃: "wei", 甄皇后: "wei", 张绣: "wei",
   诸葛亮: "shu", 刘备: "shu", 关羽: "shu", 张飞: "shu", 赵云: "shu", 马超: "shu",
   庞统: "shu", 姜维: "shu", 诸葛瞻: "shu", 谯周: "shu", 费祎: "shu", 蒋琬: "shu", 魏延: "shu",
   邓芝: "shu", 张松: "shu", 严颜: "shu", 韩玄: "shu", 糜竺: "shu",
