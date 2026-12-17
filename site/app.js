@@ -283,6 +283,7 @@ const listEl = document.getElementById("site-list");
 const metaEl = document.getElementById("list-meta");
 const searchEl = document.getElementById("search");
 const categoryEl = document.getElementById("category-filter");
+const provinceEl = document.getElementById("province-filter");
 const statsEl = document.getElementById("stats");
 const factionEl = document.getElementById("faction-filter");
 const themeMetaEl = document.getElementById("theme-meta");
@@ -296,12 +297,14 @@ function currentFilters() {
   return {
     tiers,
     category: categoryEl.value,
+    province: provinceEl.value,
     q: searchEl.value.trim().toLowerCase(),
   };
 }
 
-function matches(item, { tiers, category, q }) {
+function matches(item, { tiers, category, province, q }) {
   const p = item.feature.properties;
+  if (province && p.province !== province) return false;
   if (themeMode) {
     if (!item.isTomb) return false;
     if (factionFilter !== "all" && factionOf(p) !== factionFilter) return false;
@@ -327,10 +330,14 @@ function applyFilter() {
   });
   renderMarkers();
   renderList(filters);
-  const tombTotal = allFeatures.filter((it) => it.isTomb).length;
+  const { province } = filters;
+  const scopeTotal = allFeatures.filter((it) =>
+    (!themeMode || it.isTomb) && (!province || it.feature.properties.province === province)
+  ).length;
+  const prefix = province ? `${province} · ` : "";
   metaEl.textContent = themeMode
-    ? `显示 ${shown} / ${tombTotal} 座名人墓`
-    : `显示 ${shown} / ${allFeatures.length} 个点位`;
+    ? `${prefix}显示 ${shown} / ${scopeTotal} 座名人墓`
+    : `${prefix}显示 ${shown} / ${scopeTotal} 个点位`;
 }
 
 function listItemHtml({ feature }) {
@@ -436,8 +443,21 @@ map.on("popupclose", () => {
   if (themeMode) renderThemeMarkers();
 });
 
+function syncProvinceUrl() {
+  const url = new URL(location.href);
+  if (provinceEl.value) url.searchParams.set("province", provinceEl.value);
+  else url.searchParams.delete("province");
+  history.replaceState(null, "", url);
+}
+
 searchEl.addEventListener("input", applyFilter);
 categoryEl.addEventListener("change", applyFilter);
+provinceEl.addEventListener("change", () => {
+  syncProvinceUrl();
+  map.closePopup();
+  applyFilter();
+  fitToVisible();
+});
 document.querySelectorAll("#tier-filter input").forEach((i) => i.addEventListener("change", applyFilter));
 
 factionEl.addEventListener("click", (e) => {
@@ -561,6 +581,23 @@ window.addEventListener("hashchange", () => {
     const categories = [...new Set(allFeatures.map((it) => it.feature.properties.category).filter(Boolean))]
       .sort((a, b) => String(a).localeCompare(String(b), "zh"));
     categoryEl.innerHTML += categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+
+    const provinceCounts = new Map();
+    allFeatures.forEach((it) => {
+      const name = it.feature.properties.province;
+      if (name) provinceCounts.set(name, (provinceCounts.get(name) || 0) + 1);
+    });
+    const provinceOptions = [...provinceCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "zh"));
+    provinceEl.innerHTML += provinceOptions
+      .map(([name, count]) => `<option value="${esc(name)}">${esc(name)} (${count})</option>`)
+      .join("");
+    const wantProvince = new URLSearchParams(location.search).get("province");
+    if (wantProvince && provinceCounts.has(wantProvince)) {
+      provinceEl.value = wantProvince;
+    } else if (wantProvince) {
+      syncProvinceUrl();
+    }
 
     renderThemeMeta();
     updateFactionChips();

@@ -46,9 +46,14 @@
         <label><input type="checkbox" value="2" checked><span class="dot t2"></span>二级</label>
         <label><input type="checkbox" value="3" checked><span class="dot t3"></span>三级</label>
       </div>
-      <select id="category-filter">
-        <option value="">全部类别</option>
-      </select>
+      <div class="select-row">
+        <select id="province-filter" aria-label="按省份筛选">
+          <option value="">全部省份</option>
+        </select>
+        <select id="category-filter" aria-label="按类别筛选">
+          <option value="">全部类别</option>
+        </select>
+      </div>
     </div>
     <div class="list-meta" id="list-meta"></div>
     <ul id="site-list"></ul>

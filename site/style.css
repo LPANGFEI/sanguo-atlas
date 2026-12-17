@@ -196,7 +196,11 @@ body.theme-tombs .leaflet-tile-pane {
 .dot.other { background: var(--other); }
 .dot.approx { background: transparent; border: 1.5px dashed var(--ink-soft); }
 
-#category-filter {
+.select-row { display: flex; gap: 8px; }
+.select-row select { flex: 1; min-width: 0; }
+
+#category-filter,
+#province-filter {
   padding: 6px 8px;
   border: 1px solid var(--line);
   border-radius: 4px;
