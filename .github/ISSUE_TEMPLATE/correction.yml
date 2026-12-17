@@ -1,0 +1,55 @@
+name: 点位纠错
+description: 报告点位内容的错误（坐标、文保级别、史实描述等），或建议新增点位、补充来源
+title: "【纠错】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢纠错。请尽量附可核查的公开来源（政府公布名录、文保单位名单、方志原文、考古报告、权威新闻等），来源越原始越好；未附来源的修改可能不被采纳。
+  - type: input
+    id: site
+    attributes:
+      label: 点位名称 / ID
+      description: 名称与弹窗标题一致；ID 形如 sn-hanzhong-hutouqiao（可留空）
+      placeholder: 例：虎头桥（古虎头桥碑） / sn-hanzhong-hutouqiao
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options:
+        - 坐标 / 位置
+        - 文保级别 / 批次
+        - 史实 / 描述 / 分级
+        - 实体状态（存废 / 性质）
+        - 缺漏点位（建议新增）
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 当前内容（可选）
+      description: 站点上现在写的是什么
+  - type: textarea
+    id: expected
+    attributes:
+      label: 应改为
+      description: 请写明正确内容；如属多源争议，请并列各方说法，不替项目下结论
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 依据 / 来源链接
+      description: 政府公开文件、文保名录、方志、考古报告、新闻链接等
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我所提供的来源为公开资料，可用于公开核对与修订
+          required: true

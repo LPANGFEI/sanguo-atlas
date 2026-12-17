@@ -113,7 +113,14 @@ function popupHtml(f) {
     <div class="facts">${facts}</div>
     ${sources}
     ${disputes}
+    <div class="popup-feedback"><a href="${issueUrl(p)}" target="_blank" rel="noopener">发现错误或要补充来源？点此纠错 ↗</a></div>
   </div>`;
+}
+
+function issueUrl(p) {
+  const base = "https://github.com/LPANGFEI/sanguo-atlas/issues/new";
+  const title = "【纠错】" + (p.name || "");
+  return `${base}?template=correction.yml&title=${encodeURIComponent(title)}`;
 }
 
 // ---------- 数据加载与渲染 ----------

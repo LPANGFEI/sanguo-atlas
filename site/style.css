@@ -441,6 +441,8 @@ body.theme-tombs .leaflet-tile-pane {
 .popup .dispute .topic { font-weight: 700; margin-bottom: 2px; }
 .popup .claim { margin: 4px 0; padding-left: 8px; border-left: 2px solid var(--line); }
 .popup .claim .evidence { color: var(--ink-soft); font-size: 12px; }
+.popup .popup-feedback { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; font-size: 12px; }
+.popup .popup-feedback a { color: var(--accent); }
 
 /* ---------- 移动端 ---------- */
 @media (max-width: 760px) {
