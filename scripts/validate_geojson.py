@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from datetime import date
@@ -117,6 +118,7 @@ class Report:
         self.file_stats: dict[str, dict] = {}
         self.pending_coords: list[tuple[str, str, str]] = []
         self.candidate_counter: Counter = Counter()
+        self.candidate_by_province: dict[str, Counter] = {}
         self.candidates_pending: list[tuple[str, str, str]] = []
         self.linked_ids: dict[str, str] = {}
 
@@ -544,6 +546,8 @@ def validate_candidates_file(path: Path, report: Report) -> None:
         return
 
     province = path.stem
+    prov_counter: Counter = Counter()
+    report.candidate_by_province[province] = prov_counter
     seen_names: set[str] = set()
     for index, row in enumerate(rows):
         where = f"{rel} candidates[{index}]"
@@ -567,6 +571,7 @@ def validate_candidates_file(path: Path, report: Report) -> None:
             )
             continue
         report.candidate_counter[status] += 1
+        prov_counter[status] += 1
 
         tier_hint = row.get("tier_hint")
         if tier_hint is not None and (
@@ -697,6 +702,20 @@ def print_status_section(report: Report) -> None:
         f"｜待核实 {cc.get('待核实', 0)}｜放弃 {cc.get('放弃', 0)}"
     )
 
+    if report.candidate_by_province:
+        print("\n—— 分省候选池（待核实 0 = 池清空） ——")
+        rows = sorted(
+            report.candidate_by_province.items(),
+            key=lambda kv: (-kv[1].get("待核实", 0), kv[0]),
+        )
+        for province, counter in rows:
+            pending = counter.get("待核实", 0)
+            mark = "池清空" if pending == 0 else "未清"
+            print(
+                f"  {province}：待核实 {pending}｜已入库 {counter.get('已入库', 0)}"
+                f"｜放弃 {counter.get('放弃', 0)}｜{mark}"
+            )
+
     print(f"\n待办① 候选待核实（{len(report.candidates_pending)} 条）：")
     if not report.candidates_pending:
         print("  （无）")
@@ -719,6 +738,57 @@ def print_status_section(report: Report) -> None:
             grouped_coords.items(), key=lambda kv: (-len(kv[1]), kv[0])
         ):
             print(f"  · {province}（{len(names)}）：{'、'.join(names)}")
+
+    print("\n—— 收官前检查（只读，不替代用户口令） ——")
+    print(
+        f"  [{'通过' if not report.errors else '未通过'}] 校验器："
+        f"{len(report.errors)} 错误，{len(report.warnings)} 警告"
+    )
+    pending_candidates = len(report.candidates_pending)
+    print(
+        f"  [{'清空' if pending_candidates == 0 else '未清'}] "
+        f"待办① 候选待核实：{pending_candidates} 条"
+    )
+    pending_coords = len(report.pending_coords)
+    print(
+        f"  [{'清空' if pending_coords == 0 else '未清'}] "
+        f"待办② 坐标待复核：{pending_coords} 条"
+    )
+    dirty = git_worktree_summary()
+    if dirty is None:
+        print("  [跳过] 工作区未提交：git status 不可用")
+    elif sum(dirty) == 0:
+        print("  [干净] 工作区未提交：0 个文件")
+    else:
+        modified, untracked = dirty
+        print(
+            f"  [待确认] 工作区未提交：{modified + untracked} 个文件"
+            f"（已改 {modified} / 未跟踪 {untracked}）→ 先核归属（本批 / 其他会话）"
+        )
+    print(
+        "  [人工] 复审 / docs-sync 对账 / 提交推送：脚本不可判定，"
+        "以状态卡与用户口令为准"
+    )
+
+
+def git_worktree_summary() -> tuple[int, int] | None:
+    try:
+        proc = subprocess.run(
+            ["git", "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    lines = [line for line in proc.stdout.splitlines() if line.strip()]
+    untracked = sum(1 for line in lines if line.startswith("??"))
+    return len(lines) - untracked, untracked
 
 
 # ---------------------------------------------------------------------------

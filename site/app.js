@@ -15,7 +15,7 @@ const FACTION_BY_PERSON = {
   庞统: "shu", 姜维: "shu", 诸葛瞻: "shu", 谯周: "shu", 费祎: "shu", 蒋琬: "shu", 魏延: "shu",
   邓芝: "shu", 张松: "shu", 严颜: "shu", 韩玄: "shu", 糜竺: "shu",
   孙权: "wu", 朱然: "wu", 周瑜: "wu", 鲁肃: "wu", 丁奉: "wu", 甘宁: "wu",
-  吕蒙: "wu", 张昭: "wu", 小乔: "wu", 孙夫人: "wu", 孙氏宗室: "wu", 孙坚: "wu", 太史慈: "wu", 吕岱: "wu", 虞氏家族: "wu",
+  吕蒙: "wu", 张昭: "wu", 小乔: "wu", 孙夫人: "wu", 孙氏宗室: "wu", 孙坚: "wu", 太史慈: "wu", 吕岱: "wu", 谷朗: "wu", 虞氏家族: "wu",
 };
 const FACTION_NAMES = { wei: "魏", shu: "蜀", wu: "吴", other: "其他" };
 

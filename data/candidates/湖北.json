@@ -21,25 +21,24 @@
       "name": "长坂坡",
       "loc": "湖北 / 宜昌 / 当阳",
       "tier_hint": 2,
-      "status": "已入库",
-      "site_id": "hubei-yichang-changbanpo",
-      "origin": "docs/07 §三"
+      "status": "放弃",
+      "origin": "docs/07 §三",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "麦城遗址",
       "loc": "湖北 / 宜昌 / 当阳",
       "tier_hint": 2,
-      "status": "已入库",
-      "site_id": "hubei-yichang-maicheng",
-      "origin": "docs/07 §三"
+      "status": "放弃",
+      "origin": "docs/07 §三",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "猇亭古战场",
       "loc": "湖北 / 宜昌 / 猇亭",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-yichang-xiaoting",
-      "note": "2026-12-12 由二级降三级（仿古新建）",
+      "status": "放弃",
+      "note": "2026-12-12 由二级降三级（仿古新建）；收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据",
       "origin": "docs/07 §三"
     },
     {
@@ -78,9 +77,9 @@
       "name": "荆州关帝庙",
       "loc": "湖北 / 荆州 / 荆州区",
       "tier_hint": 2,
-      "status": "已入库",
-      "site_id": "hubei-jingzhou-guandimiao",
-      "origin": "docs/07 §三"
+      "status": "放弃",
+      "origin": "docs/07 §三",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "鄂州博物馆",
@@ -150,17 +149,17 @@
       "name": "水淹七军古战场（鏖战岗）",
       "loc": "襄阳市樊城区团山镇西北",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-xiangyang-shuiyanqijun",
-      "origin": "docs/09 §四.1"
+      "status": "放弃",
+      "origin": "docs/09 §四.1",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "仲宣楼",
       "loc": "襄阳市襄城区襄阳城东南角城墙之上",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-xiangyang-zhongxuanlou",
-      "origin": "docs/09 §四.1"
+      "status": "放弃",
+      "origin": "docs/09 §四.1",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "黄陵庙",
@@ -174,26 +173,25 @@
       "name": "娘娘井",
       "loc": "宜昌市当阳市玉泉街道雄风村",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-yichang-niangniangjing",
-      "origin": "docs/09 §四.2"
+      "status": "放弃",
+      "origin": "docs/09 §四.2",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "太子桥",
       "loc": "宜昌市当阳市玉阳街道太子桥街附近",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-yichang-taiziqiao",
-      "note": "原桥 2011 年拆除，实体性质已毁仅标识",
+      "status": "放弃",
+      "note": "原桥 2011 年拆除，实体性质已毁仅标识；收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据",
       "origin": "docs/09 §四.2"
     },
     {
       "name": "周仓墓",
       "loc": "宜昌市当阳市两河镇",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hb-dangyang-zhoucangmu",
-      "origin": "docs/09 §四.2"
+      "status": "放弃",
+      "origin": "docs/09 §四.2",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "糜城遗址",
@@ -207,17 +205,17 @@
       "name": "张翼德横矛处",
       "loc": "宜昌市当阳市城北文化公园",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-yichang-hengmaochu",
-      "origin": "docs/09 §四.2"
+      "status": "放弃",
+      "origin": "docs/09 §四.2",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "掇刀石遗址（含马刨泉等）",
       "loc": "荆门市掇刀区掇刀石街道",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-jingmen-duodaoshi",
-      "origin": "docs/09 §四.3"
+      "status": "放弃",
+      "origin": "docs/09 §四.3",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "春秋阁",
@@ -231,51 +229,49 @@
       "name": "陆口·吴王行祠",
       "loc": "咸宁市嘉鱼县陆溪镇界石村",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-xianning-wuwangxingci",
-      "origin": "docs/09 §四.5"
+      "status": "放弃",
+      "origin": "docs/09 §四.5",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "鲁肃墓（汉阳）",
       "loc": "武汉市汉阳区龟山公园内",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hb-wuhan-lusumu",
-      "note": "衣冠冢，异地搬迁；与岳阳鲁肃墓并列",
+      "status": "放弃",
+      "note": "衣冠冢，异地搬迁；与岳阳鲁肃墓并列；收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据",
       "origin": "docs/09 §四.6"
     },
     {
       "name": "祢衡墓",
       "loc": "武汉市汉阳区龟山南麓",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hb-wuhan-mihengmu",
-      "origin": "docs/09 §四.6"
+      "status": "放弃",
+      "origin": "docs/09 §四.6",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "卓刀泉",
       "loc": "武汉市洪山区卓刀泉路 27 号",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-wuhan-zhuodaoquan",
-      "origin": "docs/09 §四.6"
+      "status": "放弃",
+      "origin": "docs/09 §四.6",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "黄鹤楼",
       "loc": "武汉市武昌区蛇山",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-wuhan-huanghelou",
-      "note": "仿古新建，仅作三国始建线索",
+      "status": "放弃",
+      "note": "仿古新建，仅作三国始建线索；收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据",
       "origin": "docs/09 §四.6"
     },
     {
       "name": "西山吴王避暑宫",
       "loc": "鄂州市鄂城区西山风景区",
       "tier_hint": 3,
-      "status": "已入库",
-      "site_id": "hubei-ezhou-xishan",
-      "origin": "docs/09 §四.7"
+      "status": "放弃",
+      "origin": "docs/09 §四.7",
+      "note": "收录口径收紧（2026-12-19：只收国保/省保及国家一级博物馆），移出正式数据"
     },
     {
       "name": "上庸古建筑",
@@ -406,9 +402,10 @@
     {
       "name": "武圣宫（恩施）",
       "loc": "恩施州",
-      "status": "放弃",
-      "note": "明清关庙，远离三国事件线",
-      "origin": "docs/09 §六"
+      "status": "已入库",
+      "note": "已入库 sites（三级，省保四批 2002-11-07；4-60，明、清，恩施市六角亭街道城乡街 104 号；C方志；原址真迹；始建年代有南明永历元年（1647）与唐开元年间（开元寺）两说；示意点六角亭街道 relation 8557325 30.265356,109.475464，无法核实；2026-12-20 入库）",
+      "origin": "docs/09 §六",
+      "site_id": "hubei-enshi-wushenggong"
     },
     {
       "name": "荆州博物馆",
@@ -423,6 +420,15 @@
       "status": "放弃",
       "note": "并入岳阳鲁肃墓 disputes，不单列",
       "origin": "docs/06 §十.4、docs/09 §六"
+    },
+    {
+      "name": "襄阳市博物馆",
+      "loc": "湖北省襄阳市",
+      "tier_hint": 2,
+      "status": "已入库",
+      "origin": "补遗漏审计·14省审计",
+      "note": "已入库 sites（二级，第五批国家一级馆 2024-05-18；A考古实证；纪念性建筑；2024-05-17 新馆开放（岘山凤凰山冲）；基本陈列「江山留胜迹」含三国两晋南北朝；菜越三国墓青铜马；OSM node 9825987567 + 维基数据 Q17062816 互证已核 31.994183,112.162776；2026-12-20 入库）",
+      "site_id": "hubei-xiangyang-bowuguan"
     }
   ]
 }
