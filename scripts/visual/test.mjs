@@ -94,15 +94,15 @@ try {
     const opts = [...el.options].map(o => [o.value, o.textContent]);
     return { opts, value: el.value, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length, total: allFeatures.length, stats: document.getElementById("stats").textContent };
   })()`);
-  check("options count = 1+17", s1.opts.length === 18, String(s1.opts.length));
+  check("options count = 1+18", s1.opts.length === 19, String(s1.opts.length));
   check("first option 全部省份", s1.opts[0][0] === "" && s1.opts[0][1] === "全部省份", s1.opts[0][1]);
   check("second option 山西省 (46)", s1.opts[1][0] === "山西省" && s1.opts[1][1] === "山西省 (46)", s1.opts[1][1]);
   check("河南 label 44 in all mode", s1.opts.some((o) => o[0] === "河南省" && o[1] === "河南省 (44)"));
   const counts = s1.opts.slice(1).map((o) => Number(o[1].match(/\((\d+)\)$/)[1]));
   check("options sorted count desc", counts.every((n, i) => i === 0 || counts[i - 1] >= n), counts.join(","));
   check("initial meta", s1.meta === `显示 ${s1.total} / ${s1.total} 个点位`, s1.meta);
-  check("initial list 358", s1.li === 358, String(s1.li));
-  check("initial stats", s1.stats === "v0.2 · 358 个点位 · 数据持续核实中", s1.stats);
+  check("initial list 369", s1.li === 369, String(s1.li));
+  check("initial stats", s1.stats === "v0.2 · 369 个点位 · 数据持续核实中", s1.stats);
 
   // 2. select 河南省
   const s2 = await ev(`(() => {
@@ -160,7 +160,7 @@ try {
   // 5. invalid province
   await nav(BASE + "?province=" + encodeURIComponent("火星省"));
   const s5 = await ev(`({ value: document.getElementById("province-filter").value, meta: document.getElementById("list-meta").textContent, param: new URLSearchParams(location.search).get("province"), li: document.querySelectorAll("#site-list li[data-id]").length })`);
-  check("invalid province falls back", s5.value === "" && s5.meta === "显示 358 / 358 个点位" && s5.li === 358, `${s5.value}|${s5.meta}|li=${s5.li}`);
+  check("invalid province falls back", s5.value === "" && s5.meta === "显示 369 / 369 个点位" && s5.li === 369, `${s5.value}|${s5.meta}|li=${s5.li}`);
   check("invalid param stripped from URL", s5.param === null, String(s5.param));
 
   // 6. ?province=河南#tombs — 主题计数口径：下拉计数、阵营按钮、主题头、topbar 统计
@@ -205,7 +205,7 @@ try {
   check("tombs+河南 theme on & province kept", s6.theme && s6.value === "河南省", `${s6.theme}|${s6.value}`);
   check("tombs+河南 list-meta", s6.meta === `河南省 · 显示 ${s6.tombInProvince} / ${s6.tombInProvince} 座名人墓`, s6.meta);
   check("tombs+河南 list count", s6.li === s6.tombInProvince && s6.tombInProvince > 0, `li=${s6.li} tombInProvince=${s6.tombInProvince}`);
-  check("tombs mode province labels = tomb counts, desc, 14 kept", s6.optsMatch, s6.optSample.join(" | "));
+  check("tombs mode province labels = tomb counts, desc, 17 kept", s6.optsMatch, s6.optSample.join(" | "));
   check("tombs+河南 faction chips scoped", JSON.stringify(s6.chips) === JSON.stringify(s6.expChips), JSON.stringify(s6.chips));
   check("tombs+河南 theme-meta scoped with prefix", s6.themeMeta === s6.expMeta, s6.themeMeta);
   check("tombs+河南 topbar stats scoped", s6.stats === s6.expStats, s6.stats);
@@ -251,11 +251,11 @@ try {
   })()`);
   check("back to all in tombs: param removed", s8.param === null, String(s8.param));
   check("back to all in tombs list-meta", s8.meta === `显示 ${s8.tombTotal} / ${s8.tombTotal} 座名人墓`, s8.meta);
-  check("back to all in tombs theme-meta national", s8.themeMeta === "79 座 · 一级 19 · 二级 22 · 三级 38", s8.themeMeta);
-  check("back to all in tombs chips national", s8.chips.all === "79" && s8.chips.wei === "16" && s8.chips.shu === "22" && s8.chips.wu === "20" && s8.chips.other === "21", JSON.stringify(s8.chips));
-  check("back to all in tombs stats national", s8.stats === "名人墓 79 座 · 魏 16 / 蜀 22 / 吴 20", s8.stats);
+  check("back to all in tombs theme-meta national", s8.themeMeta === "80 座 · 一级 19 · 二级 22 · 三级 39", s8.themeMeta);
+  check("back to all in tombs chips national", s8.chips.all === "80" && s8.chips.wei === "16" && s8.chips.shu === "22" && s8.chips.wu === "20" && s8.chips.other === "22", JSON.stringify(s8.chips));
+  check("back to all in tombs stats national", s8.stats === "名人墓 80 座 · 魏 16 / 蜀 22 / 吴 20", s8.stats);
   check("labels remain tomb-scoped in tombs mode", s8.hnLabel === "河南省 (18)", String(s8.hnLabel));
-  check("back to all fits national", s8.bounds[0] < 30 && s8.bounds[0] > 20 && s8.bounds[2] > 38 && s8.bounds[2] < 46 && s8.bounds[1] < 105 && s8.bounds[3] > 118, s8.bounds.map((n) => n.toFixed(1)).join(","));
+  check("back to all fits national", s8.bounds[0] < 30 && s8.bounds[0] > 10 && s8.bounds[2] > 38 && s8.bounds[2] < 52 && s8.bounds[1] < 105 && s8.bounds[1] > 80 && s8.bounds[3] > 118 && s8.bounds[3] < 145, s8.bounds.map((n) => n.toFixed(1)).join(","));
 
   // 9. leave tombs view → labels revert to all-mode counts, selection kept
   await nav(BASE + "?province=" + encodeURIComponent("山西省") + "#tombs");
@@ -276,7 +276,7 @@ try {
   check("leave tombs: theme off & province kept", !s9.theme && s9.value === "山西省", `${s9.theme}|${s9.value}`);
   check("leave tombs: labels back to all counts", s9.shanxiLabel === "山西省 (46)", String(s9.shanxiLabel));
   check("leave tombs: list-meta 山西 46/46", s9.meta === "山西省 · 显示 46 / 46 个点位", s9.meta);
-  check("leave tombs: stats back to all mode", s9.stats === "v0.2 · 358 个点位 · 数据持续核实中", s9.stats);
+  check("leave tombs: stats back to all mode", s9.stats === "v0.2 · 369 个点位 · 数据持续核实中", s9.stats);
 
   // 10. replaceState no history growth; multiple switches
   await nav(BASE);
