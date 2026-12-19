@@ -3,8 +3,8 @@
 
 const DATA_FILES = ["data/tombs.geojson", "data/sites.geojson"];
 
-const TIER_COLORS = { 1: "#b3261e", 2: "#c26a12", 3: "#7a7a6d" };
-const TIER_NAMES = { 1: "一级", 2: "二级", 3: "三级" };
+const TIER_COLORS = { 1: "#b3261e", 2: "#c26a12" };
+const TIER_NAMES = { 1: "一级", 2: "二级" };
 
 const FACTION_BY_PERSON = {
   曹操: "wei", 曹丕: "wei", 曹植: "wei", 曹休: "wei", 曹腾: "wei", 曹嵩: "wei",
@@ -74,7 +74,7 @@ function yearValue(y) {
 // ---------- 弹窗 ----------
 function popupHtml(f) {
   const p = f.properties;
-  const tier = Number(p.tier) || 3;
+  const tier = Number(p.tier) || 2;
   const badges = [
     `<span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>`,
     p.category ? `<span class="badge">${esc(p.category)}</span>` : "",
@@ -242,8 +242,8 @@ function applyActivePin() {
 }
 
 function makeMarker(f) {
-  const tier = Number(f.properties.tier) || 3;
-  const color = TIER_COLORS[tier] || TIER_COLORS[3];
+  const tier = Number(f.properties.tier) || 2;
+  const color = TIER_COLORS[tier] || TIER_COLORS[2];
   const approx = isApprox(f.properties);
   return L.circleMarker([f.properties.lat, f.properties.lng], {
     radius: tier === 1 ? 9 : 7,
@@ -257,7 +257,7 @@ function makeMarker(f) {
 
 function makeThemeMarker(f) {
   const p = f.properties;
-  const tier = Number(p.tier) || 3;
+  const tier = Number(p.tier) || 2;
   const faction = factionOf(p);
   const major = tier === 1;
   const approx = isApprox(p);
@@ -309,7 +309,7 @@ function matches(item, { tiers, category, province, q }) {
     if (!item.isTomb) return false;
     if (factionFilter !== "all" && factionOf(p) !== factionFilter) return false;
   } else {
-    if (!tiers.has(Number(p.tier) || 3)) return false;
+    if (!tiers.has(Number(p.tier) || 2)) return false;
     if (category && p.category !== category) return false;
   }
   if (q) {
@@ -346,7 +346,7 @@ function applyFilter() {
 
 function listItemHtml({ feature }) {
   const p = feature.properties;
-  const tier = Number(p.tier) || 3;
+  const tier = Number(p.tier) || 2;
   const faction = factionOf(p);
   const dot = themeMode
     ? `<span class="dot ${faction}"></span>`
@@ -380,8 +380,8 @@ function renderList(filters) {
       const ya = yearValue(pa.year);
       const yb = yearValue(pb.year);
       if (ya !== yb) return ya - yb;
-      const ta = Number(pa.tier) || 3;
-      const tb = Number(pb.tier) || 3;
+      const ta = Number(pa.tier) || 2;
+      const tb = Number(pb.tier) || 2;
       if (ta !== tb) return ta - tb;
       return String(pa.name).localeCompare(String(pb.name), "zh");
     });
@@ -398,7 +398,7 @@ function renderList(filters) {
     return;
   }
 
-  items.sort((a, b) => ((Number(a.feature.properties.tier) || 3) - (Number(b.feature.properties.tier) || 3))
+  items.sort((a, b) => ((Number(a.feature.properties.tier) || 2) - (Number(b.feature.properties.tier) || 2))
     || String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh"));
   listEl.innerHTML = items.map(listItemHtml).join("");
 }
@@ -487,11 +487,11 @@ function tombStats() {
     it.isTomb && (!province || it.feature.properties.province === province)
   );
   const counts = { all: tombs.length, wei: 0, shu: 0, wu: 0, other: 0 };
-  const tiers = { 1: 0, 2: 0, 3: 0 };
+  const tiers = { 1: 0, 2: 0 };
   tombs.forEach((it) => {
     const p = it.feature.properties;
     counts[factionOf(p)] += 1;
-    const t = Number(p.tier) || 3;
+    const t = Number(p.tier) || 2;
     tiers[t] = (tiers[t] || 0) + 1;
   });
   return { tombs, counts, tiers };
@@ -500,7 +500,7 @@ function tombStats() {
 function renderThemeMeta() {
   const { tombs, counts, tiers } = tombStats();
   const prefix = provinceEl.value ? `${provinceEl.value} · ` : "";
-  themeMetaEl.textContent = `${prefix}${tombs.length} 座 · 一级 ${tiers[1] || 0} · 二级 ${tiers[2] || 0}${tiers[3] ? ` · 三级 ${tiers[3]}` : ""}`;
+  themeMetaEl.textContent = `${prefix}${tombs.length} 座 · 一级 ${tiers[1] || 0} · 二级 ${tiers[2] || 0}`;
   factionEl.querySelectorAll("button[data-faction]").forEach((btn) => {
     const f = btn.dataset.faction;
     const b = btn.querySelector("b");

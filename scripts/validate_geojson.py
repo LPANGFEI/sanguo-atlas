@@ -98,8 +98,8 @@ CANONICAL_FILES = {"sites.geojson", "tombs.geojson"}
 
 CANDIDATE_DIR = Path("data/candidates")
 
-# README 当前数字锚点：『当前 N 条，一级 A、二级 B、三级 C』
-README_ANCHOR = re.compile(r"当前 (\d+) 条，一级 (\d+)、二级 (\d+)、三级 (\d+)")
+# README 当前数字锚点：『当前 N 条，一级 A、二级 B』（2026-12-20 起只收一级/二级）
+README_ANCHOR = re.compile(r"当前 (\d+) 条，一级 (\d+)、二级 (\d+)")
 
 
 # ---------------------------------------------------------------------------
@@ -201,8 +201,8 @@ def validate_identity(p: dict, where: str, report: Report) -> bool:
         )
 
     tier = p.get("tier")
-    if isinstance(tier, bool) or not isinstance(tier, int) or tier not in (1, 2, 3):
-        report.error(where, f"tier 应为整数 1/2/3，实际为 {tier!r}")
+    if isinstance(tier, bool) or not isinstance(tier, int) or tier not in (1, 2):
+        report.error(where, f"tier 应为整数 1/2（三级不再收录），实际为 {tier!r}")
 
     check_string_list(p.get("aliases"), "aliases", where, report)
 
@@ -580,6 +580,8 @@ def validate_candidates_file(path: Path, report: Report) -> None:
             or tier_hint not in (1, 2, 3)
         ):
             report.error(where, f"tier_hint 应为 1/2/3，实际为 {tier_hint!r}")
+        elif status == "待核实" and tier_hint == 3:
+            report.error(where, "待核实候选的 tier_hint 不得为 3（2026-12-20 起三级不再收录）")
 
         if status == "已入库":
             site_id = row.get("site_id")
@@ -646,17 +648,17 @@ def check_readme(report: Report) -> None:
     if not match:
         report.error(
             "README.md",
-            "缺少『当前 N 条，一级 A、二级 B、三级 C』数字锚点，无法做一致性校验",
+            "缺少『当前 N 条，一级 A、二级 B』数字锚点，无法做一致性校验",
         )
         return
     claimed = tuple(int(g) for g in match.groups())
     total, tiers = canonical_stats(report)
-    actual = (total, tiers.get(1, 0), tiers.get(2, 0), tiers.get(3, 0))
+    actual = (total, tiers.get(1, 0), tiers.get(2, 0))
     if claimed != actual:
         report.error(
             "README.md",
             f"当前数字漂移：README 写 {claimed}，实际 {actual}；应改为"
-            f"『当前 {actual[0]} 条，一级 {actual[1]}、二级 {actual[2]}、三级 {actual[3]}』",
+            f"『当前 {actual[0]} 条，一级 {actual[1]}、二级 {actual[2]}』",
         )
 
 
@@ -667,7 +669,6 @@ def print_status_section(report: Report) -> None:
         tier_line = (
             f"一级 {stats['tiers'].get(1, 0)}"
             f"｜二级 {stats['tiers'].get(2, 0)}"
-            f"｜三级 {stats['tiers'].get(3, 0)}"
         )
         mark = "" if base in CANONICAL_FILES else "（示例，不计入合计）"
         print(f"  {base:<22}{stats['count']:>3} 条｜{tier_line}{mark}")
@@ -675,7 +676,7 @@ def print_status_section(report: Report) -> None:
     total, tiers = canonical_stats(report)
     print(
         f"  正式数据合计      {total:>3} 条｜一级 {tiers.get(1, 0)}"
-        f"｜二级 {tiers.get(2, 0)}｜三级 {tiers.get(3, 0)}"
+        f"｜二级 {tiers.get(2, 0)}"
     )
 
     coords: Counter = Counter()

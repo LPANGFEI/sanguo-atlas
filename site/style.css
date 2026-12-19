@@ -7,7 +7,6 @@
   --accent: #8b2500;
   --t1: #b3261e;
   --t2: #c26a12;
-  --t3: #7a7a6d;
   --wei: #3c5673;
   --shu: #a33a2b;
   --wu: #3f6b55;
@@ -189,7 +188,6 @@ body.theme-tombs .leaflet-tile-pane {
 }
 .dot.t1 { background: var(--t1); }
 .dot.t2 { background: var(--t2); }
-.dot.t3 { background: var(--t3); }
 .dot.wei { background: var(--wei); }
 .dot.shu { background: var(--shu); }
 .dot.wu { background: var(--wu); }
@@ -267,7 +265,6 @@ body.theme-tombs .leaflet-tile-pane {
 }
 .badge.tier1 { background: #f3d9d6; color: var(--t1); }
 .badge.tier2 { background: #f5e4cd; color: var(--t2); }
-.badge.tier3 { background: #e3e3dc; color: var(--t3); }
 .badge.approx { background: transparent; border: 1px dashed var(--ink-soft); color: var(--ink-soft); }
 .approx-tag { font-size: 11px; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: 3px; padding: 0 4px; white-space: nowrap; }
 
