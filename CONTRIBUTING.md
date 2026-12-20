@@ -34,7 +34,7 @@
 ```bash
 node scripts/visual/run.mjs              # 截图并与基线对比（首次运行自动建基线）
 node scripts/visual/run.mjs --seed       # 看过 diff 图、确认是有意改版后，更新基线
-node scripts/visual/run.mjs --page home  # 只跑某一页
+node scripts/visual/run.mjs --page home-desktop  # 只跑某一页（页面名见 .visual-check.json，按视口拆为 -desktop / -mobile）
 ```
 
 功能自检（分省筛选 / 主题计数口径 / URL 同步 / `#tombs` 正交 / 地图缩放，44 条 CDP 断言）：
