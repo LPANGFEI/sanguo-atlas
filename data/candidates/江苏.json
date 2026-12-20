@@ -15,7 +15,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "js-nanjing-dingfengmu",
-      "origin": "docs/06 §四.18"
+      "origin": "docs/06 §四.18",
+      "note": "2026-12-20 WGS-84 再筛查无新点位，维持无法核实"
     },
     {
       "name": "张昭家族墓",

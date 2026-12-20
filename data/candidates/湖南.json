@@ -7,7 +7,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "hn-yueyang-lusumu",
-      "origin": "docs/06 §四.15"
+      "origin": "docs/06 §四.15",
+      "note": "2026-12-20 WGS-84 再筛查无新点位，维持无法核实"
     },
     {
       "name": "小乔墓",
