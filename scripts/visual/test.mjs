@@ -2,8 +2,9 @@
 // 站点功能自检（无头 Chrome CDP 断言）：分省筛选、主题计数口径、URL 同步、#tombs 正交共存、地图缩放。
 // 自带本地离线镜像（复用 mirror.mjs）；用法：node scripts/visual/test.mjs
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
-import { ROOT, PORT, ensureVendor, buildMirror, createMirrorServer, findChrome } from "./mirror.mjs";
+import { ROOT, ensureVendor, buildMirror, createMirrorServer, findChrome } from "./mirror.mjs";
 
 const CHROME = findChrome();
 if (!CHROME) {
@@ -11,7 +12,6 @@ if (!CHROME) {
   process.exit(1);
 }
 const CDP_PORT = 9341;
-const BASE = `http://127.0.0.1:${PORT}/index.html`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 function check(name, cond, detail = "") {
@@ -19,10 +19,31 @@ function check(name, cond, detail = "") {
   console.log((cond ? "PASS" : "FAIL") + " " + name + (detail ? "  [" + detail + "]" : ""));
 }
 
+const readFeatures = (file) =>
+  (JSON.parse(fs.readFileSync(path.join(ROOT, "data", file), "utf8")).features || [])
+    .filter((f) => f.geometry && f.geometry.type === "Point");
+const siteFeatures = readFeatures("sites.geojson");
+const tombFeatures = readFeatures("tombs.geojson");
+const allData = [...siteFeatures, ...tombFeatures];
+const TOTAL = allData.length;
+const TOMB_TOTAL = tombFeatures.length;
+const provCount = (name) => allData.filter((f) => f.properties.province === name).length;
+const tombProvCount = (name) => tombFeatures.filter((f) => f.properties.province === name).length;
+const provinceNames = new Set(allData.map((f) => f.properties.province).filter(Boolean));
+const tombProvinces = new Set(tombFeatures.map((f) => f.properties.province).filter(Boolean));
+const topProvince = [...provinceNames]
+  .map((n) => [n, provCount(n)])
+  .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "zh"))[0];
+const henanTotal = provCount("河南省");
+const sichuanTotal = provCount("四川省");
+const hubeiTotal = provCount("湖北省");
+const henanTombTotal = tombProvCount("河南省");
+
 await ensureVendor();
 buildMirror();
 const server = createMirrorServer();
-await new Promise((res) => server.listen(PORT, "127.0.0.1", res));
+await new Promise((res) => server.listen(0, "127.0.0.1", res));
+const BASE = `http://127.0.0.1:${server.address().port}/index.html`;
 
 const proc = spawn(CHROME, [
   "--headless=new", "--disable-gpu", "--hide-scrollbars",
@@ -92,17 +113,25 @@ try {
   const s1 = await ev(`(() => {
     const el = document.getElementById("province-filter");
     const opts = [...el.options].map(o => [o.value, o.textContent]);
-    return { opts, value: el.value, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length, total: allFeatures.length, stats: document.getElementById("stats").textContent };
+    return { opts, value: el.value, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length, stats: document.getElementById("stats").textContent };
   })()`);
-  check("options count = 1+18", s1.opts.length === 19, String(s1.opts.length));
+  check(`options count = 1+${provinceNames.size}`, s1.opts.length === provinceNames.size + 1, String(s1.opts.length));
   check("first option 全部省份", s1.opts[0][0] === "" && s1.opts[0][1] === "全部省份", s1.opts[0][1]);
-  check("second option 河南省 (29)", s1.opts[1][0] === "河南省" && s1.opts[1][1] === "河南省 (29)", s1.opts[1][1]);
-  check("四川 label 22 in all mode", s1.opts.some((o) => o[0] === "四川省" && o[1] === "四川省 (22)"));
+  check(
+    `second option ${topProvince[0]} (${topProvince[1]})`,
+    s1.opts[1][0] === topProvince[0] && s1.opts[1][1] === `${topProvince[0]} (${topProvince[1]})`,
+    s1.opts[1][1]
+  );
+  check(
+    `四川 label ${sichuanTotal} in all mode`,
+    s1.opts.some((o) => o[0] === "四川省" && o[1] === `四川省 (${sichuanTotal})`),
+    String(s1.opts.find((o) => o[0] === "四川省")?.[1])
+  );
   const counts = s1.opts.slice(1).map((o) => Number(o[1].match(/\((\d+)\)$/)[1]));
   check("options sorted count desc", counts.every((n, i) => i === 0 || counts[i - 1] >= n), counts.join(","));
-  check("initial meta", s1.meta === `显示 ${s1.total} / ${s1.total} 个点位`, s1.meta);
-  check("initial list 146", s1.li === 146, String(s1.li));
-  check("initial stats", s1.stats === "v0.2 · 146 个点位 · 数据持续核实中", s1.stats);
+  check("initial meta", s1.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, s1.meta);
+  check(`initial list = ${TOTAL}`, s1.li === TOTAL, String(s1.li));
+  check("initial stats", s1.stats === `v0.2 · ${TOTAL} 个点位 · 数据持续核实中`, s1.stats);
 
   // 2. select 河南省
   const s2 = await ev(`(() => {
@@ -123,11 +152,11 @@ try {
     };
   })()`);
   check("url ?province=河南省", s2.param === "河南省", String(s2.param));
-  check("meta 河南省 29/29", s2.meta === `河南省 · 显示 ${s2.provinceTotal} / ${s2.provinceTotal} 个点位`, s2.meta);
-  check("provinceTotal 29", s2.provinceTotal === 29, String(s2.provinceTotal));
-  check("list = 29", s2.li === 29, String(s2.li));
-  check("visible = 29 all 河南", s2.visible === 29 && s2.allInProvince, String(s2.visible));
-  check("markers on map = 29", s2.markersOnMap === 29, String(s2.markersOnMap));
+  check(`meta 河南省 ${henanTotal}/${henanTotal}`, s2.meta === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位`, s2.meta);
+  check(`provinceTotal ${henanTotal}`, s2.provinceTotal === henanTotal, String(s2.provinceTotal));
+  check(`list = ${henanTotal}`, s2.li === henanTotal, String(s2.li));
+  check(`visible = ${henanTotal} all 河南`, s2.visible === henanTotal && s2.allInProvince, String(s2.visible));
+  check(`markers on map = ${henanTotal}`, s2.markersOnMap === henanTotal, String(s2.markersOnMap));
   check(
     "map fitted to 河南",
     s2.bounds[0] > 28 && s2.bounds[0] < 33 && s2.bounds[2] > 35 && s2.bounds[2] < 40 &&
@@ -144,9 +173,10 @@ try {
     cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true }));
     return { meta, li };
   })()`);
+  const m3 = s3.meta.match(/^河南省 · 显示 (\d+) \/ (\d+) 个点位$/);
   check(
-    "tier1 off keeps 河南 prefix & /29",
-    /^河南省 · 显示 (\d+) \/ 29 个点位$/.test(s3.meta) && Number(s3.meta.match(/显示 (\d+) \/ 29/)[1]) === s3.li && s3.li < 29 && s3.li > 0,
+    `tier1 off keeps 河南 prefix & /${henanTotal}`,
+    !!m3 && Number(m3[2]) === henanTotal && Number(m3[1]) === s3.li && s3.li < henanTotal && s3.li > 0,
     `${s3.meta} li=${s3.li}`
   );
 
@@ -155,12 +185,12 @@ try {
   await sleep(500);
   await waitReady();
   const s4 = await ev(`({ value: document.getElementById("province-filter").value, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length })`);
-  check("reload keeps 河南", s4.value === "河南省" && s4.meta.startsWith("河南省 · ") && s4.li === 29, `${s4.value} | ${s4.meta} | ${s4.li}`);
+  check("reload keeps 河南", s4.value === "河南省" && s4.meta.startsWith("河南省 · ") && s4.li === henanTotal, `${s4.value} | ${s4.meta} | ${s4.li}`);
 
   // 5. invalid province
   await nav(BASE + "?province=" + encodeURIComponent("火星省"));
   const s5 = await ev(`({ value: document.getElementById("province-filter").value, meta: document.getElementById("list-meta").textContent, param: new URLSearchParams(location.search).get("province"), li: document.querySelectorAll("#site-list li[data-id]").length })`);
-  check("invalid province falls back", s5.value === "" && s5.meta === "显示 146 / 146 个点位" && s5.li === 146, `${s5.value}|${s5.meta}|li=${s5.li}`);
+  check("invalid province falls back", s5.value === "" && s5.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && s5.li === TOTAL, `${s5.value}|${s5.meta}|li=${s5.li}`);
   check("invalid param stripped from URL", s5.param === null, String(s5.param));
 
   // 6. ?province=河南#tombs — 主题计数口径：下拉计数、阵营按钮、主题头、topbar 统计
@@ -205,7 +235,7 @@ try {
   check("tombs+河南 theme on & province kept", s6.theme && s6.value === "河南省", `${s6.theme}|${s6.value}`);
   check("tombs+河南 list-meta", s6.meta === `河南省 · 显示 ${s6.tombInProvince} / ${s6.tombInProvince} 座名人墓`, s6.meta);
   check("tombs+河南 list count", s6.li === s6.tombInProvince && s6.tombInProvince > 0, `li=${s6.li} tombInProvince=${s6.tombInProvince}`);
-  check("tombs mode province labels = tomb counts, desc, 11 kept", s6.optsMatch, s6.optSample.join(" | "));
+  check(`tombs mode province labels = tomb counts, desc, ${tombProvinces.size} kept`, s6.optsMatch, s6.optSample.join(" | "));
   check("tombs+河南 faction chips scoped", JSON.stringify(s6.chips) === JSON.stringify(s6.expChips), JSON.stringify(s6.chips));
   check("tombs+河南 theme-meta scoped with prefix", s6.themeMeta === s6.expMeta, s6.themeMeta);
   check("tombs+河南 topbar stats scoped", s6.stats === s6.expStats, s6.stats);
@@ -235,7 +265,16 @@ try {
   const s8 = await ev(`(() => {
     const el = document.getElementById("province-filter");
     el.value = ""; el.dispatchEvent(new Event("change", { bubbles: true }));
-    const tombTotal = allFeatures.filter(it => it.isTomb).length;
+    const tombs = allFeatures.filter(it => it.isTomb);
+    const tombTotal = tombs.length;
+    const fc = { wei: 0, shu: 0, wu: 0, other: 0 };
+    const tiers = { 1: 0, 2: 0 };
+    tombs.forEach(it => {
+      const p = it.feature.properties;
+      fc[factionOf(p)] += 1;
+      const t = Number(p.tier) || 2;
+      tiers[t] = (tiers[t] || 0) + 1;
+    });
     const b = map.getBounds();
     const chips = {};
     document.querySelectorAll("#faction-filter button").forEach(btn => { chips[btn.dataset.faction] = btn.querySelector("b").textContent; });
@@ -244,17 +283,20 @@ try {
       param: new URLSearchParams(location.search).get("province"),
       meta: document.getElementById("list-meta").textContent, tombTotal,
       themeMeta: document.getElementById("theme-meta").textContent,
+      expThemeMeta: tombTotal + " 座 · 一级 " + (tiers[1] || 0) + " · 二级 " + (tiers[2] || 0),
       stats: document.getElementById("stats").textContent,
-      chips, hnLabel: hn && hn.textContent,
+      expStats: "名人墓 " + tombTotal + " 座 · 魏 " + fc.wei + " / 蜀 " + fc.shu + " / 吴 " + fc.wu,
+      chips, expChips: { all: String(tombTotal), wei: String(fc.wei), shu: String(fc.shu), wu: String(fc.wu), other: String(fc.other) },
+      hnLabel: hn && hn.textContent,
       bounds: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()],
     };
   })()`);
   check("back to all in tombs: param removed", s8.param === null, String(s8.param));
-  check("back to all in tombs list-meta", s8.meta === `显示 ${s8.tombTotal} / ${s8.tombTotal} 座名人墓`, s8.meta);
-  check("back to all in tombs theme-meta national", s8.themeMeta === "35 座 · 一级 17 · 二级 18", s8.themeMeta);
-  check("back to all in tombs chips national", s8.chips.all === "35" && s8.chips.wei === "9" && s8.chips.shu === "11" && s8.chips.wu === "6" && s8.chips.other === "9", JSON.stringify(s8.chips));
-  check("back to all in tombs stats national", s8.stats === "名人墓 35 座 · 魏 9 / 蜀 11 / 吴 6", s8.stats);
-  check("labels remain tomb-scoped in tombs mode", s8.hnLabel === "河南省 (10)", String(s8.hnLabel));
+  check("back to all in tombs list-meta", s8.meta === `显示 ${TOMB_TOTAL} / ${TOMB_TOTAL} 座名人墓`, s8.meta);
+  check("back to all in tombs theme-meta national", s8.themeMeta === s8.expThemeMeta, `${s8.themeMeta} vs ${s8.expThemeMeta}`);
+  check("back to all in tombs chips national", JSON.stringify(s8.chips) === JSON.stringify(s8.expChips), JSON.stringify(s8.chips));
+  check("back to all in tombs stats national", s8.stats === s8.expStats, s8.stats);
+  check("labels remain tomb-scoped in tombs mode", s8.hnLabel === `河南省 (${henanTombTotal})`, String(s8.hnLabel));
   check("back to all fits national", s8.bounds[0] < 30 && s8.bounds[0] > 10 && s8.bounds[2] > 38 && s8.bounds[2] < 52 && s8.bounds[1] < 105 && s8.bounds[1] > 80 && s8.bounds[3] > 118 && s8.bounds[3] < 145, s8.bounds.map((n) => n.toFixed(1)).join(","));
 
   // 9. leave tombs view → labels revert to all-mode counts, selection kept
@@ -274,9 +316,9 @@ try {
     }, 300));
   })()`);
   check("leave tombs: theme off & province kept", !s9.theme && s9.value === "四川省", `${s9.theme}|${s9.value}`);
-  check("leave tombs: labels back to all counts", s9.sichuanLabel === "四川省 (22)", String(s9.sichuanLabel));
-  check("leave tombs: list-meta 四川 22/22", s9.meta === "四川省 · 显示 22 / 22 个点位", s9.meta);
-  check("leave tombs: stats back to all mode", s9.stats === "v0.2 · 146 个点位 · 数据持续核实中", s9.stats);
+  check("leave tombs: labels back to all counts", s9.sichuanLabel === `四川省 (${sichuanTotal})`, String(s9.sichuanLabel));
+  check(`leave tombs: list-meta 四川 ${sichuanTotal}/${sichuanTotal}`, s9.meta === `四川省 · 显示 ${sichuanTotal} / ${sichuanTotal} 个点位`, s9.meta);
+  check("leave tombs: stats back to all mode", s9.stats === `v0.2 · ${TOTAL} 个点位 · 数据持续核实中`, s9.stats);
 
   // 10. replaceState no history growth; multiple switches
   await nav(BASE);
@@ -289,8 +331,8 @@ try {
     const meta2 = document.getElementById("list-meta").textContent;
     return { meta1, meta2, hist: [h0, history.length] };
   })()`);
-  check("河南 meta 29", s10.meta1 === "河南省 · 显示 29 / 29 个点位", s10.meta1);
-  check("湖北 meta 15", s10.meta2 === "湖北省 · 显示 15 / 15 个点位", s10.meta2);
+  check(`河南 meta ${henanTotal}`, s10.meta1 === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位`, s10.meta1);
+  check(`湖北 meta ${hubeiTotal}`, s10.meta2 === `湖北省 · 显示 ${hubeiTotal} / ${hubeiTotal} 个点位`, s10.meta2);
   check("replaceState no history growth", s10.hist[0] === s10.hist[1], `${s10.hist[0]}->${s10.hist[1]}`);
 
   const fails = results.filter((r) => !r.ok);
