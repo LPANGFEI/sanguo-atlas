@@ -31,7 +31,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
@@ -46,6 +46,10 @@ if hasattr(sys.stdout, "reconfigure"):
 # ---------------------------------------------------------------------------
 # 规范常量（对应 docs/02、docs/03、docs/00）
 # ---------------------------------------------------------------------------
+
+# updated_at「晚于今天」按中国标准时间（UTC+8）判：GitHub Actions 运行器为 UTC，
+# 北京时间 00:00–08:00 推送当日更新条目时 date.today() 会误判为未来日（--strict 阻断）。
+CST = timezone(timedelta(hours=8))
 
 CATEGORIES = {"遗址", "名城", "陵墓", "祠庙", "博物馆", "名胜", "传说点"}
 
@@ -421,7 +425,7 @@ def validate_meta(p: dict, where: str, report: Report) -> None:
     if not is_blank(updated_at):
         if not valid_date(updated_at):
             report.error(where, f"updated_at “{updated_at}” 不是合法日期 YYYY-MM-DD")
-        elif date.fromisoformat(updated_at) > date.today():
+        elif date.fromisoformat(updated_at) > datetime.now(CST).date():
             report.warn(where, f"updated_at “{updated_at}” 晚于今天")
 
     status = p.get("review_status")
