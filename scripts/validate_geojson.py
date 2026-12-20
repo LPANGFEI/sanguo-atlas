@@ -6,7 +6,8 @@
 1. 逐条执行 docs/03「硬性校验规则」（schema 层，原有检查不变）；
 2. 候选池引用完整性：data/candidates/*.json 的 site_id 必须指向真实条目；
 3. 看板与待办：统计分级/坐标状态/省份覆盖，列出「候选待核实」与
-   「坐标待复核」两份清单，并校验 README 当前数字与实际一致。
+   「坐标待复核」两份清单，并校验 README 当前数字与实际一致；另附 A/B 条目
+   sources.note 引语标记只读统计（docs/03 规则 8，不计错误/警告）。
 
 用法（在仓库根目录执行）：
     py scripts/validate_geojson.py              # 全量验收（CI 与批次收官用）
@@ -92,6 +93,7 @@ COORD_TOLERANCE = 0.01
 
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+QUOTE_MARK_PATTERN = re.compile(r"[「『“]")
 
 # 正式数据文件（统计与待办只看这两个；示例文件不计入）
 CANONICAL_FILES = {"sites.geojson", "tombs.geojson"}
@@ -121,6 +123,7 @@ class Report:
         self.candidate_by_province: dict[str, Counter] = {}
         self.candidates_pending: list[tuple[str, str, str]] = []
         self.linked_ids: dict[str, str] = {}
+        self.ab_missing: list[str] = []
 
     def error(self, where: str, message: str) -> None:
         self.errors.append(f"{where}: {message}")
@@ -495,6 +498,8 @@ def validate_file(path: Path, report: Report) -> None:
         "coords": Counter(),
         "reviews": Counter(),
         "provinces": Counter(),
+        "ab_total": 0,
+        "ab_quoted": 0,
     }
     for index, feature in enumerate(features):
         validate_feature(feature, rel, index, report)
@@ -510,6 +515,21 @@ def validate_file(path: Path, report: Report) -> None:
         review = props.get("review_status")
         stats["reviews"][review if isinstance(review, str) and review else "<未填写>"] += 1
         stats["provinces"][str(props.get("province") or "<缺失>")] += 1
+        if path.name in CANONICAL_FILES and props.get("evidence_level") in TIER1_EVIDENCE_LEVELS:
+            stats["ab_total"] += 1
+            sources = props.get("sources")
+            quoted = isinstance(sources, list) and any(
+                isinstance(item, dict)
+                and isinstance(item.get("note"), str)
+                and QUOTE_MARK_PATTERN.search(item["note"])
+                for item in sources
+            )
+            if quoted:
+                stats["ab_quoted"] += 1
+            else:
+                report.ab_missing.append(
+                    f"{props.get('name') or '?'}（{props.get('id') or '?'}）"
+                )
         if path.name in CANONICAL_FILES and coord == "待复核":
             report.pending_coords.append(
                 (
@@ -693,6 +713,23 @@ def print_status_section(report: Report) -> None:
     )
     review_line = "｜".join(f"{k} {v}" for k, v in reviews.most_common())
     print(f"  内容审校：{review_line}")
+    ab_total = sum(
+        stats["ab_total"]
+        for name, stats in report.file_stats.items()
+        if Path(name).name in CANONICAL_FILES
+    )
+    ab_quoted = sum(
+        stats["ab_quoted"]
+        for name, stats in report.file_stats.items()
+        if Path(name).name in CANONICAL_FILES
+    )
+    ab_line = (
+        f"  A/B 引语标记：{ab_quoted}/{ab_total} 含（缺 {ab_total - ab_quoted}；"
+        "只读统计，非校验门槛）"
+    )
+    if report.ab_missing:
+        ab_line += "｜缺：" + "、".join(report.ab_missing)
+    print(ab_line)
     if provinces:
         prov_line = "、".join(f"{p}{n}" for p, n in provinces.most_common())
         print(f"  省份覆盖（条）：{prov_line}")
