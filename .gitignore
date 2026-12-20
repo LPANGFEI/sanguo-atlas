@@ -16,6 +16,7 @@ __pycache__/
 # 本地数据导出 / 临时文件
 *.tmp
 *.log
+.tmp/
 
 # 站点部署产物（pages.yml 打包时从 data/ 复制）
 site/data/

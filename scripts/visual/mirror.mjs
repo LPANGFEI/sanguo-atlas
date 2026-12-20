@@ -36,9 +36,16 @@ const TYPES = {
 export function findChrome() {
   return [
     process.env.CHROME_BIN,
+    // Windows
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    // Linux（GitHub Actions ubuntu-latest 等）
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/microsoft-edge",
   ].filter(Boolean).find((p) => fs.existsSync(p));
 }
 

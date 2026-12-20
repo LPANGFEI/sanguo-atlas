@@ -2,15 +2,20 @@
 # -*- coding: utf-8 -*-
 """《三国遗迹舆图》数据校验器 —— 门槛 + 看板二合一。
 
-只依赖 Python 3 标准库。实现三件事：
+只依赖 Python 3 标准库。实现五件事：
 1. 逐条执行 docs/03「硬性校验规则」（schema 层，原有检查不变）；
-2. 候选池引用完整性：data/candidates/*.json 的 site_id 必须指向真实条目；
-3. 看板与待办：统计分级/坐标状态/省份覆盖，列出「候选待核实」与
-   「坐标待复核」两份清单，并校验 README 当前数字与实际一致；另附 A/B 条目
-   sources.note 引语标记只读统计（docs/03 规则 8，不计错误/警告）。
+2. honors 收录门槛：正式数据（sites / tombs）每条至少含一个达标身份（全国重点 / 省级
+   文物保护单位、国家一级博物馆、港澳台视同省保古迹，2026-12-20 口径，见 docs/02）；
+3. 候选池引用完整性：site_id 回链、已入库 tier_hint 必须等于正式条目 tier、跨账本重名
+   （忽略「放弃」留档行后，同名活跃行仍跨省出现才报 ERROR）；
+4. 看板与待办：统计分级/坐标状态/省份覆盖，列出「候选待核实」与「坐标待复核」两份清单，
+   并附 A/B 条目 sources.note 引语标记只读统计（docs/03 规则 8，不计错误/警告）；
+5. 文档与导出同步：README 多处数字锚点（当前条数与分级、名人墓座数、目录树分文件条数）
+   全量校验并打印一致性结论；data/sites.csv、data/tombs.csv 按 scripts/export_csv.py
+   的 COLUMNS/cell 规则复算比对。CHANGELOG 属历史记录，不做硬校验。
 
 用法（在仓库根目录执行）：
-    py scripts/validate_geojson.py              # 全量验收（CI 与批次收官用）
+    py scripts/validate_geojson.py              # 全量验收（CI 与批次收官用，CI/pre-push 加 --strict）
     py scripts/validate_geojson.py a.geojson    # 仅校验指定文件（schema 层）
     py scripts/validate_geojson.py --strict     # 警告也视为失败
 
@@ -20,6 +25,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import subprocess
@@ -27,6 +33,11 @@ import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+from export_csv import COLUMNS as CSV_COLUMNS, cell as csv_cell  # noqa: E402
 
 # Windows 控制台默认 GBK 编码不了「✓」，替换为 ? 而不是抛异常导致退出码失真
 if hasattr(sys.stdout, "reconfigure"):
@@ -66,6 +77,11 @@ TIER1_HONOR_KEYWORDS = (
     "省级文物保护单位",
     "省文物保护单位",
     "自治区文物保护单位",
+    "直辖市文物保护单位",
+    "上海市文物保护单位",
+    "重庆市文物保护单位",
+    "北京市文物保护单位",
+    "天津市文物保护单位",
 )
 
 REQUIRED_PROPS = (
@@ -97,11 +113,37 @@ QUOTE_MARK_PATTERN = re.compile(r"[「『“]")
 
 # 正式数据文件（统计与待办只看这两个；示例文件不计入）
 CANONICAL_FILES = {"sites.geojson", "tombs.geojson"}
+CSV_STEMS = ("sites", "tombs")
+
+# 收录门槛达标身份（docs/02 §一、§七；2026-12-20 港澳台视同省保）：honors 只要命中任一关键词
+# 即算达标；honors 同时含市县级历史荣誉（如「益阳市文物保护单位」）不违规。
+QUALIFYING_HONOR_KEYWORDS = (
+    "全国重点文物保护单位",
+    "省文物保护单位",
+    "自治区文物保护单位",
+    "直辖市文物保护单位",
+    "北京市文物保护单位",
+    "天津市文物保护单位",
+    "上海市文物保护单位",
+    "重庆市文物保护单位",
+    "国家一级博物馆",
+    "国定古迹",
+    "直辖市定古迹",
+    "法定古迹",
+    "被评定的不动产",
+)
+
+# 活跃候选状态：跨账本重名只对这两类报 ERROR，「放弃」留档行不参与判断
+ACTIVE_CANDIDATE_STATUSES = ("待核实", "已入库")
 
 CANDIDATE_DIR = Path("data/candidates")
 
 # README 当前数字锚点：『当前 N 条，一级 A、二级 B』（2026-12-20 起只收一级/二级）
 README_ANCHOR = re.compile(r"当前 (\d+) 条，一级 (\d+)、二级 (\d+)")
+# README 其余可机读数字：名人墓主题座数 + 目录树分文件条数
+README_GRAVES_ANCHOR = re.compile(r"「三国名人墓」[^\n]*?(\d+) 座墓")
+README_SITES_ANCHOR = re.compile(r"sites\.geojson\s+#[^\n（]*（(\d+) 条）")
+README_TOMBS_ANCHOR = re.compile(r"tombs\.geojson\s+#[^\n（]*（(\d+) 条）")
 
 
 # ---------------------------------------------------------------------------
@@ -124,6 +166,9 @@ class Report:
         self.candidates_pending: list[tuple[str, str, str]] = []
         self.linked_ids: dict[str, str] = {}
         self.ab_missing: list[str] = []
+        self.id_tiers: dict[str, object] = {}
+        self.candidate_entries: dict[str, list[tuple[str, str]]] = {}
+        self.readme_summary: str = ""
 
     def error(self, where: str, message: str) -> None:
         self.errors.append(f"{where}: {message}")
@@ -510,6 +555,30 @@ def validate_file(path: Path, report: Report) -> None:
         tier = props.get("tier")
         if isinstance(tier, int) and not isinstance(tier, bool):
             stats["tiers"][tier] += 1
+        if path.name in CANONICAL_FILES:
+            site_id = props.get("id")
+            if (
+                isinstance(site_id, str)
+                and site_id.strip()
+                and isinstance(tier, int)
+                and not isinstance(tier, bool)
+            ):
+                report.id_tiers[site_id] = tier
+            honors = props.get("honors")
+            honor_texts = (
+                [h for h in honors if isinstance(h, str)] if isinstance(honors, list) else []
+            )
+            if not any(
+                keyword in h for h in honor_texts for keyword in QUALIFYING_HONOR_KEYWORDS
+            ):
+                where = f"{rel} features[{index}]"
+                if isinstance(site_id, str) and site_id.strip():
+                    where += f" ({site_id})"
+                report.error(
+                    where,
+                    "honors 不含达标身份（全国重点/省级文物保护单位、国家一级博物馆或"
+                    f"港澳台视同省保古迹，docs/02 §一 §七）；实际 honors={honors!r}",
+                )
         coord = props.get("coord_status")
         stats["coords"][coord if isinstance(coord, str) and coord else "<缺失>"] += 1
         review = props.get("review_status")
@@ -592,6 +661,8 @@ def validate_candidates_file(path: Path, report: Report) -> None:
             continue
         report.candidate_counter[status] += 1
         prov_counter[status] += 1
+        if not is_blank(name):
+            report.candidate_entries.setdefault(str(name), []).append((province, status))
 
         tier_hint = row.get("tier_hint")
         if tier_hint is not None and (
@@ -616,6 +687,17 @@ def validate_candidates_file(path: Path, report: Report) -> None:
                 )
             else:
                 report.linked_ids[site_id] = str(name)
+            actual_tier = report.id_tiers.get(site_id) if isinstance(site_id, str) else None
+            if tier_hint is None:
+                report.error(
+                    where, f"已入库候选缺少 tier_hint（对应条目 tier={actual_tier}）"
+                )
+            elif actual_tier is not None and tier_hint != actual_tier:
+                report.error(
+                    where,
+                    f"已入库候选 tier_hint={tier_hint} 与正式条目 “{site_id}” 的"
+                    f" tier={actual_tier} 不一致",
+                )
         elif status == "待核实":
             report.candidates_pending.append(
                 (province, str(name or "?"), str(row.get("loc") or ""))
@@ -643,6 +725,81 @@ def check_nearby_refs(report: Report) -> None:
             report.warn(where, f"nearby 引用了不存在的 id “{target}”")
 
 
+def check_cross_ledger_duplicates(report: Report) -> None:
+    """跨账本重名口径（2026-12-20 拍板）：忽略「放弃」留档行后，同名候选仍出现在
+    ≥2 个省的账本（待核实 / 已入库 活跃行）→ ERROR；放弃留档行不参与判断。
+    例：山阳故城 山东「放弃」留档 vs 河南「已入库」不报错（同名胜迹，非重复库存）。
+    「全国.json」与其他省账本同等参与判断。
+    """
+    for name, entries in sorted(report.candidate_entries.items()):
+        active_provinces = sorted(
+            {prov for prov, status in entries if status in ACTIVE_CANDIDATE_STATUSES}
+        )
+        if len(active_provinces) < 2:
+            continue
+        detail = "、".join(f"{prov}·{status}" for prov, status in entries)
+        report.error(
+            f"{CANDIDATE_DIR} ({name})",
+            f"跨账本同名候选出现在多个省账本的活跃行（{detail}）；"
+            "同名活跃候选只应保留在一省账本",
+        )
+
+
+def check_csv_sync(report: Report) -> None:
+    """data/<stem>.csv 必须与 GeoJSON 按 scripts/export_csv.py 的 COLUMNS/cell 规则导出一致。"""
+    for stem in CSV_STEMS:
+        src = Path("data") / f"{stem}.geojson"
+        dst = Path("data") / f"{stem}.csv"
+        if not src.is_file():
+            report.error(str(src), "缺少 GeoJSON 源文件，无法校验 CSV 同步")
+            continue
+        if not dst.is_file():
+            report.error(str(dst), "缺少 CSV 文件（运行 scripts/export_csv.py 重新导出）")
+            continue
+        try:
+            raw = json.loads(src.read_text(encoding="utf-8"))
+            features = raw.get("features") if isinstance(raw, dict) else None
+            with dst.open(encoding="utf-8", newline="") as fh:
+                rows = list(csv.reader(fh))
+        except (OSError, ValueError, AttributeError) as exc:
+            report.error(str(dst), f"无法读取比对：{exc}")
+            continue
+        if not isinstance(features, list):
+            report.error(str(src), "features 不是数组，无法校验 CSV 同步")
+            continue
+        expected = [list(CSV_COLUMNS)]
+        for feature in features:
+            props = feature.get("properties") if isinstance(feature, dict) else None
+            props = props if isinstance(props, dict) else {}
+            expected.append([csv_cell(props.get(col)) for col in CSV_COLUMNS])
+        if rows == expected:
+            continue
+        report.error(
+            str(dst),
+            f"与 {src} 导出结果不一致（{csv_diff_summary(rows, expected)}）；"
+            "运行 scripts/export_csv.py 重新导出",
+        )
+
+
+def csv_diff_summary(rows: list[list[str]], expected: list[list[str]]) -> str:
+    if not rows:
+        return "CSV 为空"
+    if rows[0] != expected[0]:
+        return "表头列与 scripts/export_csv.py 的 COLUMNS 不一致"
+    if len(rows) != len(expected):
+        return f"行数不一致：CSV {len(rows) - 1} 行，应为 {len(expected) - 1} 行"
+    for i in range(1, len(expected)):
+        if rows[i] == expected[i]:
+            continue
+        sid = expected[i][0] if expected[i] else "?"
+        if len(rows[i]) != len(expected[i]):
+            return f"第 {i} 条（{sid}）列数 {len(rows[i])}，应为 {len(expected[i])}"
+        for col_idx, (got, want) in enumerate(zip(rows[i], expected[i])):
+            if got != want:
+                return f"第 {i} 条（{sid}）列 {CSV_COLUMNS[col_idx]} 不一致"
+    return "内容不一致"
+
+
 # ---------------------------------------------------------------------------
 # 看板与文档一致性
 # ---------------------------------------------------------------------------
@@ -658,28 +815,91 @@ def canonical_stats(report: Report) -> tuple[int, Counter]:
     return total, tiers
 
 
+def canonical_file_count(report: Report, filename: str) -> int | None:
+    for name, stats in report.file_stats.items():
+        if Path(name).name == filename:
+            return stats["count"]
+    return None
+
+
 def check_readme(report: Report) -> None:
     path = Path("README.md")
     if not path.is_file():
         report.warn("README.md", "文件不存在，跳过数字一致性检查")
+        report.readme_summary = "跳过（README.md 不存在）"
         return
     text = path.read_text(encoding="utf-8")
+    total, tiers = canonical_stats(report)
+    sites_count = canonical_file_count(report, "sites.geojson") or 0
+    tombs_count = canonical_file_count(report, "tombs.geojson") or 0
+    ok = True
+
     match = README_ANCHOR.search(text)
     if not match:
         report.error(
             "README.md",
             "缺少『当前 N 条，一级 A、二级 B』数字锚点，无法做一致性校验",
         )
-        return
-    claimed = tuple(int(g) for g in match.groups())
-    total, tiers = canonical_stats(report)
-    actual = (total, tiers.get(1, 0), tiers.get(2, 0))
-    if claimed != actual:
-        report.error(
-            "README.md",
-            f"当前数字漂移：README 写 {claimed}，实际 {actual}；应改为"
-            f"『当前 {actual[0]} 条，一级 {actual[1]}、二级 {actual[2]}』",
+        ok = False
+    else:
+        claimed = tuple(int(g) for g in match.groups())
+        actual = (total, tiers.get(1, 0), tiers.get(2, 0))
+        if claimed != actual:
+            report.error(
+                "README.md",
+                f"当前数字漂移：README 写 {claimed}，实际 {actual}；应改为"
+                f"『当前 {actual[0]} 条，一级 {actual[1]}、二级 {actual[2]}』",
+            )
+            ok = False
+
+    single_checks = (
+        (
+            "名人墓主题",
+            "『「三国名人墓」…N 座墓』",
+            "「三国名人墓」…N 座墓",
+            README_GRAVES_ANCHOR,
+            tombs_count,
+        ),
+        (
+            "目录树 sites",
+            "『sites.geojson …（N 条）』",
+            "sites.geojson …（N 条）",
+            README_SITES_ANCHOR,
+            sites_count,
+        ),
+        (
+            "目录树 tombs",
+            "『tombs.geojson …（N 条）』",
+            "tombs.geojson …（N 条）",
+            README_TOMBS_ANCHOR,
+            tombs_count,
+        ),
+    )
+    for label, anchor_desc, short_desc, pattern, actual_count in single_checks:
+        found = pattern.search(text)
+        if not found:
+            report.error(
+                "README.md",
+                f"缺少『{anchor_desc}』数字锚点（{label}），无法做一致性校验",
+            )
+            ok = False
+            continue
+        claimed_count = int(found.group(1))
+        if claimed_count != actual_count:
+            report.error(
+                "README.md",
+                f"{label}数字漂移：README 写 {short_desc}={claimed_count}，"
+                f"实际 {actual_count} 条",
+            )
+            ok = False
+
+    if ok:
+        report.readme_summary = (
+            f"一致（当前 {total} 条 / 一级 {tiers.get(1, 0)} / 二级 {tiers.get(2, 0)}；"
+            f"名人墓 {tombs_count} 座；目录树 sites {sites_count} 条、tombs {tombs_count} 条）"
         )
+    else:
+        report.readme_summary = "不一致（详见上方 ERROR）"
 
 
 def print_status_section(report: Report) -> None:
@@ -807,6 +1027,8 @@ def print_status_section(report: Report) -> None:
         "  [人工] 复审 / docs-sync 对账 / 提交推送：脚本不可判定，"
         "以状态卡与用户口令为准"
     )
+    if report.readme_summary:
+        print(f"\nREADME 数字一致性：{report.readme_summary}")
 
 
 def git_worktree_summary() -> tuple[int, int] | None:
@@ -848,12 +1070,21 @@ def collect_files(args: list[str]) -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="校验《三国遗迹舆图》数据（docs/03 硬规则 + 候选池引用 + 看板）"
+        description=(
+            "校验《三国遗迹舆图》数据（docs/03 硬规则 + honors 达标身份 + 候选账本"
+            " site_id/tier_hint/跨账本重名 + CSV 同步 + README 数字锚点）"
+        ),
+        epilog=(
+            "跨账本重名口径：忽略「放弃」留档行后，同名候选仍出现在 ≥2 个省的账本"
+            "（待核实 / 已入库 活跃行）才报 ERROR；放弃留档行不参与判断"
+            "（例：山阳故城 山东放弃留档 vs 河南已入库 不报错）。"
+            "全量模式输出末尾打印 README 数字一致性结论；CHANGELOG 属历史记录不校验。"
+        ),
     )
     parser.add_argument(
-        "files", nargs="*", help="待校验文件；缺省为全量验收（数据 + 候选池 + README）"
+        "files", nargs="*", help="待校验文件；缺省为全量验收（数据 + 候选池 + CSV + README）"
     )
-    parser.add_argument("--strict", action="store_true", help="把警告也视为失败")
+    parser.add_argument("--strict", action="store_true", help="把警告也视为失败（CI 与 pre-push 使用）")
     options = parser.parse_args(argv)
 
     files = collect_files(options.files)
@@ -874,6 +1105,8 @@ def main(argv: list[str] | None = None) -> int:
         for path in candidate_files:
             validate_candidates_file(path, report)
         check_candidate_coverage(report)
+        check_cross_ledger_duplicates(report)
+        check_csv_sync(report)
         check_readme(report)
 
     for message in report.errors:

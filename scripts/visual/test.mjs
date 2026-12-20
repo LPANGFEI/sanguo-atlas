@@ -3,6 +3,7 @@
 // 自带本地离线镜像（复用 mirror.mjs）；用法：node scripts/visual/test.mjs
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { ROOT, ensureVendor, buildMirror, createMirrorServer, findChrome } from "./mirror.mjs";
 
@@ -45,10 +46,12 @@ const server = createMirrorServer();
 await new Promise((res) => server.listen(0, "127.0.0.1", res));
 const BASE = `http://127.0.0.1:${server.address().port}/index.html`;
 
+// Chrome 配置目录放系统临时目录并在结束时清理，避免向 .cache/visual/ 累积 profile
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "sanguo-visual-chrome-"));
 const proc = spawn(CHROME, [
   "--headless=new", "--disable-gpu", "--hide-scrollbars",
   `--remote-debugging-port=${CDP_PORT}`,
-  `--user-data-dir=${path.join(ROOT, ".cache/visual/.chrome-test")}`,
+  `--user-data-dir=${profileDir}`,
   "--window-size=1440,1100", "about:blank",
 ], { stdio: "ignore" });
 
@@ -342,5 +345,9 @@ try {
   proc.kill();
   server.close();
   server.closeAllConnections?.();
+  await sleep(500);
+  try {
+    fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch {}
 }
 process.exitCode = code;

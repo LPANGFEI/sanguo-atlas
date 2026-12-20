@@ -1,10 +1,30 @@
 #!/bin/sh
-# 推送前数据校验：《三国遗迹舆图》schema 硬规则 + 候选引用完整性 + README 数字一致性
-# 由全局 pre-push 调度器（~/.qoder/hooks/git/pre-push）调用。
+# 推送前数据校验（--strict：警告也阻断）：
+# docs/03 schema 硬规则 + honors 达标身份 + 候选引用/tier_hint/跨账本重名 + CSV 同步 + README 数字一致性
+# 由全局 pre-push 调度器（~/.qoder/hooks/git/pre-push）调用，也可在仓库任意目录手动执行。
+# Python 选择顺序：环境变量 PYTHON → python3 → py -3 → python（实际试跑，跳过 Windows 商店占位符）。
+# 解释器命令与参数保存到位置参数 "$@"：同时支持含空格的路径与 "py -3" 这类命令+参数写法。
 
-PY="py"
-if ! command -v py >/dev/null 2>&1; then
-  PY="C:/Users/79962/AppData/Local/Python/bin/python.exe"
+cd "$(dirname "$0")/.." || exit 1
+
+if [ -n "${PYTHON:-}" ]; then
+  if "$PYTHON" -c "import sys" >/dev/null 2>&1; then
+    set -- "$PYTHON"
+  elif $PYTHON -c "import sys" >/dev/null 2>&1; then
+    set -- $PYTHON
+  else
+    echo "pre-push: PYTHON 指定的解释器不可用：$PYTHON" >&2
+    exit 1
+  fi
+elif command -v python3 >/dev/null 2>&1 && python3 -c "import sys" >/dev/null 2>&1; then
+  set -- python3
+elif command -v py >/dev/null 2>&1 && py -3 -c "import sys" >/dev/null 2>&1; then
+  set -- py -3
+elif command -v python >/dev/null 2>&1 && python -c "import sys" >/dev/null 2>&1; then
+  set -- python
+else
+  echo "pre-push: 未找到可用的 Python 3（可设置环境变量 PYTHON 指定解释器）" >&2
+  exit 1
 fi
 
-PYTHONIOENCODING=utf-8 "$PY" scripts/validate_geojson.py
+PYTHONIOENCODING=utf-8 "$@" scripts/validate_geojson.py --strict

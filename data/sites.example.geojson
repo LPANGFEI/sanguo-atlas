@@ -14,8 +14,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          104.047,
-          30.6464
+          104.047028,
+          30.648306
         ]
       },
       "properties": {
@@ -30,8 +30,8 @@
         "city": "成都市",
         "county": "武侯区",
         "address": "武侯祠大街231号",
-        "lat": 30.6464,
-        "lng": 104.047,
+        "lat": 30.648306,
+        "lng": 104.047028,
         "related_people": [
           "诸葛亮",
           "刘备"
@@ -66,11 +66,12 @@
         ],
         "data_sources": [
           "全国重点文物保护单位名录",
-          "《三国志》"
+          "《三国志》",
+          "维基百科（成都武侯祠坐标，WGS-84）"
         ],
-        "updated_at": "2026-12-10",
-        "review_status": "草稿",
-        "coord_status": "待复核",
+        "updated_at": "2026-12-20",
+        "review_status": "已核",
+        "coord_status": "已核",
         "contributors": []
       }
     }

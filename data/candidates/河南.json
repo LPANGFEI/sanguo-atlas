@@ -1,5 +1,5 @@
 {
-  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移；原 docs/06–09 已于 2026-12-20 删除，原文见 git 历史 ead2698，以本文件为准）。status：待核实 / 已入库 / 放弃（重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
   "candidates": [
     {
       "name": "曹操高陵",
@@ -7,7 +7,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hn-anyang-caocaogaoling",
-      "origin": "docs/06 §三.1"
+      "origin": "docs/06 §三.1",
+      "note": "已入库回链（hn-anyang-caocaogaoling，tombs.geojson）；分级字段：tier 1（一级）／A考古实证／原址真迹／全国重点文物保护单位（第七批，2013）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "关林（关羽首级冢）",
@@ -15,7 +16,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hn-luoyang-guanlin",
-      "origin": "docs/06 §三.6"
+      "origin": "docs/06 §三.6",
+      "note": "已入库回链（hn-luoyang-guanlin，tombs.geojson）；分级字段：tier 1（一级）／C方志／原址重建／全国重点文物保护单位（第六批，2006）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "曹丕首阳陵",
@@ -31,7 +33,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hn-luoyang-caoxiumu",
-      "origin": "docs/06 §四.17"
+      "origin": "docs/06 §四.17",
+      "note": "已入库回链（hn-luoyang-caoxiumu，tombs.geojson）；分级字段：tier 1（一级）／A考古实证／原址真迹／全国重点文物保护单位（第五批，2001，邙山陵墓群合并保护）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "司马懿高原陵",
@@ -63,7 +66,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "henan-luoyang-hanweiluoyang",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（henan-luoyang-hanweiluoyang，sites.geojson）；分级字段：tier 1（一级）／A考古实证／原址真迹／全国重点文物保护单位（第一批，1961）、世界文化遗产（丝绸之路，2014）、国家考古遗址公园（2013）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "汉魏许都故城",
@@ -71,7 +75,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "henan-xuchang-xudu",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（henan-xuchang-xudu，sites.geojson）；分级字段：tier 1（一级）／B正史明确／原址真迹／全国重点文物保护单位（第七批，2013）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "受禅台与受禅碑",
@@ -79,7 +84,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "henan-luohe-shoushantai",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（henan-luohe-shoushantai，sites.geojson）；分级字段：tier 1（一级）／A考古实证／原址真迹／全国重点文物保护单位（第五批，2001）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "南阳卧龙岗武侯祠",
@@ -87,7 +93,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hn-nanyang-wolonggang",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（hn-nanyang-wolonggang，sites.geojson）；分级字段：tier 1（一级）／C方志／原址重建／全国重点文物保护单位（第四批，1996）、国家 4A 级旅游景区（2007）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "许昌春秋楼",
@@ -95,7 +102,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-xuchang-chunqiulou",
-      "origin": "docs/07 §四"
+      "origin": "docs/07 §四",
+      "note": "已入库回链（henan-xuchang-chunqiulou，sites.geojson）；分级字段：tier 2（二级）／D地方传说／原址重建／全国重点文物保护单位（第八批，2019，许昌文庙）、国家 4A 级旅游景区（2025）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "许昌灞陵桥（关帝庙）",
@@ -103,7 +111,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "henan-xuchang-balingqiao",
-      "origin": "docs/07 §四"
+      "origin": "docs/07 §四",
+      "note": "已入库回链（henan-xuchang-balingqiao，sites.geojson）；分级字段：tier 1（一级）／C方志／原址重建／全国重点文物保护单位（第七批，2013，许昌关帝庙）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "博望坡遗址",
@@ -146,7 +155,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-luoyang-taixue",
-      "origin": "docs/08 §三.1"
+      "origin": "docs/08 §三.1",
+      "note": "已入库回链（henan-luoyang-taixue，sites.geojson）；分级字段：tier 2（二级）／A考古实证／原址真迹／全国重点文物保护单位（汉魏洛阳故城子项，第一批，1961）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "辟雍碑",
@@ -154,7 +164,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-luoyang-piyongbei",
-      "origin": "docs/08 §三.1"
+      "origin": "docs/08 §三.1",
+      "note": "已入库回链（henan-luoyang-piyongbei，sites.geojson）；分级字段：tier 2（二级）／A考古实证／原址真迹／全国重点文物保护单位（第四批，归入汉魏洛阳故城，1996）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "魏明帝高平陵",
@@ -162,7 +173,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "hn-luoyang-gaopingling",
-      "origin": "docs/08 §三.1"
+      "origin": "docs/08 §三.1",
+      "note": "已入库回链（hn-luoyang-gaopingling，tombs.geojson）；分级字段：tier 2（二级）／B正史明确／原址真迹／全国重点文物保护单位（第七批，2013）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "毓秀台",
@@ -170,7 +182,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-xuchang-yuxiutai",
-      "origin": "docs/08 §三.2"
+      "origin": "docs/08 §三.2",
+      "note": "已入库回链（henan-xuchang-yuxiutai，sites.geojson）；分级字段：tier 2（二级）／C方志／原址真迹／全国重点文物保护单位（汉魏许都故城子项，第七批，2013）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "华佗墓",
@@ -178,7 +191,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "hn-xuchang-huatuomu",
-      "origin": "docs/08 §三.2"
+      "origin": "docs/08 §三.2",
+      "note": "已入库回链（hn-xuchang-huatuomu，tombs.geojson）；分级字段：tier 2（二级）／C方志／原址真迹／河南省文物保护单位（第五批，2008）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "魏文帝庙",
@@ -210,7 +224,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-jiaozuo-shanyang",
-      "origin": "docs/08 §三.3"
+      "origin": "docs/08 §三.3",
+      "note": "已入库回链（henan-jiaozuo-shanyang，sites.geojson）；分级字段：tier 2（二级）／B正史明确／原址真迹／全国重点文物保护单位（第六批，2006）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "司马氏祖茔",
@@ -227,7 +242,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-jiaozuo-simaguli",
-      "origin": "docs/08 §三.3"
+      "origin": "docs/08 §三.3",
+      "note": "已入库回链（henan-jiaozuo-simaguli，sites.geojson）；分级字段：tier 2（二级）／C方志／原址真迹／河南省文物保护单位（第五批，2008）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "黎阳故城遗址",
@@ -235,7 +251,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-hebi-liyang",
-      "origin": "docs/08 §三.4"
+      "origin": "docs/08 §三.4",
+      "note": "已入库回链（henan-hebi-liyang，sites.geojson）；分级字段：tier 2（二级）／B正史明确／原址真迹／全国重点文物保护单位（第八批，2019）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "阮籍啸台与阮籍墓",
@@ -243,7 +260,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "henan-kaifeng-ruanjixiaotai",
-      "origin": "docs/08 §三.4"
+      "origin": "docs/08 §三.4",
+      "note": "已入库回链（henan-kaifeng-ruanjixiaotai，sites.geojson）；分级字段：tier 2（二级）／C方志／原址真迹／河南省文物保护单位（第四批，2006）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "愍帝陵（献帝衣冠冢）",
@@ -355,7 +373,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hn-jiaozuo-chanling",
-      "origin": "docs/08 §五.30"
+      "origin": "docs/08 §五.30",
+      "note": "已入库回链（hn-jiaozuo-chanling，tombs.geojson）；分级字段：tier 1（一级）／B正史明确／原址真迹／全国重点文物保护单位（第七批，2013）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "八龙冢（荀淑墓）",
@@ -469,7 +488,7 @@
     {
       "name": "通许曹植墓",
       "loc": "河南省开封市通许县",
-      "tier_hint": 3,
+      "tier_hint": 2,
       "status": "已入库",
       "origin": "补遗漏审计·豫川省保全查",
       "note": "省保第三批（2000-09-25；序号 191，三国，通许县长智镇后七步村）；归入 tombs；2026-12-19 入库三级（tombs）：C方志；原址真迹；葬地多说出；取长智镇 OSM 节点示意，无法核实；2026-12-20 复审 C1：三级→二级；2026-12-20 WGS-84 再筛查无新点位，维持无法核实",
@@ -526,7 +545,7 @@
     {
       "name": "许昌伏皇后墓",
       "loc": "河南省许昌市建安区",
-      "tier_hint": 3,
+      "tier_hint": 2,
       "status": "已入库",
       "origin": "补遗漏审计·豫川省保全查",
       "note": "省保第七批（2016-01-22；序号 317，东汉，建安区蒋李集镇刘庄村〔冢刘村〕）；汉献帝皇后伏寿墓；归入 tombs；2026-12-19 入库二级（tombs）：C方志；原址真迹；取蒋李集镇 OSM 节点示意，无法核实；2026-12-20 WGS-84 再筛查无新点位，维持无法核实",
@@ -567,7 +586,7 @@
     {
       "name": "魏文帝甄妃墓",
       "loc": "河南省安阳市北关区",
-      "tier_hint": 3,
+      "tier_hint": 2,
       "status": "已入库",
       "origin": "补遗漏审计·豫川省保全查",
       "note": "省保第八批（2021-12-17；序号 339，三国，安阳市北关区柏庄镇灵芝村）；魏文帝甄皇后（甄宓）墓，又称朝阳陵；归入 tombs；2026-12-19 入库二级（tombs）：C方志；原址真迹；墓址真伪两说并列；取灵芝村 OSM 节点示意，无法核实；2026-12-20 WGS-84 再筛查无新点位，维持无法核实",
@@ -597,6 +616,22 @@
       "status": "放弃",
       "origin": "新口径二级候选池（2026-12-20）",
       "note": "国家一级博物馆第五批（2024-05-18）；南阳市宛城区鼎盛大道 369 号；2022-12 由南阳市博物馆合并府衙、张衡馆更名；藏三国红釉四系罐、「孔明拾像」，《文明在宛》通史魏晋段与「四圣」诸葛亮线索；无三国专题陈列，三国关联偏弱；对标先例：洛阳博物馆（首批一级馆，二级）；按新口径列为二级候选，待复核是否达二级；新口径一级馆预筛（2026-12-20）：不达（《文明在宛》通史+专题无独立三国单元；仅 1 件三国红釉四系罐未见珍贵文物定级），转放弃"
+    },
+    {
+      "name": "沁河谷栈道遗址",
+      "loc": "河南省济源市",
+      "tier_hint": null,
+      "status": "放弃",
+      "origin": "河南省保第二批（1986-11-21）",
+      "note": "省保第二批（1986-11-21，济源市）；C 方志/正史无载、省保栈道类先例放弃，留档（可重启）"
+    },
+    {
+      "name": "安众故城遗址",
+      "loc": "河南省南阳市卧龙区青华镇杨官寺村（另有邓州市汲滩镇南王村说）",
+      "tier_hint": null,
+      "status": "放弃",
+      "origin": "2026-12-20 批次④收尾清欠核实（南阳市级文保）",
+      "note": "南阳市级文保，非省保；按 2026-12-19 门槛（只收国保 / 省保 / 国家一级博物馆）不报；建安三年（198）安众之战见《三国志·魏书·武帝纪》「公与荀彧书曰：『贼来追吾，虽日行数里，吾策之，到安众，破绣必矣。』到安众，绣与表兵合守险，公军前后受敌」；故城地望两说（卧龙区青华镇杨官寺村 / 邓州市汲滩镇南王村）；留档（可重启）"
     }
   ]
 }

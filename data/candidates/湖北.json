@@ -1,5 +1,5 @@
 {
-  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移，以本文件为准）。status：待核实 / 已入库 / 放弃（含暂缓，重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
+  "note": "机读候选池（2026-12-13 第 0 批⓪A 自 docs/06–09 全量迁移；原 docs/06–09 已于 2026-12-20 删除，原文见 git 历史 ead2698，以本文件为准）。status：待核实 / 已入库 / 放弃（重启时改状态即可）；已入库行的 site_id 回链 data/sites.geojson 或 data/tombs.geojson；省份由文件名表达，文件内不设 province 字段。",
   "candidates": [
     {
       "name": "关陵（关羽身躯冢）",
@@ -7,7 +7,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hb-dangyang-guanling",
-      "origin": "docs/06 §三.7"
+      "origin": "docs/06 §三.7",
+      "note": "已入库回链（hb-dangyang-guanling，tombs.geojson）；分级字段：tier 1（一级）／C方志／原址重建／全国重点文物保护单位（第六批，2006）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "赤壁古战场",
@@ -15,7 +16,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hubei-xianning-chibi",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（hubei-xianning-chibi，sites.geojson）；分级字段：tier 1（一级）／C方志／原址真迹／全国重点文物保护单位（第七批，2013，赤壁摩崖石刻）、湖北省文物保护单位（第二批，1981，赤壁之战遗址）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "长坂坡",
@@ -47,7 +49,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hubei-xiangyang-gucheng",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（hubei-xiangyang-gucheng，sites.geojson）；分级字段：tier 1（一级）／B正史明确／原址重建／全国重点文物保护单位（第五批，2001）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "荆州古城",
@@ -55,7 +58,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hubei-jingzhou-gucheng",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（hubei-jingzhou-gucheng，sites.geojson）；分级字段：tier 1（一级）／B正史明确／原址重建／全国重点文物保护单位（第四批，1996）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "吴王城遗址",
@@ -63,7 +67,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hubei-ezhou-wuwangcheng",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（hubei-ezhou-wuwangcheng，sites.geojson）；分级字段：tier 1（一级）／A考古实证／原址真迹／全国重点文物保护单位（第七批，2013）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "古隆中",
@@ -71,7 +76,8 @@
       "tier_hint": 1,
       "status": "已入库",
       "site_id": "hubei-xiangyang-gulongzhong",
-      "origin": "docs/07 §三"
+      "origin": "docs/07 §三",
+      "note": "已入库回链（hubei-xiangyang-gulongzhong，sites.geojson）；分级字段：tier 1（一级）／C方志／原址重建／全国重点文物保护单位（第四批，1996）、国家 5A 级旅游景区（2020）、湖北省文化遗址公园（第二批，2022）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "荆州关帝庙",
@@ -87,7 +93,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "hubei-ezhou-bowuguan",
-      "origin": "docs/07 §五"
+      "origin": "docs/07 §五",
+      "note": "已入库回链（hubei-ezhou-bowuguan，sites.geojson）；分级字段：tier 2（二级）／A考古实证／纪念性建筑／国家一级博物馆（第五批，2024）、国家 AAA 级旅游景区；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "水镜庄",
@@ -113,7 +120,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "hubei-xiangyang-lumensi",
-      "origin": "docs/09 §三.1"
+      "origin": "docs/09 §三.1",
+      "note": "已入库回链（hubei-xiangyang-lumensi，sites.geojson）；分级字段：tier 2（二级）／C方志／原址重建／湖北省文物保护单位（第三批，1992）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "樊城城墙遗址",
@@ -121,7 +129,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "hubei-xiangyang-fanchengchengqiang",
-      "origin": "docs/09 §三.1"
+      "origin": "docs/09 §三.1",
+      "note": "已入库回链（hubei-xiangyang-fanchengchengqiang，sites.geojson）；分级字段：tier 2（二级）／B正史明确／原址重建／湖北省文物保护单位（第四批，2002）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "玉泉寺及铁塔",
@@ -129,7 +138,8 @@
       "tier_hint": 2,
       "status": "已入库",
       "site_id": "hubei-yichang-yuquansi",
-      "origin": "docs/09 §三.2"
+      "origin": "docs/09 §三.2",
+      "note": "已入库回链（hubei-yichang-yuquansi，sites.geojson）；分级字段：tier 2（二级）／D地方传说／原址重建／全国重点文物保护单位（第二批，1982）；坐标已核；存量补注：2026-12-20 补记；四维原始记录未单独留存，定级留痕自 2026-12-20 起适用（docs/02 §三）。"
     },
     {
       "name": "汉寿亭侯点军碑",
@@ -449,6 +459,30 @@
       "status": "放弃",
       "origin": "新口径二级候选池（2026-12-20）",
       "note": "国家一级博物馆第四批（2020-12-21）；宜昌市伍家岗区；官网常设《巴楚夷陵》称彰显三国文化，《千载峡州》述夷陵、荆门虎牙之战与晋灭吴；对标先例：天水市博物馆（第三批一级馆，二级）；按新口径列为二级候选，无三国专题或纪年藏品，待复核定级；新口径一级馆预筛（2026-12-20）：不达（基本陈列 4 个无独立三国单元，三国仅见地方通史；无三国珍贵文物证据），转放弃"
+    },
+    {
+      "name": "曾家包墓群",
+      "loc": "湖北省宜昌市宜都市",
+      "tier_hint": null,
+      "status": "放弃",
+      "origin": "第九批湖北省文物保护单位（鄂政发〔2025〕14号，古墓葬序号 26 / 分类号 2）",
+      "note": "第九批湖北省文物保护单位（鄂政发〔2025〕14号，古墓葬序号 26 / 分类号 2，汉，宜昌市宜都市）；未明确三国遗存，留档放弃（可重启）"
+    },
+    {
+      "name": "金竹湾崖墓、庙耳子崖墓",
+      "loc": "湖北省恩施州利川市",
+      "tier_hint": null,
+      "status": "放弃",
+      "origin": "第九批湖北省文物保护单位（鄂政发〔2025〕14号，古墓葬序号 39、40 / 分类号 15、16）",
+      "note": "第九批湖北省文物保护单位（鄂政发〔2025〕14号，古墓葬序号 39、40 / 分类号 15、16，东汉，恩施州利川市）；未明确三国遗存，留档放弃（可重启）"
+    },
+    {
+      "name": "郢州城遗址",
+      "loc": "湖北省武汉市武昌区",
+      "tier_hint": null,
+      "status": "放弃",
+      "origin": "第九批湖北省文物保护单位（鄂政发〔2025〕14号，古遗址序号 1 / 分类号 1）",
+      "note": "第九批湖北省文物保护单位（鄂政发〔2025〕14号，古遗址序号 1 / 分类号 1，南朝宋，武汉市武昌区）；与三国夏口城地望未见考古指认，未明确三国遗存，留档放弃（可重启）"
     }
   ]
 }

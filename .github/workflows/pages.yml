@@ -20,7 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 验证数据、候选池与文档一致性
-        run: python3 scripts/validate_geojson.py
+        run: python3 scripts/validate_geojson.py --strict
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 站点功能自检（无头 Chrome CDP 断言）
+        run: node scripts/visual/test.mjs
       - name: 打包站点（含数据）
         run: |
           mkdir -p site/data

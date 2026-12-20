@@ -5,14 +5,14 @@
 ## 会话开工协议
 
 1. 读 `docs/00-生产线.md`（当前契约、队列顺序、坐标口径）。
-2. 在仓库根目录跑校验器（Windows：`py scripts/validate_geojson.py`；Linux/CI：`python3 scripts/validate_geojson.py`）。它同时是门槛和看板：0 错误才允许开工/收官；输出末尾给出统计、分省候选池、两份待办清单、收官前检查与 README 数字一致性结论。
+2. 在仓库根目录跑校验器（Windows：`py scripts/validate_geojson.py`；Linux/CI：`python3 scripts/validate_geojson.py`）。它同时是门槛和看板：0 错误才允许开工/收官；输出末尾给出统计、分省候选池、两份待办清单、收官前检查与 README 数字一致性结论（CI 与 `scripts/pre-push` 用 `--strict`，警告也阻断）。
 3. 向用户播报四要素：当前阶段 / 下一批（按队列顺序，引用校验器"待办"清单）/ 本批步骤 / 验收标准。
 
 ## 批次协议
 
 - 每批上限 15 条、不设下限（按合格条目成批，合格即收）；只收全国重点 / 省级文物保护单位及国家一级博物馆，且只收一级、二级点位（2026-12-20 起三级不再收录、不设目标数量）；省内按文保级别降序（国保 > 省保），同级按知名度。收录与分级法源见 `docs/02`（含博物馆门槛收紧）；港澳台口径见 `docs/02` §七（台湾国定 / 直辖市定古迹、香港法定古迹、澳门被评定的不动产视同省保，县（市）定古迹不收）。
 - 验收四条（细节见 `docs/00` 第一节）：校验器 0 错误；每条含坐标、坐标来源、`coord_status`；文档回填（`docs/11` 修订行 + 候选池状态流转）；一批 = 一次提交。
-- 机器可查项（schema、枚举、候选 `site_id` 引用、README 数字）由校验器强制，不过关不得收官；判断类（来源可信度、坐标口径）按 `docs/00` 第三节与 `docs/02` §八人工核实清单逐条勾。
+- 机器可查项（schema、枚举、honors 达标身份、候选 `site_id` 引用 / 已入库 `tier_hint`==`tier` / 跨账本同名活跃行、CSV 与 GeoJSON 同步、README 多处数字锚点）由校验器强制，不过关不得收官；判断类（来源可信度、坐标口径）按 `docs/00` 第三节与 `docs/02` §八人工核实清单逐条勾。
 - 候选池是任务队列：新候选一律写入 `data/candidates/<省>.json`（文件名即省份，文件内不设 province 字段）；状态仅 `待核实 / 已入库 / 放弃`。
 
 ## 阶段闸门与状态卡（2026-12-20 瘦身，取代 2026-12-19 四段版）
@@ -44,8 +44,10 @@
 
 ## 文件地图
 
-- `docs/00-生产线.md`：唯一开工入口（契约/队列/口径）；`docs/11-修订记录.md`：修订记录归档（每批文末追加一行，开工不必通读）。
+- `docs/00-生产线.md`：唯一开工入口（契约/队列/口径）；`docs/11-修订记录.md`：修订记录归档（每批在正文末尾、附录之前追加一行，开工不必通读）。
 - `data/candidates/<省>.json`：机读候选池（账本）；`site_id` 回链 `data/sites.geojson` / `data/tombs.geojson`。
-- `scripts/validate_geojson.py`：门槛 + 看板（全量模式：数据 + 候选池 + README）。
+- `scripts/validate_geojson.py`：门槛 + 看板（全量模式：数据 + honors 达标 + 候选池引用/tier_hint/跨账本重名 + CSV 同步 + README 数字锚点；`--strict` 警告也阻断）。
+- `scripts/precheck.py`：docs/02 §八 入库前人工核实清单的机读子集预检（只读，不替代校验器；`--id` 看单条明细）。
+- `scripts/candidates.py`：候选账本工具（`list` / `verify` / `set`；写操作默认 dry-run，需显式 `--write`）。
 - `docs/03-数据字段规范.md`：字段语义；`docs/04`：来源与版权红线；`docs/02` §八：入库前人工核实清单。
 - 原 `docs/06`–`09` 候选表格已删除（2026-12-20，原文见 git 历史 `ead2698`），以 `data/candidates/` 为准。
