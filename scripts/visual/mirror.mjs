@@ -82,13 +82,13 @@ export function buildMirror() {
 
   const appPath = path.join(MIRROR, "app.js");
   let appJs = fs.readFileSync(appPath, "utf8");
-  const osm = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const osmDe = "https://tile.openstreetmap.de/{z}/{x}/{y}.png";
   const esri =
     "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
-  if (!appJs.includes(osm) || !appJs.includes(esri)) {
+  if (!appJs.includes(osmDe) || !appJs.includes(esri)) {
     throw new Error("app.js 里找不到瓦片 URL，mirror 重写规则需同步更新");
   }
-  appJs = appJs.replace(osm, "tiles/{z}/{x}/{y}.png").replace(esri, "tiles-light/{z}/{y}/{x}");
+  appJs = appJs.replace(osmDe, "tiles/{z}/{x}/{y}.png").replace(esri, "tiles-light/{z}/{y}/{x}");
   fs.writeFileSync(appPath, appJs);
 
   const mediaSrc = path.join(ROOT, "site", "media");

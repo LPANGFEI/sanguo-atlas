@@ -27,7 +27,8 @@ const FACTION_NAMES = { wei: "魏", shu: "蜀", wu: "吴", other: "其他" };
 
 const map = L.map("map", { zoomControl: true, minZoom: 4 }).setView([34.5, 110.5], 5);
 
-const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+// 默认底图走 OSM 德版（主站 tile.openstreetmap.org 在部分网络不可达）
+const osm = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 });
