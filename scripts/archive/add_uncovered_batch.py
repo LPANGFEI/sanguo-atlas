@@ -16,7 +16,7 @@ FILES_TO_BACKUP = [
     "data/sites.csv",
     "README.md",
     "docs/05-路线图.md",
-    "docs/11-修订记录.md",
+    "docs/06-修订记录.md",
 ]
 CANDIDATE_FILES = ["福建.json", "广东.json", "上海.json", "吉林.json"]
 
@@ -505,8 +505,8 @@ assert anchor in roadmap
 roadmap = roadmap.replace(anchor, replacement, 1)
 write_lf(roadmap_path, roadmap)
 
-# ---------------------------------------------------------------- docs/11
-rev_path = ROOT / "docs/11-修订记录.md"
+# ---------------------------------------------------------------- docs/06
+rev_path = ROOT / "docs/06-修订记录.md"
 rev = rev_path.read_text(encoding="utf-8")
 marker = "\n\n---\n\n## 附录 · 路线图历史批次清单"
 assert marker in rev

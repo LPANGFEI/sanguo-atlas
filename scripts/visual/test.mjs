@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 站点功能自检（无头 Chrome CDP 断言）：分省筛选、主题计数口径、URL 同步、#tombs 正交共存、地图缩放。
+// 站点功能自检（无头 Chrome CDP 断言）：分省筛选、主题计数口径、URL 同步、#tombs 正交共存、地图缩放、时间轴、人物线、媒体弹窗、底部时间轴与侧栏、碑丛列表卡。
 // 自带本地离线镜像（复用 mirror.mjs）；用法：node scripts/visual/test.mjs
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -32,9 +32,7 @@ const provCount = (name) => allData.filter((f) => f.properties.province === name
 const tombProvCount = (name) => tombFeatures.filter((f) => f.properties.province === name).length;
 const provinceNames = new Set(allData.map((f) => f.properties.province).filter(Boolean));
 const tombProvinces = new Set(tombFeatures.map((f) => f.properties.province).filter(Boolean));
-const topProvince = [...provinceNames]
-  .map((n) => [n, provCount(n)])
-  .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "zh"))[0];
+const firstProvince = [...provinceNames].sort((a, b) => String(a).localeCompare(String(b), "zh"))[0];
 const henanTotal = provCount("河南省");
 const sichuanTotal = provCount("四川省");
 const hubeiTotal = provCount("湖北省");
@@ -121,8 +119,8 @@ try {
   check(`options count = 1+${provinceNames.size}`, s1.opts.length === provinceNames.size + 1, String(s1.opts.length));
   check("first option 全部省份", s1.opts[0][0] === "" && s1.opts[0][1] === "全部省份", s1.opts[0][1]);
   check(
-    `second option ${topProvince[0]} (${topProvince[1]})`,
-    s1.opts[1][0] === topProvince[0] && s1.opts[1][1] === `${topProvince[0]} (${topProvince[1]})`,
+    `second option ${firstProvince} (${provCount(firstProvince)})`,
+    s1.opts[1][0] === firstProvince && s1.opts[1][1] === `${firstProvince} (${provCount(firstProvince)})`,
     s1.opts[1][1]
   );
   check(
@@ -130,8 +128,8 @@ try {
     s1.opts.some((o) => o[0] === "四川省" && o[1] === `四川省 (${sichuanTotal})`),
     String(s1.opts.find((o) => o[0] === "四川省")?.[1])
   );
-  const counts = s1.opts.slice(1).map((o) => Number(o[1].match(/\((\d+)\)$/)[1]));
-  check("options sorted count desc", counts.every((n, i) => i === 0 || counts[i - 1] >= n), counts.join(","));
+  const optNames = s1.opts.slice(1).map((o) => o[0]);
+  check("province options sorted alphabetically", optNames.every((n, i) => i === 0 || String(optNames[i - 1]).localeCompare(String(n), "zh") <= 0), optNames.join(","));
   check("initial meta", s1.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, s1.meta);
   check(`initial list = ${TOTAL}`, s1.li === TOTAL, String(s1.li));
   check("initial stats", s1.stats === `v0.3 · ${TOTAL} 个点位 · 数据持续核实中`, s1.stats);
@@ -167,21 +165,21 @@ try {
     s2.bounds.map((n) => n.toFixed(2)).join(",")
   );
 
-  // 3. combine with tier filter
+  // 3. 分级三态分段：只看核心 / 回到全部
+  const henanTier1 = allData.filter((f) => f.properties.province === "河南省" && (Number(f.properties.tier) || 2) === 1).length;
   const s3 = await ev(`(() => {
-    const cb = document.querySelector('#tier-filter input[value="1"]');
-    cb.checked = false; cb.dispatchEvent(new Event("change", { bubbles: true }));
+    const btns = [...document.querySelectorAll("#tier-filter button")];
+    const core = btns.find(b => b.dataset.tier === "1");
+    core.click();
     const meta = document.getElementById("list-meta").textContent;
     const li = document.querySelectorAll("#site-list li[data-id]").length;
-    cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true }));
-    return { meta, li };
+    const vis = allFeatures.filter(it => it.layer._visible);
+    const state = { pressed: core.getAttribute("aria-pressed"), active: core.classList.contains("active"), allT1: vis.every(it => (Number(it.feature.properties.tier) || 2) === 1) };
+    btns.find(b => b.dataset.tier === "all").click();
+    return { meta, li, state, restored: document.getElementById("list-meta").textContent, pinsAll: document.querySelectorAll(".site-icon .site-pin").length, pressedAll: btns.find(b => b.dataset.tier === "all").getAttribute("aria-pressed") };
   })()`);
-  const m3 = s3.meta.match(/^河南省 · 显示 (\d+) \/ (\d+) 个点位$/);
-  check(
-    `tier1 off keeps 河南 prefix & /${henanTotal}`,
-    !!m3 && Number(m3[2]) === henanTotal && Number(m3[1]) === s3.li && s3.li < henanTotal && s3.li > 0,
-    `${s3.meta} li=${s3.li}`
-  );
+  check("tier 核心 only keeps 河南 prefix & /total", s3.state.pressed === "true" && s3.state.active && s3.state.allT1 && s3.meta === `河南省 · 显示 ${henanTier1} / ${henanTotal} 个点位` && s3.li === henanTier1 && henanTier1 > 0 && henanTier1 < henanTotal, `${s3.meta} li=${s3.li}`);
+  check("tier 全部 restores both tiers & all pins", s3.restored === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位` && s3.pinsAll === henanTotal && s3.pressedAll === "true", `${s3.restored} pins=${s3.pinsAll}`);
 
   // 4. reload preserves province
   await send("Page.reload");
@@ -218,10 +216,10 @@ try {
       if (!name) return;
       provTomb[name] = (provTomb[name] || 0) + (it.isTomb ? 1 : 0);
     });
-    const expOrder = Object.keys(provTomb).sort((a, b) => provTomb[b] - provTomb[a] || a.localeCompare(b, "zh"));
+    const expOrder = Object.keys(provTomb).sort((a, b) => a.localeCompare(b, "zh"));
     const expOptList = [["", "全部省份"], ...expOrder.map(n => [n, n + " (" + provTomb[n] + ")"])];
     const optsMatch = JSON.stringify(optList) === JSON.stringify(expOptList);
-    const expMeta = prov + " · " + tombs.length + " 座 · 一级 " + tiers[1] + " · 二级 " + tiers[2];
+    const expMeta = prov + " · " + tombs.length + " 座 · 核心 " + tiers[1] + " · 区域核心 " + tiers[2];
     const expStats = prov + " · 名人墓 " + tombs.length + " 座 · 魏 " + fc.wei + " / 蜀 " + fc.shu + " / 吴 " + fc.wu;
     return {
       theme: document.body.classList.contains("theme-tombs"),
@@ -286,7 +284,7 @@ try {
       param: new URLSearchParams(location.search).get("province"),
       meta: document.getElementById("list-meta").textContent, tombTotal,
       themeMeta: document.getElementById("theme-meta").textContent,
-      expThemeMeta: tombTotal + " 座 · 一级 " + (tiers[1] || 0) + " · 二级 " + (tiers[2] || 0),
+      expThemeMeta: tombTotal + " 座 · 核心 " + (tiers[1] || 0) + " · 区域核心 " + (tiers[2] || 0),
       stats: document.getElementById("stats").textContent,
       expStats: "名人墓 " + tombTotal + " 座 · 魏 " + fc.wei + " / 蜀 " + fc.shu + " / 吴 " + fc.wu,
       chips, expChips: { all: String(tombTotal), wei: String(fc.wei), shu: String(fc.shu), wu: String(fc.wu), other: String(fc.other) },
@@ -483,58 +481,250 @@ try {
   const gyCount = guanyu.count;
   const gy208 = allData.filter((f) => gyIds.has(f.properties.id) && f.properties.year_start != null && f.properties.year_start <= 208 && 208 <= f.properties.year_end).length;
   const gyHenan = allData.filter((f) => gyIds.has(f.properties.id) && f.properties.province === "河南省").length;
-  const gyInWin = allData.filter((f) => {
-    const p = f.properties;
-    return gyIds.has(p.id) && p.year_start != null && p.year_start <= 280 && p.year_end >= 184;
-  }).length;
   const kongzi = peopleByName.get("孔子");
 
-  // 12.1 默认态：人物控件渲染完整、未选人物、事件线折叠
+  // 12.1 默认态：侧栏只剩人物线；事件线胶囊在地图底部、面板关闭
   await nav(BASE);
   const q1 = await ev(`(() => ({
-    chips: [...document.querySelectorAll("#people-chips .people-chip")].map(b => b.dataset.person),
-    chip0: document.querySelector("#people-chips .people-chip")?.textContent,
-    datalist: document.querySelectorAll("#people-list option").length,
+    peopleOptions: document.querySelectorAll("#people-list .people-option").length,
+    peopleAlpha: (() => { const ns = [...document.querySelectorAll("#people-list .people-option .po-name")].map(e => e.textContent); return ns.length > 0 && ns.every((n, i) => i === 0 || String(ns[i - 1]).localeCompare(String(n), "zh") <= 0); })(),
+    menuHidden: document.getElementById("people-list").hidden,
+    searchType: document.getElementById("person-search").type,
+    hasListAttr: document.getElementById("person-search").hasAttribute("list"),
     eventsCount: document.getElementById("events-line-count").textContent,
-    toggleExpanded: document.getElementById("events-line-toggle").getAttribute("aria-expanded"),
-    listHidden: document.getElementById("events-line-list").hidden,
-    lineHidden: document.getElementById("person-line").hidden,
+    linesTitle: document.querySelector("#storylines .timeline-title")?.textContent || "",
+    eventsToggleInSidebar: !!document.querySelector("#sidebar #events-line-toggle"),
+    eventsPanelInSidebar: !!document.querySelector("#sidebar #events-panel"),
     label: document.getElementById("person-label").textContent,
+    labelHidden: document.getElementById("person-label").hidden,
+    chipPreset: !!document.getElementById("people-chips"),
+    personLineBox: !!document.getElementById("person-line"),
     resetHidden: document.getElementById("person-reset").hidden,
+    resetDisplay: getComputedStyle(document.getElementById("person-reset")).display,
+    evCap: {
+      inTimeline: document.getElementById("timeline").contains(document.getElementById("events-capsule")),
+      text: document.getElementById("events-capsule").innerText,
+      value: document.getElementById("events-capsule-value").textContent,
+      expanded: document.getElementById("events-capsule").getAttribute("aria-expanded"),
+      panelShown: getComputedStyle(document.getElementById("events-panel")).display !== "none",
+      leftOfTimeline: document.getElementById("events-capsule").getBoundingClientRect().left < document.getElementById("timeline-toggle").getBoundingClientRect().left,
+      clearHidden: document.getElementById("event-reset").hidden,
+      capsuleClears: document.querySelectorAll(".timeline-capsule-clear").length,
+    },
   }))()`);
-  const expChips = peopleData.slice(0, 8).map((p) => p.name);
-  check(`storylines default: no person & events line collapsed`, q1.label === "未选择人物" && q1.resetHidden === true && q1.lineHidden === true && q1.listHidden === true && q1.toggleExpanded === "false", `${q1.label}|${q1.toggleExpanded}`);
-  check(`hot people chips = top 8 (${expChips.join("/")})`, q1.chips.length === 8 && q1.chips.join(",") === expChips.join(","), q1.chips.join(","));
-  check("first chip 关羽 with count", q1.chips[0] === "关羽" && q1.chip0.includes("36"), q1.chip0);
-  check(`people datalist = ${peopleData.length}`, q1.datalist === peopleData.length, String(q1.datalist));
+  check(`storylines default: no person, no "未选择人物" placeholder, sidebar holds person line only`, q1.labelHidden === true && q1.label === "" && q1.resetHidden === true && q1.resetDisplay === "none" && q1.linesTitle === "人物线" && !q1.eventsToggleInSidebar && !q1.eventsPanelInSidebar, `${q1.label}|${q1.linesTitle}|${q1.resetDisplay}`);
+  check("no preset people chips & no separate person-line box (dropdown only)", !q1.chipPreset && !q1.personLineBox, `${q1.chipPreset}|${q1.personLineBox}`);
+  check(`people dropdown options = ${peopleData.length} (custom list, alphabetical, no native datalist)`, q1.peopleOptions === peopleData.length && q1.peopleAlpha && q1.menuHidden === true && q1.searchType === "text" && !q1.hasListAttr, `${q1.peopleOptions}|alpha=${q1.peopleAlpha}|${q1.searchType}|${q1.hasListAttr}`);
   check(`events line count = ${eventsData.length}`, q1.eventsCount === String(eventsData.length), q1.eventsCount);
+  check(`events capsule at bottom bar, default "${eventsData.length} 条", panel closed`, q1.evCap.inTimeline && q1.evCap.text.includes("事件线") && q1.evCap.value === `${eventsData.length} 条` && q1.evCap.expanded === "false" && !q1.evCap.panelShown, JSON.stringify(q1.evCap));
+  check("events capsule sits left of timeline capsule, no capsule clear buttons, panel clear hidden by default", q1.evCap.leftOfTimeline && q1.evCap.clearHidden && q1.evCap.capsuleClears === 0, JSON.stringify(q1.evCap));
 
-  // 12.2 ?person=关羽：过滤 / 人物线按年代升序 / 控件状态
+  // 12.1b 人物下拉：点开菜单、输入过滤、点选、键盘上下选中、清除 × 与箭头都在输入框右侧
+  const q1b = await ev(`(() => {
+    const inp = document.getElementById("person-search");
+    const menu = document.getElementById("people-list");
+    const chev = document.getElementById("person-chevron");
+    const clear = document.getElementById("person-reset");
+    const picker = document.getElementById("person-picker");
+    const ir = inp.getBoundingClientRect();
+    chev.click();
+    const mr = menu.getBoundingClientRect();
+    const opened = { hidden: menu.hidden, expanded: chev.getAttribute("aria-expanded"), below: mr.top >= ir.bottom - 1 && Math.abs(mr.left - ir.left) <= 1 && Math.abs(mr.width - ir.width) <= 1, inPicker: picker.contains(menu), count: menu.querySelectorAll(".people-option").length };
+    inp.value = "诸"; inp.dispatchEvent(new Event("input", { bubbles: true }));
+    const filtered = { names: [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent), count: menu.querySelectorAll(".people-option").length };
+    inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
+    const allCount = menu.querySelectorAll(".people-option").length;
+    [...menu.querySelectorAll(".people-option")].find(b => b.dataset.person === "诸葛亮").click();
+    const sel = { param: new URLSearchParams(location.search).get("person"), val: inp.value, label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden, menuHidden: menu.hidden, chevExpanded: chev.getAttribute("aria-expanded"), clearHidden: clear.hidden };
+    const ar = inp.getBoundingClientRect();
+    const cr = clear.getBoundingClientRect();
+    const vr = chev.getBoundingClientRect();
+    const geom = { clearInInput: cr.left > ar.left && cr.right <= ar.right && cr.right <= vr.left + 1 && vr.right <= ar.right + 1 && Math.abs((cr.top + cr.bottom) / 2 - (vr.top + vr.bottom) / 2) <= 1 };
+    inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    const kbName = menu.querySelector(".people-option.kb .po-name")?.textContent || "";
+    inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const kbSel = { param: new URLSearchParams(location.search).get("person"), val: inp.value, menuHidden: menu.hidden, kbName };
+    return { opened, filtered, allCount, sel, geom, kbSel };
+  })()`);
+  const zglCountP = peopleByName.get("诸葛亮").count;
+  check("person picker opens dropdown menu under input (not a side list)", q1b.opened.hidden === false && q1b.opened.expanded === "true" && q1b.opened.below && q1b.opened.inPicker && q1b.opened.count === peopleData.length, JSON.stringify(q1b.opened));
+  check("typing filters dropdown (诸 → 诸葛亮)", q1b.filtered.count >= 1 && q1b.filtered.names.includes("诸葛亮") && q1b.filtered.count === q1b.filtered.names.length && q1b.allCount === peopleData.length, JSON.stringify(q1b.filtered));
+  check("dropdown option click selects 诸葛亮 & closes menu", q1b.sel.param === "诸葛亮" && q1b.sel.val === "诸葛亮" && q1b.sel.label === `诸葛亮 · ${zglCountP} 个点位` && q1b.sel.labelHidden === false && q1b.sel.menuHidden === true && q1b.sel.chevExpanded === "false" && q1b.sel.clearHidden === false, JSON.stringify(q1b.sel));
+  check("picker clear × & chevron sit inside input right side", q1b.geom.clearInInput, JSON.stringify(q1b.geom));
+  check("keyboard ArrowDown+Enter selects first alphabetical option", q1b.kbSel.kbName.length > 0 && q1b.kbSel.param === q1b.kbSel.kbName && q1b.kbSel.val === q1b.kbSel.kbName && q1b.kbSel.menuHidden === true, JSON.stringify(q1b.kbSel));
+
+  // 12.1c 选中后点箭头：输入框获焦且全选，直接打字即过滤（搜索生效）
+  await nav(BASE + "?person=" + encodeURIComponent("曹操"));
+  const q1c = await ev(`(() => {
+    const inp = document.getElementById("person-search");
+    const menu = document.getElementById("people-list");
+    const chev = document.getElementById("person-chevron");
+    chev.click();
+    const focused = document.activeElement === inp;
+    const selAll = inp.selectionStart === 0 && inp.selectionEnd === inp.value.length && inp.value === "曹操";
+    inp.value = "诸"; inp.dispatchEvent(new Event("input", { bubbles: true }));
+    const names = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
+    return { focused, selAll, names, count: names.length };
+  })()`);
+  check("chevron opens & focuses input with text selected so typing filters", q1c.focused && q1c.selAll && q1c.count >= 1 && q1c.names.includes("诸葛亮") && !q1c.names.includes("曹操"), JSON.stringify(q1c));
+
+  // 12.1d 搜索框 + 省份/类别选择器：与人物线选择框等高、叠加各占一行、原生 select 隐藏、清除 ×
+  await nav(BASE);
+  const q1d = await ev(`(() => {
+    const s = document.getElementById("search");
+    const sc = document.getElementById("search-clear");
+    const pd = document.getElementById("province-display");
+    const cd = document.getElementById("category-display");
+    const ps = document.getElementById("province-filter");
+    const h = (el) => Math.round(el.getBoundingClientRect().height);
+    const pr = document.getElementById("province-picker").getBoundingClientRect();
+    const cr = document.getElementById("category-picker").getBoundingClientRect();
+    const before = {
+      type: s.type,
+      heights: [h(s), h(document.getElementById("person-search")), h(pd), h(cd)],
+      stacked: cr.top >= pr.bottom && Math.abs(pr.left - cr.left) <= 1 && Math.abs(pr.width - cr.width) <= 1 && pr.width > 100,
+      nativeHidden: h(ps) <= 1 && getComputedStyle(ps).opacity === "0",
+      clearDisplay: getComputedStyle(sc).display,
+      provClearDisplay: getComputedStyle(document.getElementById("province-clear")).display,
+    };
+    s.value = "武侯"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    const typed = { clearDisplay: getComputedStyle(sc).display, li: document.querySelectorAll("#site-list li[data-id]").length };
+    sc.click();
+    const cleared = { val: s.value, li: document.querySelectorAll("#site-list li[data-id]").length, clearDisplay: getComputedStyle(sc).display };
+    return { before, typed, cleared };
+  })()`);
+  check("search & province/category pickers equal height (32px), pickers stacked one per row, native selects hidden", q1d.before.type === "text" && q1d.before.heights.every((x) => x === q1d.before.heights[0]) && q1d.before.heights[0] === 32 && q1d.before.stacked && q1d.before.nativeHidden, JSON.stringify(q1d.before));
+  check("search clear × shows when typing, clears text & restores list", q1d.before.clearDisplay === "none" && q1d.typed.clearDisplay !== "none" && q1d.typed.li < TOTAL && q1d.cleared.val === "" && q1d.cleared.li === TOTAL && q1d.cleared.clearDisplay === "none", JSON.stringify({ typed: q1d.typed, cleared: q1d.cleared }));
+
+  // 12.1e 省份/类别下拉：菜单在输入框下方、数据字母序、可搜索、可清除、选中态同人物线
+  const q1e = await ev(`(() => {
+    const disp = document.getElementById("province-display");
+    const menu = document.getElementById("province-list");
+    const chev = document.getElementById("province-chevron");
+    const clear = document.getElementById("province-clear");
+    const sel = document.getElementById("province-filter");
+    const ir = disp.getBoundingClientRect();
+    chev.click();
+    const mr = menu.getBoundingClientRect();
+    const names = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
+    const rest = names.slice(1);
+    const opened = { hidden: menu.hidden, expanded: chev.getAttribute("aria-expanded"), below: mr.top >= ir.bottom - 1 && Math.abs(mr.left - ir.left) <= 1 && Math.abs(mr.width - ir.width) <= 1, count: names.length, first: names[0], alpha: rest.every((n, i) => i === 0 || String(rest[i - 1]).localeCompare(String(n), "zh") <= 0) };
+    disp.value = "河"; disp.dispatchEvent(new Event("input", { bubbles: true }));
+    const filtered = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
+    [...menu.querySelectorAll(".people-option")].find(b => b.querySelector(".po-name").textContent === "河南省").click();
+    const picked = { selVal: sel.value, dispVal: disp.value, menuHidden: menu.hidden, clearDisplay: getComputedStyle(clear).display, param: new URLSearchParams(location.search).get("province"), meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length };
+    chev.click();
+    const activeRow = menu.querySelector(".people-option.active .po-name")?.textContent || null;
+    const ar = menu.querySelector(".people-option.active")?.getBoundingClientRect();
+    const mr2 = menu.getBoundingClientRect();
+    const activeInView = !!ar && ar.top >= mr2.top - 1 && ar.bottom <= mr2.bottom + 1;
+    disp.value = ""; disp.dispatchEvent(new Event("input", { bubbles: true }));
+    clear.click();
+    const cleared = { selVal: sel.value, dispVal: disp.value, clearDisplay: getComputedStyle(clear).display, param: new URLSearchParams(location.search).get("province"), meta: document.getElementById("list-meta").textContent };
+    document.getElementById("category-chevron").click();
+    const catNames = [...document.getElementById("category-list").querySelectorAll(".people-option .po-name")].map(e => e.textContent);
+    const catRest = catNames.slice(1);
+    return { opened, filtered, picked, activeRow, activeInView, cleared, cat: { first: catNames[0], count: catNames.length, alpha: catRest.every((n, i) => i === 0 || String(catRest[i - 1]).localeCompare(String(n), "zh") <= 0), menuBelow: document.getElementById("category-list").getBoundingClientRect().top >= document.getElementById("category-display").getBoundingClientRect().bottom - 1 } };
+  })()`);
+  check("province picker opens menu below input with alphabetic options under 全部省份", q1e.opened.hidden === false && q1e.opened.expanded === "true" && q1e.opened.below && q1e.opened.first === "全部省份" && q1e.opened.count === provinceNames.size + 1 && q1e.opened.alpha, JSON.stringify(q1e.opened));
+  check("province search filters (河 → includes 河南省)", q1e.filtered.length >= 1 && q1e.filtered.includes("河南省") && q1e.filtered.every((n) => n.includes("河")), JSON.stringify(q1e.filtered));
+  check("province option click selects: hidden select, display, URL, list & clear ×", q1e.picked.selVal === "河南省" && q1e.picked.dispVal === "河南省" && q1e.picked.menuHidden === true && q1e.picked.clearDisplay !== "none" && q1e.picked.param === "河南省" && q1e.picked.meta === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位` && q1e.picked.li === henanTotal, JSON.stringify(q1e.picked));
+  check("reopened province menu highlights active option & scrolls it into view", q1e.activeRow === "河南省" && q1e.activeInView, `${q1e.activeRow}|inView=${q1e.activeInView}`);
+  check("province clear × resets filter, placeholder & URL", q1e.cleared.selVal === "" && q1e.cleared.dispVal === "" && q1e.cleared.clearDisplay === "none" && q1e.cleared.param === null && q1e.cleared.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, JSON.stringify(q1e.cleared));
+  check("category picker menu below input, 全部类别 first & alphabetic", q1e.cat.first === "全部类别" && q1e.cat.count >= 2 && q1e.cat.alpha && q1e.cat.menuBelow, JSON.stringify(q1e.cat));
+
+  // 12.1f 分级展示统一（A+B）：三态分段按钮 + 核心点白心 + 徽标/图例/主题文案
+  await nav(BASE);
+  const q1f = await ev(`(() => {
+    const labels = [...document.querySelectorAll("#tier-filter button")].map(b => b.textContent.trim());
+    const pinsAll = [...document.querySelectorAll(".site-icon .site-pin")];
+    const t1 = pinsAll.filter(p => p.classList.contains("t1") && !p.classList.contains("approx"));
+    const t2 = pinsAll.filter(p => p.classList.contains("t2") && !p.classList.contains("approx"));
+    const approx = pinsAll.filter(p => p.classList.contains("approx"));
+    const a1 = t1[0] ? getComputedStyle(t1[0], "::after") : null;
+    const a2 = t2[0] ? getComputedStyle(t2[0], "::after") : null;
+    const legend = document.getElementById("legend").textContent;
+    const themeLegend = document.getElementById("theme-legend").textContent;
+    const lead = document.querySelector(".theme-lead").textContent;
+    return {
+      labels,
+      pins: { total: pinsAll.length, t1: t1.length, t2: t2.length, approx: approx.length },
+      coreDot: !!a1 && a1.content !== "none" && a1.backgroundColor === "rgb(255, 255, 255)" && parseFloat(a1.width) >= 4,
+      t2NoDot: !!a2 && (a2.content === "none" || a2.display === "none"),
+      legend: { core: legend.includes("核心 · 全国招牌"), region: legend.includes("区域核心 · 考据党专程"), note: legend.includes("带白心") },
+      themeLegend: themeLegend.includes("大碑为核心，小碑为区域核心"),
+      lead: lead.includes("核心墓以朱线标出"),
+      tierNames: [TIER_NAMES[1], TIER_NAMES[2]],
+    };
+  })()`);
+  check("tier segmented buttons: 全部 / 核心 / 区域核心", q1f.labels.join("|") === "全部|核心|区域核心", q1f.labels.join("|"));
+  check("map pins: 核心 has white core, 区域核心 small solid, approx dashed", q1f.pins.total === TOTAL && q1f.pins.t1 > 0 && q1f.pins.t2 > 0 && q1f.pins.t1 + q1f.pins.t2 + q1f.pins.approx === TOTAL && q1f.coreDot && q1f.t2NoDot, JSON.stringify({ pins: q1f.pins, coreDot: q1f.coreDot, t2NoDot: q1f.t2NoDot }));
+  check("tier wording unified: TIER_NAMES, legends & theme lead", q1f.tierNames.join("|") === "核心|区域核心" && q1f.legend.core && q1f.legend.region && q1f.legend.note && q1f.themeLegend && q1f.lead, JSON.stringify(q1f));
+
+  // 12.1g 三个下拉框点输入框：第一次展开，再点一次收起并失焦（去掉聚焦红框）
+  const q1g = await ev(`(() => {
+    const seq = (inp) => { inp.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); inp.click(); };
+    const res = {};
+    for (const [key, inpId, menuId] of [["person", "person-search", "people-list"], ["province", "province-display", "province-list"], ["category", "category-display", "category-list"]]) {
+      const inp = document.getElementById(inpId);
+      const menu = document.getElementById(menuId);
+      seq(inp);
+      const first = menu.hidden === false;
+      inp.focus();
+      seq(inp);
+      const second = menu.hidden === true && document.activeElement !== inp;
+      res[key] = { first, second };
+    }
+    return res;
+  })()`);
+  check("clicking picker input opens menu, clicking again collapses it & blurs (no lingering focus ring)", q1g.person.first && q1g.person.second && q1g.province.first && q1g.province.second && q1g.category.first && q1g.category.second, JSON.stringify(q1g));
+
+  // 12.1h 版权/纠错文案移至顶栏右上角（统计与 GitHub 下方），侧栏不再有 footer
+  const q1h = await ev(`(() => {
+    const topbar = document.getElementById("topbar");
+    const foot = topbar.querySelector(".topbar-foot");
+    const repo = topbar.querySelector(".repo-link");
+    const stats = document.getElementById("stats");
+    const fr = foot ? foot.getBoundingClientRect() : null;
+    const rr = repo.getBoundingClientRect();
+    const sr = stats.getBoundingClientRect();
+    const tb = topbar.getBoundingClientRect();
+    return {
+      inTopbar: !!foot && topbar.contains(foot) && !document.querySelector("#sidebar .side-foot") && !document.querySelector("#sidebar footer"),
+      text: foot ? foot.textContent.replace(/\\s+/g, " ").trim() : "",
+      below: !!fr && fr.top >= Math.max(rr.bottom, sr.bottom) - 1 && fr.bottom <= tb.bottom + 1,
+      rightAligned: !!fr && Math.abs(fr.right - tb.right) <= 24,
+      links: foot ? foot.querySelectorAll("a").length : 0,
+    };
+  })()`);
+  check("credit/correction footer moved under top-right stats/GitHub (not in sidebar)", q1h.inTopbar && q1h.text.includes("CC BY-SA 4.0") && q1h.text.includes("报错 / 纠错") && q1h.text.includes("sanguo-atlas") && q1h.below && q1h.rightAligned && q1h.links === 2, JSON.stringify(q1h));
+
+  // 12.2 ?person=关羽：过滤 / 主列表按名称字母序（标准点位行样式）/ 控件状态
   await nav(BASE + "?person=" + encodeURIComponent("关羽"));
   const q2 = await ev(`(() => {
     const want = new Set(${JSON.stringify(guanyu.site_ids)});
     const vis = allFeatures.filter(it => it.layer._visible);
-    const rows = [...document.querySelectorAll("#person-line .pl-row")];
+    const rows = [...document.querySelectorAll("#site-list li[data-id]")];
+    const first = rows[0];
+    const names = rows.map(r => r.querySelector(".item-name").textContent);
     return {
       param: new URLSearchParams(location.search).get("person"),
       label: document.getElementById("person-label").textContent,
       meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      li: rows.length,
       visible: vis.length,
       allIn: vis.every(it => want.has(it.feature.properties.id)),
-      lineHidden: document.getElementById("person-line").hidden,
-      rowIds: rows.map(r => r.dataset.site),
-      head: document.querySelector("#person-line .pl-head")?.textContent || "",
+      rowIds: rows.map(r => r.dataset.id),
+      alphabetical: names.every((n, i) => i === 0 || String(names[i - 1]).localeCompare(String(n), "zh") <= 0),
+      rowStyled: !!first && !!first.querySelector(".item-head .dot") && !!first.querySelector(".item-head .item-name") && !!first.querySelector(".item-head .badge") && !!first.querySelector(".item-sub"),
       resetHidden: document.getElementById("person-reset").hidden,
       searchVal: document.getElementById("person-search").value,
-      chipActive: document.querySelector("#people-chips .people-chip.active")?.dataset.person || null,
-      pressed: document.querySelector("#people-chips .people-chip.active")?.getAttribute("aria-pressed") || null,
     };
   })()`);
-  check("?person=关羽 url/label/reset/search/chip", q2.param === "关羽" && q2.label === `关羽 · ${gyCount} 个点位` && q2.resetHidden === false && q2.searchVal === "关羽" && q2.chipActive === "关羽" && q2.pressed === "true", `${q2.param}|${q2.label}|${q2.chipActive}`);
+  check("?person=关羽 url/label/reset/search", q2.param === "关羽" && q2.label === `关羽 · ${gyCount} 个点位` && q2.resetHidden === false && q2.searchVal === "关羽", `${q2.param}|${q2.label}`);
   check(`?person=关羽 filter = ${gyCount}`, q2.meta === `关羽 · 显示 ${gyCount} / ${gyCount} 个点位` && q2.li === gyCount && q2.visible === gyCount && q2.allIn, `${q2.meta}|li=${q2.li}`);
-  check(`person line rows = ${gyCount} chronological`, q2.lineHidden === false && q2.rowIds.length === gyCount && q2.rowIds.join(",") === guanyu.site_ids.join(","), `rows=${q2.rowIds.length}`);
-  check("person line head count & in-window", q2.head.includes(`${gyCount} 个点位`) && q2.head.includes(`窗内（184—280）${gyInWin} 个`), q2.head);
+  check(`person list rows = ${gyCount} alphabetical in standard site-row style`, q2.rowIds.length === gyCount && q2.rowIds.every((id) => guanyu.site_ids.includes(id)) && q2.alphabetical && q2.rowStyled, `rows=${q2.rowIds.length}|alpha=${q2.alphabetical}`);
 
   // 12.3 人物 + 年份叠加
   await nav(BASE + "?person=" + encodeURIComponent("关羽") + "&year=208");
@@ -565,19 +755,40 @@ try {
   })()`);
   check("person+province stack (关羽 河南)", q4.prov === "河南省" && gyHenan > 0 && q4.meta === `关羽 · 河南省 · 显示 ${gyHenan} / ${gyHenan} 个点位` && q4.visible === gyHenan && q4.allIn, `${q4.meta}|vis=${q4.visible}`);
 
-  // 12.5 热门芯片点击选中/再点取消
+  // 12.5 选中人物 → 主列表按名称字母序；点 × 清除后恢复全量字母序列表
   await nav(BASE);
   const q5 = await ev(`(() => {
-    const find = () => [...document.querySelectorAll("#people-chips .people-chip")].find(b => b.dataset.person === "诸葛亮");
-    find().click();
-    const on = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, pressed: find().getAttribute("aria-pressed"), rows: document.querySelectorAll("#person-line .pl-row").length };
-    find().click();
-    const off = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, lineHidden: document.getElementById("person-line").hidden, label: document.getElementById("person-label").textContent };
+    const inp = document.getElementById("person-search");
+    inp.value = "诸葛亮"; inp.dispatchEvent(new Event("change", { bubbles: true }));
+    const rows = [...document.querySelectorAll("#site-list li[data-id]")];
+    const names = rows.map(r => r.querySelector(".item-name").textContent);
+    const on = {
+      param: new URLSearchParams(location.search).get("person"),
+      meta: document.getElementById("list-meta").textContent,
+      ids: rows.map(li => li.dataset.id),
+      alphabetical: names.every((n, i) => i === 0 || String(names[i - 1]).localeCompare(String(n), "zh") <= 0),
+      label: document.getElementById("person-label").textContent,
+      clearHidden: document.getElementById("person-reset").hidden,
+      clearDisplay: getComputedStyle(document.getElementById("person-reset")).display,
+    };
+    document.getElementById("person-reset").click();
+    const rows2 = [...document.querySelectorAll("#site-list li[data-id]")];
+    const names2 = rows2.map(r => r.querySelector(".item-name").textContent);
+    const off = {
+      param: new URLSearchParams(location.search).get("person"),
+      meta: document.getElementById("list-meta").textContent,
+      li: rows2.length,
+      alphabetical: names2.every((n, i) => i === 0 || String(names2[i - 1]).localeCompare(String(n), "zh") <= 0),
+      label: document.getElementById("person-label").textContent,
+      labelHidden: document.getElementById("person-label").hidden,
+      clearDisplay: getComputedStyle(document.getElementById("person-reset")).display,
+    };
     return { on, off };
   })()`);
   const zglCount = peopleByName.get("诸葛亮").count;
-  check("chip click selects 诸葛亮", q5.on.param === "诸葛亮" && q5.on.meta === `诸葛亮 · 显示 ${zglCount} / ${zglCount} 个点位` && q5.on.pressed === "true" && q5.on.rows === zglCount, `${q5.on.meta}|rows=${q5.on.rows}`);
-  check("chip click again clears person", q5.off.param === null && q5.off.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q5.off.lineHidden === true && q5.off.label === "未选择人物", `${q5.off.param}|${q5.off.meta}`);
+  const zglIds = peopleByName.get("诸葛亮").site_ids;
+  check("person selected: main list = person's points alphabetical in site-row style", q5.on.param === "诸葛亮" && q5.on.meta === `诸葛亮 · 显示 ${zglCount} / ${zglCount} 个点位` && q5.on.label === `诸葛亮 · ${zglCount} 个点位` && q5.on.clearHidden === false && q5.on.clearDisplay !== "none" && q5.on.ids.length === zglCount && q5.on.ids.every((id) => zglIds.includes(id)) && q5.on.alphabetical, `${q5.on.meta}|rows=${q5.on.ids.length}|alpha=${q5.on.alphabetical}`);
+  check("clear × restores full list (alphabetical) & hides label", q5.off.param === null && q5.off.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q5.off.li === TOTAL && q5.off.alphabetical && q5.off.labelHidden === true && q5.off.label === "" && q5.off.clearDisplay === "none", `${q5.off.param}|${q5.off.meta}|alpha=${q5.off.alphabetical}|${q5.off.clearDisplay}`);
 
   // 12.6 人物搜索框：有效值选中 / 无效值回退 / 清除按钮
   const q6 = await ev(`(() => {
@@ -587,35 +798,161 @@ try {
     inp.value = "不存在的人"; inp.dispatchEvent(new Event("change", { bubbles: true }));
     const bad = { param: new URLSearchParams(location.search).get("person"), val: inp.value };
     document.getElementById("person-reset").click();
-    const cleared = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, label: document.getElementById("person-label").textContent };
+    const cleared = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden };
     return { on, bad, cleared };
   })()`);
   const lbCount = peopleByName.get("刘备").count;
   check("person search selects 刘备", q6.on.param === "刘备" && q6.on.meta === `刘备 · 显示 ${lbCount} / ${lbCount} 个点位`, q6.on.meta);
   check("person search invalid value reverts", q6.bad.param === "刘备" && q6.bad.val === "刘备", `${q6.bad.param}|${q6.bad.val}`);
-  check("person reset clears to all", q6.cleared.param === null && q6.cleared.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q6.cleared.label === "未选择人物", `${q6.cleared.param}|${q6.cleared.meta}`);
+  check("person reset clears to all", q6.cleared.param === null && q6.cleared.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q6.cleared.labelHidden === true && q6.cleared.label === "", `${q6.cleared.param}|${q6.cleared.meta}`);
 
-  // 12.7 事件线：展开 62 条按年 / 点击事件 → 年 + 事件卡 + URL
+  // 12.7 事件线胶囊：与时间轴面板互斥、展开 62 条按年 / 点击事件 → 切到时间轴面板 + 事件卡 + URL
+  await nav(BASE);
   const q7 = await ev(`(() => {
-    const toggle = document.getElementById("events-line-toggle");
-    toggle.click();
+    const evCap = document.getElementById("events-capsule");
+    const tlCap = document.getElementById("timeline-toggle");
+    const tlPanel = document.getElementById("timeline-panel");
+    const evPanel = document.getElementById("events-panel");
+    tlCap.click();
+    const before = { tlOpen: getComputedStyle(tlPanel).display !== "none", evOpen: getComputedStyle(evPanel).display !== "none" };
+    evCap.click();
     const list = document.getElementById("events-line-list");
     const rows = [...list.querySelectorAll(".el-row")];
-    const first = { expanded: toggle.getAttribute("aria-expanded"), hidden: list.hidden, order: rows.map(r => r.dataset.eventOpen), firstYear: rows[0]?.querySelector(".el-year")?.textContent || "" };
+    const first = {
+      tlOpen: getComputedStyle(tlPanel).display !== "none",
+      evOpen: getComputedStyle(evPanel).display !== "none",
+      expanded: evCap.getAttribute("aria-expanded"),
+      tlExpanded: tlCap.getAttribute("aria-expanded"),
+      order: rows.map(r => r.dataset.eventOpen),
+      firstYear: rows[0]?.querySelector(".el-year")?.textContent || "",
+    };
     rows.find(r => r.dataset.eventOpen === "chibi-zhizhan").click();
     return {
-      first,
+      before, first,
       year: new URLSearchParams(location.search).get("year"),
       event: new URLSearchParams(location.search).get("event"),
       label: document.getElementById("year-label").textContent,
       meta: document.getElementById("list-meta").textContent,
       open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
       detail: !!document.querySelector("#timeline-events .tl-detail"),
-      activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
+      tlShown: getComputedStyle(tlPanel).display !== "none",
+      evShown: getComputedStyle(evPanel).display !== "none",
+      tlExpanded: tlCap.getAttribute("aria-expanded"),
+      evExpanded: evCap.getAttribute("aria-expanded"),
+      evCapsule: document.getElementById("events-capsule-value").textContent,
+      tlCapsule: tlCap.innerText,
     };
   })()`);
-  check(`events line expands all ${eventsData.length} in year order`, q7.first.expanded === "true" && q7.first.hidden === false && q7.first.order.length === eventsData.length && q7.first.order.join(",") === eventsData.map((e) => e.event_id).join(",") && q7.first.firstYear === String(eventsData[0].year), `n=${q7.first.order.length}`);
-  check("events line click -> year 208 & event card open", q7.year === "208" && q7.event === "chibi-zhizhan" && q7.label === "公元 208 年" && q7.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q7.open === "chibi-zhizhan" && q7.detail === true && q7.activeRow === "chibi-zhizhan", `${q7.year}|${q7.event}|${q7.open}`);
+  check("bottom panels mutually exclusive (timeline → events capsule)", q7.before.tlOpen && !q7.before.evOpen && q7.first.evOpen && !q7.first.tlOpen && q7.first.expanded === "true" && q7.first.tlExpanded === "false", JSON.stringify({ before: q7.before, first: q7.first }));
+  check(`events panel lists all ${eventsData.length} in year order`, q7.first.order.length === eventsData.length && q7.first.order.join(",") === eventsData.map((e) => e.event_id).join(",") && q7.first.firstYear === String(eventsData[0].year), `n=${q7.first.order.length}`);
+  check("events row click -> year 208, switches to timeline panel with event card", q7.year === "208" && q7.event === "chibi-zhizhan" && q7.label === "公元 208 年" && q7.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q7.open === "chibi-zhizhan" && q7.detail === true && q7.tlShown && !q7.evShown && q7.tlExpanded === "true" && q7.evExpanded === "false" && q7.evCapsule === "赤壁之战" && q7.tlCapsule.includes("公元 208 年") && q7.tlCapsule.includes("个事件"), `${q7.year}|${q7.event}|${q7.open}|${q7.evCapsule}`);
+
+  // 12.7b 再点事件线胶囊：回目录，选中行高亮且在视口内；再点收起
+  const q7b = await ev(`(() => {
+    const evCap = document.getElementById("events-capsule");
+    evCap.click();
+    const list = document.getElementById("events-line-list");
+    const active = list.querySelector(".el-row.active");
+    const lr = list.getBoundingClientRect();
+    const ar = active ? active.getBoundingClientRect() : null;
+    const back = {
+      active: active?.dataset.eventOpen || null,
+      inView: !!ar && ar.top >= lr.top - 1 && ar.bottom <= lr.bottom + 1,
+      evOpen: getComputedStyle(document.getElementById("events-panel")).display !== "none",
+      tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+    };
+    evCap.click();
+    const closed = { evOpen: getComputedStyle(document.getElementById("events-panel")).display !== "none", expanded: evCap.getAttribute("aria-expanded") };
+    return { back, closed };
+  })()`);
+  check("events capsule reopen shows list with active row scrolled into view", q7b.back.evOpen && !q7b.back.tlOpen && q7b.back.active === "chibi-zhizhan" && q7b.back.inView, JSON.stringify(q7b.back));
+  check("events capsule toggle closes events panel", !q7b.closed.evOpen && q7b.closed.expanded === "false", JSON.stringify(q7b.closed));
+
+  // 12.7c 换年清掉选中事件：事件线胶囊回「N 条」
+  const q7c = await ev(`(() => {
+    document.getElementById("timeline-toggle").click();
+    const s = document.getElementById("year-slider");
+    s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    return { cap: document.getElementById("events-capsule-value").textContent, eventParam: new URLSearchParams(location.search).get("event"), yearParam: new URLSearchParams(location.search).get("year"), tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none" };
+  })()`);
+  check("year change clears active event & reverts events capsule", q7c.cap === `${eventsData.length} 条` && q7c.eventParam === null && q7c.yearParam === "220" && q7c.tlOpen, JSON.stringify(q7c));
+
+  // 12.7d 弹窗一开自动收起底部面板（年份/事件状态保留）；开面板反向收弹窗
+  await nav(BASE + "?event=chibi-zhizhan");
+  const q7d = await ev(`(() => {
+    const item = allFeatures.find(it => it.layer._visible);
+    item.layer.openPopup();
+    const afterPopup = {
+      popup: popupOpen,
+      tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      tlExpanded: document.getElementById("timeline-toggle").getAttribute("aria-expanded"),
+      tlCapsule: document.getElementById("timeline-toggle").innerText,
+      evCapsule: document.getElementById("events-capsule-value").textContent,
+      label: document.getElementById("year-label").textContent,
+      eventParam: new URLSearchParams(location.search).get("event"),
+      activeEventId, timelineYear,
+    };
+    document.getElementById("events-capsule").click();
+    const afterEvents = {
+      popup: popupOpen,
+      evOpen: getComputedStyle(document.getElementById("events-panel")).display !== "none",
+      tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
+    };
+    return { afterPopup, afterEvents };
+  })()`);
+  check("popup open collapses bottom panel, keeps year/event state", q7d.afterPopup.popup && !q7d.afterPopup.tlOpen && q7d.afterPopup.tlExpanded === "false" && q7d.afterPopup.tlCapsule.includes("公元 208 年") && q7d.afterPopup.tlCapsule.includes("个事件") && q7d.afterPopup.evCapsule === "赤壁之战" && q7d.afterPopup.label === "公元 208 年" && q7d.afterPopup.eventParam === "chibi-zhizhan" && q7d.afterPopup.activeEventId === "chibi-zhizhan" && q7d.afterPopup.timelineYear === 208, JSON.stringify(q7d.afterPopup));
+  check("opening events capsule closes popup & syncs active row", !q7d.afterEvents.popup && q7d.afterEvents.evOpen && !q7d.afterEvents.tlOpen && q7d.afterEvents.activeRow === "chibi-zhizhan", JSON.stringify(q7d.afterEvents));
+
+  // 12.7e 事件线面板内「清除事件」：有选中事件才显示、位于页眉右上（× 左侧）；点击清空事件、保留年份
+  const q7e = await ev(`(() => {
+    const clr = document.getElementById("event-reset");
+    const close = document.getElementById("events-panel-close");
+    const panel = document.getElementById("events-panel");
+    const cr = clr.getBoundingClientRect();
+    const xr = close.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    const before = {
+      hidden: clr.hidden,
+      text: clr.textContent,
+      topRight: cr.width > 0 && cr.right <= xr.left + 0.5 && Math.abs((cr.top + cr.bottom) / 2 - (xr.top + xr.bottom) / 2) <= 6 && cr.left > pr.left + pr.width / 2 && xr.right <= pr.right + 0.5,
+    };
+    clr.click();
+    return {
+      before,
+      after: {
+        cap: document.getElementById("events-capsule-value").textContent,
+        hidden: clr.hidden,
+        activeEventId,
+        eventParam: new URLSearchParams(location.search).get("event"),
+        yearParam: new URLSearchParams(location.search).get("year"),
+        label: document.getElementById("year-label").textContent,
+        tlCapsule: document.getElementById("timeline-toggle").innerText,
+        meta: document.getElementById("list-meta").textContent,
+        activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
+        evOpen: getComputedStyle(document.getElementById("events-panel")).display !== "none",
+      },
+    };
+  })()`);
+  check("events panel clear button at header top-right, click resets capsule, year & map to all", q7e.before.hidden === false && q7e.before.text === "清除事件" && q7e.before.topRight && q7e.after.cap === `${eventsData.length} 条` && q7e.after.hidden === true && q7e.after.activeEventId === null && q7e.after.eventParam === null && q7e.after.yearParam === null && q7e.after.label === "全部年代" && q7e.after.tlCapsule.includes("全部年代") && q7e.after.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q7e.after.activeRow === null && q7e.after.evOpen, JSON.stringify(q7e));
+
+  // 12.7f 目录里再点已选中的事件行 = 原地清空
+  const q7f = await ev(`(() => {
+    document.querySelector('#events-line-list .el-row[data-event-open="chibi-zhizhan"]').click();
+    document.getElementById("events-capsule").click();
+    const mid = { activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null, tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none" };
+    document.querySelector("#events-line-list .el-row.active").click();
+    return {
+      mid,
+      cap: document.getElementById("events-capsule-value").textContent,
+      activeEventId,
+      activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
+      evOpen: getComputedStyle(document.getElementById("events-panel")).display !== "none",
+      yearParam: new URLSearchParams(location.search).get("year"),
+      label: document.getElementById("year-label").textContent,
+    };
+  })()`);
+  check("clicking active events row again clears event + year in place", !q7f.mid.tlOpen && q7f.mid.activeRow === "chibi-zhizhan" && q7f.cap === `${eventsData.length} 条` && q7f.activeEventId === null && q7f.activeRow === null && q7f.evOpen && q7f.yearParam === null && q7f.label === "全部年代", JSON.stringify(q7f));
 
   // 12.8 ?event= 直达 + 无效 event 剔除
   await nav(BASE + "?event=chibi-zhizhan");
@@ -626,11 +963,14 @@ try {
     meta: document.getElementById("list-meta").textContent,
     open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
     detail: !!document.querySelector("#timeline-events .tl-detail"),
+    tlShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+    evShown: getComputedStyle(document.getElementById("events-panel")).display !== "none",
+    evCapsule: document.getElementById("events-capsule-value").textContent,
   })`);
-  check("?event=chibi-zhizhan direct load", q8.event === "chibi-zhizhan" && q8.year === "208" && q8.label === "公元 208 年" && q8.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q8.open === "chibi-zhizhan" && q8.detail === true, `${q8.event}|${q8.year}|${q8.open}`);
+  check("?event=chibi-zhizhan direct load", q8.event === "chibi-zhizhan" && q8.year === "208" && q8.label === "公元 208 年" && q8.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q8.open === "chibi-zhizhan" && q8.detail === true && q8.tlShown && !q8.evShown && q8.evCapsule === "赤壁之战", `${q8.event}|${q8.year}|${q8.open}|${q8.evCapsule}`);
   await nav(BASE + "?year=220&event=nope");
-  const q8b = await ev(`({ year: new URLSearchParams(location.search).get("year"), event: new URLSearchParams(location.search).get("event"), label: document.getElementById("year-label").textContent })`);
-  check("invalid event stripped, year kept", q8b.event === null && q8b.year === "220" && q8b.label === "公元 220 年", `${q8b.event}|${q8b.year}|${q8b.label}`);
+  const q8b = await ev(`({ year: new URLSearchParams(location.search).get("year"), event: new URLSearchParams(location.search).get("event"), label: document.getElementById("year-label").textContent, evCapsule: document.getElementById("events-capsule-value").textContent })`);
+  check("invalid event stripped, year kept", q8b.event === null && q8b.year === "220" && q8b.label === "公元 220 年" && q8b.evCapsule === `${eventsData.length} 条`, `${q8b.event}|${q8b.year}|${q8b.label}|${q8b.evCapsule}`);
 
   // 12.9 弹窗 related_events 词：同名/别名可点直达事件；未归并词保持纯文本
   await nav(BASE);
@@ -663,8 +1003,8 @@ try {
 
   // 12.10 无效 person 回退 + 重载保留 person=关羽
   await nav(BASE + "?person=" + encodeURIComponent("火星人"));
-  const q10 = await ev(`({ param: new URLSearchParams(location.search).get("person"), label: document.getElementById("person-label").textContent, meta: document.getElementById("list-meta").textContent })`);
-  check("invalid person falls back & stripped", q10.param === null && q10.label === "未选择人物" && q10.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${q10.param}|${q10.label}`);
+  const q10 = await ev(`({ param: new URLSearchParams(location.search).get("person"), label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden, meta: document.getElementById("list-meta").textContent })`);
+  check("invalid person falls back & stripped", q10.param === null && q10.labelHidden === true && q10.label === "" && q10.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${q10.param}|${q10.label}`);
   await nav(BASE + "?person=" + encodeURIComponent("关羽"));
   await send("Page.reload");
   await sleep(400);
@@ -740,6 +1080,151 @@ try {
   await nav(BASE + "?site=nope");
   const x4 = await ev(`({ popup: document.querySelectorAll(".leaflet-popup .popup").length, li: document.querySelectorAll("#site-list li[data-id]").length })`);
   check("invalid ?site= ignored", x4.popup === 0 && x4.li === TOTAL, `popup=${x4.popup}|li=${x4.li}`);
+
+  // ---------- 布局与交互（底部时间轴 / 侧栏收起与拖宽 / 碑丛列表卡 / 弹窗放大） ----------
+  // 14.1 时间轴为地图内悬浮胶囊（默认收起面板，点胶囊展开/收起，不占布局高度）；展开后测刻度
+  await nav(BASE);
+  const y1 = await ev(`(() => {
+    const tl = document.getElementById("timeline");
+    const wrap = document.getElementById("map-wrap");
+    const mapRect = wrap.getBoundingClientRect();
+    const cap = document.getElementById("timeline-toggle");
+    const panel = document.getElementById("timeline-panel");
+    const cr = cap.getBoundingClientRect();
+    const tlr = tl.getBoundingClientRect();
+    const closedVisible = getComputedStyle(panel).display !== "none";
+    cap.click();
+    const openState = { shown: getComputedStyle(panel).display !== "none", expanded: cap.getAttribute("aria-expanded"), panelW: Math.round(panel.getBoundingClientRect().width) };
+    const decadeCount = document.querySelectorAll("#timeline-ticks .timeline-decade").length;
+    const tick = document.querySelector("#timeline-ticks .timeline-tick");
+    const tb = tick ? tick.getBoundingClientRect() : null;
+    const tickDiamondW = tick ? getComputedStyle(tick, "::before").width : "";
+    document.getElementById("timeline-close").click();
+    const reclosed = getComputedStyle(panel).display === "none" && cap.getAttribute("aria-expanded") === "false";
+    return {
+      inMap: wrap.contains(tl) && !document.getElementById("sidebar").contains(tl),
+      overlay: cr.top > mapRect.top && cr.bottom <= mapRect.bottom + 1 && tlr.left >= mapRect.left && tlr.right <= mapRect.right + 1 && Math.abs(tlr.left + tlr.width / 2 - (mapRect.left + mapRect.width / 2)) < 2,
+      mapFullHeight: Math.round(wrap.getBoundingClientRect().height) === Math.round(document.getElementById("layout").getBoundingClientRect().height),
+      capsuleText: cap.innerText,
+      closedVisible, openState, decadeCount,
+      tickHit: tb ? Math.min(tb.width, tb.height) : 0,
+      tickDiamondW,
+      reclosed,
+    };
+  })()`);
+  check("timeline floats inside map as capsule, panel closed by default", y1.inMap && y1.overlay && y1.mapFullHeight && !y1.closedVisible && y1.capsuleText.includes("全部年代"), JSON.stringify({ inMap: y1.inMap, overlay: y1.overlay, full: y1.mapFullHeight, closed: y1.closedVisible, text: y1.capsuleText }));
+  check("capsule click opens panel & close button folds it", y1.openState.shown && y1.openState.expanded === "true" && y1.reclosed, JSON.stringify({ open: y1.openState, reclosed: y1.reclosed }));
+  check("timeline panel widened (>=1000px) & tick diamonds small (6px)", y1.openState.panelW >= 1000 && y1.tickDiamondW === "6px", JSON.stringify({ panelW: y1.openState.panelW, diamond: y1.tickDiamondW }));
+  check("timeline decade marks = 9 (190-270)", y1.decadeCount === 9, String(y1.decadeCount));
+  check("timeline tick hit area >= 16px", y1.tickHit >= 16, String(y1.tickHit));
+  await nav(BASE + "?year=208");
+  await sleep(150);
+  const y1b = await ev(`(() => {
+    const reset = document.getElementById("year-reset");
+    const close = document.getElementById("timeline-close");
+    const panel = document.getElementById("timeline-panel");
+    const rr = reset.getBoundingClientRect();
+    const cr = close.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    return {
+      capsule: document.getElementById("timeline-toggle").innerText,
+      open: document.getElementById("timeline").classList.contains("open"),
+      eventsShown: !document.getElementById("timeline-events").hidden && getComputedStyle(panel).display !== "none",
+      clearShown: !reset.hidden,
+      capsuleClears: document.querySelectorAll(".timeline-capsule-clear").length,
+      headerRight: rr.width > 0 && rr.right <= cr.left + 0.5 && Math.abs((rr.top + rr.bottom) / 2 - (cr.top + cr.bottom) / 2) <= 6 && rr.left > pr.left + pr.width / 2 && cr.right <= pr.right + 0.5,
+    };
+  })()`);
+  check("?year=208 capsule shows year+event count & panel auto-opens", y1b.capsule.includes("公元 208 年") && y1b.capsule.includes("个事件") && y1b.open && y1b.eventsShown && y1b.clearShown, JSON.stringify(y1b));
+  check("clear-year button at panel header top-right (left of ×), no capsule clear buttons", y1b.capsuleClears === 0 && y1b.headerRight, JSON.stringify(y1b));
+  // 14.1b 滑杆滑块与事件年刻度对齐（滑块行程左右各内缩 10px）＋ 相邻刻度间距
+  await nav(BASE + "?year=194");
+  await sleep(150);
+  const y1c = await ev(`(() => {
+    const s = document.getElementById("year-slider");
+    const sr = s.getBoundingClientRect();
+    const ticks = [...document.querySelectorAll("#timeline-ticks .timeline-tick")].map(b => { const r = b.getBoundingClientRect(); return r.left + r.width / 2; }).sort((a, b) => a - b);
+    const ar = document.querySelector("#timeline-ticks .timeline-tick.active").getBoundingClientRect();
+    const activeC = ar.left + ar.width / 2;
+    const f = (194 - 184) / (280 - 184);
+    const expected = sr.left + 10 + f * (sr.width - 20);
+    let minGap = Infinity;
+    for (let i = 1; i < ticks.length; i++) minGap = Math.min(minGap, ticks[i] - ticks[i - 1]);
+    return { diff: Math.abs(activeC - expected), minGap, sliderW: sr.width };
+  })()`);
+  check("slider thumb & active tick aligned (10px inset both sides)", y1c.diff <= 1, JSON.stringify(y1c));
+  check("event-year ticks not crowded (center gap >= 9px)", y1c.minGap >= 9, String(y1c.minGap));
+
+  // 14.2 详情弹窗放大
+  await nav(BASE + "?site=sc-chengdu-wuhouci");
+  await sleep(300);
+  const y2 = await ev(`(() => { const p = document.querySelector(".leaflet-popup .popup"); return p ? Math.round(p.getBoundingClientRect().width) : 0; })()`);
+  check("popup enlarged (width 420-460)", y2 >= 420 && y2 <= 460, String(y2));
+
+  // 14.3 侧栏收起/展开 + 拖宽（键盘） + 双击复位
+  const y3 = await ev(`(() => {
+    const sb = document.getElementById("sidebar");
+    const rz = document.getElementById("sidebar-resizer");
+    const tg = document.getElementById("sidebar-toggle");
+    const w0 = Math.round(sb.getBoundingClientRect().width);
+    const mapW0 = Math.round(document.getElementById("map-wrap").getBoundingClientRect().width);
+    tg.click();
+    const collapsed = { cls: document.body.classList.contains("sidebar-collapsed"), w: Math.round(sb.getBoundingClientRect().width), mapW: Math.round(document.getElementById("map-wrap").getBoundingClientRect().width), label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded") };
+    tg.click();
+    const expanded = { cls: document.body.classList.contains("sidebar-collapsed"), w: Math.round(sb.getBoundingClientRect().width), label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded") };
+    rz.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    const afterRight = { w: Math.round(sb.getBoundingClientRect().width), stored: localStorage.getItem("sanguo-atlas:sidebar-width") };
+    rz.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    const afterReset = Math.round(sb.getBoundingClientRect().width);
+    localStorage.removeItem("sanguo-atlas:sidebar-width");
+    localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
+    return { w0, mapW0, collapsed, expanded, afterRight, afterReset };
+  })()`);
+  check("sidebar collapse hides it & widens map", y3.collapsed.cls && y3.collapsed.w === 0 && y3.collapsed.mapW >= y3.mapW0 + y3.w0 && y3.collapsed.label === "展开侧栏" && y3.collapsed.expandedAttr === "false", JSON.stringify(y3.collapsed));
+  check("sidebar expand restores width & label", !y3.expanded.cls && y3.expanded.w === y3.w0 && y3.expanded.label === "收起侧栏" && y3.expanded.expandedAttr === "true", JSON.stringify(y3.expanded));
+  check("sidebar resizer ArrowRight +16 & dblclick reset 320", y3.afterRight.w === y3.w0 + 16 && y3.afterRight.stored === String(y3.w0 + 16) && y3.afterReset === 320, `${y3.afterRight.w}|${y3.afterRight.stored}|${y3.afterReset}`);
+
+  // 14.4 名人墓碑丛：数字点 → 列表卡 → 点墓主开详情卡；详情卡开着时点碑丛不再报错
+  await nav(BASE + "#tombs");
+  await sleep(200);
+  const y4 = await ev(`(() => new Promise(res => {
+    const errs = [];
+    window.addEventListener("error", (e) => errs.push(String(e.message)));
+    const clickEl = (el) => {
+      const r = el.getBoundingClientRect();
+      const o = { bubbles: true, cancelable: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+      el.dispatchEvent(new MouseEvent("mousedown", o));
+      el.dispatchEvent(new MouseEvent("mouseup", o));
+      el.dispatchEvent(new MouseEvent("click", o));
+    };
+    const out = { startClusters: document.querySelectorAll(".tomb-cluster-icon").length, startPins: document.querySelectorAll(".tomb-pin").length };
+    clickEl(document.querySelector(".leaflet-marker-icon.tomb-icon"));
+    setTimeout(() => {
+      const cl = document.querySelector(".tomb-cluster-icon");
+      out.label = cl ? cl.querySelector(".cluster-count").textContent : "";
+      clickEl(cl);
+      setTimeout(() => {
+        const pop = document.querySelector(".cluster-popup");
+        out.clusterPopup = !!pop;
+        out.clusterTitle = pop ? pop.querySelector("h3").textContent : "";
+        out.items = pop ? [...pop.querySelectorAll(".cluster-item")].map(b => b.querySelector(".cluster-item-name").textContent) : [];
+        out.clustersAfter = document.querySelectorAll(".tomb-cluster-icon").length;
+        const first = document.querySelector(".cluster-item");
+        if (first) clickEl(first);
+        setTimeout(() => {
+          const h3 = document.querySelector(".leaflet-popup-content h3");
+          out.detail = h3 ? h3.textContent : "";
+          out.detailZoom = map.getZoom();
+          out.clusterPopupGone = !document.querySelector(".cluster-popup");
+          out.errs = errs;
+          res(out);
+        }, 900);
+      }, 900);
+    }, 600);
+  }))()`);
+  check("cluster click opens list popup (title & member count)", y4.startClusters > 0 && y4.clusterPopup && y4.clusterTitle === `此处 ${y4.label} 座墓` && y4.items.length === Number(y4.label), `${y4.clusterTitle}|items=${y4.items.length}|label=${y4.label}`);
+  check("cluster member click zooms in & opens detail popup", !!y4.detail && y4.items.includes(y4.detail) && y4.detailZoom >= 12 && y4.clusterPopupGone, `${y4.detail}|zoom=${y4.detailZoom}`);
+  check("popup-open then cluster-click: no error & no duplicate clusters", y4.errs.length === 0 && y4.clustersAfter === y4.startClusters, JSON.stringify({ errs: y4.errs, after: y4.clustersAfter, start: y4.startClusters }));
 
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);

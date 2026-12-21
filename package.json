@@ -1,0 +1,10 @@
+{
+  "name": "sanguo-atlas",
+  "version": "0.3.0",
+  "private": true,
+  "description": "《三国遗迹舆图》本地预览入口（零依赖，无需 npm install）",
+  "scripts": {
+    "start": "node scripts/preview.mjs",
+    "mirror": "node scripts/visual/mirror.mjs"
+  }
+}

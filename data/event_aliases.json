@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-21",
-  "note": "related_events 词 → events.json event_id 别名归并表（docs/13 §3；人工审定：同义别名 / 该事件子事件 / 批 ④ 已归并进事件 summary 的词；主题、信仰、家族、地理、传说、长时段、祠庙沿革不收）",
+  "note": "related_events 词 → events.json event_id 别名归并表（docs/08 §3；人工审定：同义别名 / 该事件子事件 / 批 ④ 已归并进事件 summary 的词；主题、信仰、家族、地理、传说、长时段、祠庙沿革不收）",
   "aliases": [
     {
       "term": "五丈原之战",

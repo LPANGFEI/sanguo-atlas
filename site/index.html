@@ -18,8 +18,17 @@
     <a href="#" data-view="all" class="active" aria-current="page">全域舆图</a>
     <a href="#tombs" data-view="tombs">名人墓</a>
   </nav>
-  <div class="stats" id="stats"></div>
-  <a class="repo-link" href="https://github.com/LPANGFEI/sanguo-atlas" target="_blank" rel="noopener">GitHub ↗</a>
+  <div class="topbar-right">
+    <div class="topbar-meta">
+      <div class="stats" id="stats"></div>
+      <a class="repo-link" href="https://github.com/LPANGFEI/sanguo-atlas" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+    <div class="topbar-foot">
+      数据：<a href="https://github.com/LPANGFEI/sanguo-atlas" target="_blank" rel="noopener">sanguo-atlas</a>
+      · CC BY-SA 4.0 · 争议并列呈现，不下结论
+      · <a href="https://github.com/LPANGFEI/sanguo-atlas/issues/new?template=correction.yml&amp;title=%E3%80%90%E7%BA%A0%E9%94%99%E3%80%91" target="_blank" rel="noopener">报错 / 纠错 ↗</a>
+    </div>
+  </div>
 </header>
 
 <div id="layout">
@@ -28,7 +37,7 @@
       <div class="theme-seal" aria-hidden="true">墓</div>
       <div class="theme-copy">
         <h2 id="theme-title">三国名人墓</h2>
-        <p class="theme-lead">从帝陵到名将谋臣之墓，按墓主阵营着色，一级墓以朱线标出。</p>
+        <p class="theme-lead">从帝陵到名将谋臣之墓，按墓主阵营着色，核心墓以朱线标出。</p>
         <p class="theme-meta" id="theme-meta"></p>
       </div>
     </section>
@@ -40,61 +49,65 @@
       <button type="button" data-faction="other">其他 <b>—</b></button>
     </div>
     <div class="filters">
-      <input type="search" id="search" placeholder="搜索名称 / 别名 / 人物 / 地点…">
-      <div class="tier-filter" id="tier-filter">
-        <label><input type="checkbox" value="1" checked><span class="dot t1"></span>一级</label>
-        <label><input type="checkbox" value="2" checked><span class="dot t2"></span>二级</label>
+      <div class="search-picker" id="search-picker">
+        <input type="text" id="search" placeholder="搜索名称 / 别名 / 人物 / 地点" aria-label="搜索点位">
+        <button type="button" class="person-clear" id="search-clear" aria-label="清除搜索" title="清除搜索" hidden>×</button>
+      </div>
+      <div class="tier-filter" id="tier-filter" role="group" aria-label="按分级筛选">
+        <button type="button" data-tier="all" class="active" aria-pressed="true">全部</button>
+        <button type="button" data-tier="1" aria-pressed="false"><span class="dot t1"></span>核心</button>
+        <button type="button" data-tier="2" aria-pressed="false"><span class="dot t2"></span>区域核心</button>
       </div>
       <div class="select-row">
-        <select id="province-filter" aria-label="按省份筛选">
-          <option value="">全部省份</option>
-        </select>
-        <select id="category-filter" aria-label="按类别筛选">
-          <option value="">全部类别</option>
-        </select>
+        <div class="person-picker select-picker" id="province-picker">
+          <select id="province-filter" class="native-select" aria-label="按省份筛选" tabindex="-1">
+            <option value="">全部省份</option>
+          </select>
+          <input type="text" class="person-input" id="province-display" placeholder="搜索省份" aria-label="按省份筛选"
+            role="combobox" aria-expanded="false" aria-controls="province-list" aria-autocomplete="list" autocomplete="off">
+          <button type="button" class="person-clear" id="province-clear" aria-label="清除省份" title="清除省份" hidden>×</button>
+          <button type="button" class="person-chevron" id="province-chevron" aria-label="展开省份列表" title="展开省份列表" aria-expanded="false" aria-controls="province-list">▾</button>
+          <div class="people-menu" id="province-list" role="listbox" aria-label="省份列表" hidden></div>
+        </div>
+        <div class="person-picker select-picker" id="category-picker">
+          <select id="category-filter" class="native-select" aria-label="按类别筛选" tabindex="-1">
+            <option value="">全部类别</option>
+          </select>
+          <input type="text" class="person-input" id="category-display" placeholder="搜索类别" aria-label="按类别筛选"
+            role="combobox" aria-expanded="false" aria-controls="category-list" aria-autocomplete="list" autocomplete="off">
+          <button type="button" class="person-clear" id="category-clear" aria-label="清除类别" title="清除类别" hidden>×</button>
+          <button type="button" class="person-chevron" id="category-chevron" aria-label="展开类别列表" title="展开类别列表" aria-expanded="false" aria-controls="category-list">▾</button>
+          <div class="people-menu" id="category-list" role="listbox" aria-label="类别列表" hidden></div>
+        </div>
       </div>
     </div>
-    <section class="timeline" id="timeline" aria-labelledby="timeline-title">
-      <div class="timeline-head">
-        <h2 class="timeline-title" id="timeline-title">时间轴</h2>
-        <output class="timeline-year" id="year-label" for="year-slider">全部年代</output>
-        <button type="button" class="timeline-reset" id="year-reset" hidden>清除年份</button>
+    <section class="storylines" id="storylines" aria-label="人物线">
+      <div class="storylines-head">
+        <h2 class="timeline-title">人物线</h2>
+        <output class="lines-current" id="person-label" hidden></output>
       </div>
-      <input type="range" id="year-slider" min="184" max="280" step="1" value="184" aria-label="拖动选择公元年份">
-      <div class="timeline-ticks" id="timeline-ticks" role="group" aria-label="事件刻度（点击跳转到该年）"></div>
-      <div class="timeline-range" aria-hidden="true"><span>184 黄巾</span><span>280 吴亡</span></div>
-      <div class="timeline-events" id="timeline-events" hidden></div>
-      <div class="storylines" id="storylines" aria-label="人物线 / 事件线">
-        <div class="timeline-head">
-          <h2 class="timeline-title">人物 / 事件</h2>
-          <output class="lines-current" id="person-label">未选择人物</output>
-          <button type="button" class="timeline-reset" id="person-reset" hidden>清除人物</button>
-        </div>
-        <input type="search" id="person-search" list="people-list" placeholder="搜索人物（如 关羽 / 诸葛亮）" aria-label="按人物线筛选：搜索人物">
-        <datalist id="people-list"></datalist>
-        <div class="people-chips" id="people-chips" role="group" aria-label="热门人物（点击筛选）"></div>
-        <div class="person-line" id="person-line" hidden></div>
-        <button type="button" class="events-line-toggle" id="events-line-toggle" aria-expanded="false">事件线 · <span id="events-line-count">0</span> 条</button>
-        <div class="events-line-list" id="events-line-list" hidden></div>
+      <div class="person-picker" id="person-picker">
+        <input type="text" class="person-input" id="person-search" placeholder="搜索人物" aria-label="按人物线筛选：搜索人物"
+          role="combobox" aria-expanded="false" aria-controls="people-list" aria-autocomplete="list" autocomplete="off">
+        <button type="button" class="person-clear" id="person-reset" aria-label="清除人物" title="清除人物" hidden>×</button>
+        <button type="button" class="person-chevron" id="person-chevron" aria-label="展开人物列表" title="展开人物列表" aria-expanded="false" aria-controls="people-list">▾</button>
+        <div class="people-menu" id="people-list" role="listbox" aria-label="人物列表" hidden></div>
       </div>
     </section>
     <div class="list-meta" id="list-meta"></div>
     <ul id="site-list"></ul>
-    <footer class="side-foot">
-      数据：<a href="https://github.com/LPANGFEI/sanguo-atlas" target="_blank" rel="noopener">sanguo-atlas</a>
-      · CC BY-SA 4.0 · 争议并列呈现，不下结论
-      · <a href="https://github.com/LPANGFEI/sanguo-atlas/issues/new?template=correction.yml&amp;title=%E3%80%90%E7%BA%A0%E9%94%99%E3%80%91" target="_blank" rel="noopener">报错 / 纠错 ↗</a>
-    </footer>
   </aside>
+
+  <div id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="拖动调整侧栏宽度" aria-valuemin="240" aria-valuemax="620" tabindex="0" title="拖动调整侧栏宽度，双击恢复默认"></div>
 
   <div id="map-wrap">
     <div id="map"></div>
     <div id="legend">
       <div class="legend-title">分级</div>
-      <div><span class="dot t1"></span>一级 · 核心/全国招牌</div>
-      <div><span class="dot t2"></span>二级 · 区域核心/考据党专程</div>
+      <div><span class="dot t1 bullseye"></span>核心 · 全国招牌</div>
+      <div><span class="dot t2"></span>区域核心 · 考据党专程</div>
       <div><span class="dot approx"></span>示意点 · 坐标无法核实</div>
-      <div class="legend-note">实心点＝已核坐标；虚线空心点＝示意点（仅定位到乡镇/村/道路等，非本体点位）。每个点位标注「实体性质 + 证据等级」，弹窗内附史书/考古出处</div>
+      <div class="legend-note">带白心实心点＝核心（已核坐标）；小实心点＝区域核心；虚线空心点＝示意点（仅定位到乡镇/村/道路等，非本体点位）。每个点位标注「实体性质 + 证据等级」，弹窗内附史书/考古出处</div>
     </div>
     <div id="theme-legend">
       <div class="legend-title">墓主阵营</div>
@@ -102,10 +115,56 @@
       <div><span class="faction-dot shu"></span>蜀 · 朱砂</div>
       <div><span class="faction-dot wu"></span>吴 · 石绿</div>
       <div><span class="faction-dot other"></span>其他 · 赭灰</div>
-      <div class="legend-note">大碑为一级，小碑为二级；碑面一字为墓主姓氏；虚线空心碑为示意点（坐标无法核实）。低缩放时合碑成丛，点击碑丛展开。</div>
+      <div class="legend-note">大碑为核心，小碑为区域核心；碑面一字为墓主姓氏；虚线空心碑为示意点（坐标无法核实）。低缩放时合碑成丛，点击碑丛看列表，点墓主即看详情卡。</div>
     </div>
     <div id="loading">正在加载点位数据…</div>
+
+    <section class="timeline" id="timeline" aria-labelledby="timeline-title">
+      <div class="timeline-panel" id="timeline-panel">
+        <div class="timeline-panel-head">
+          <h2 class="timeline-title" id="timeline-title">时间轴</h2>
+          <output class="timeline-year" id="year-label" for="year-slider">全部年代</output>
+          <span class="timeline-head-actions">
+            <button type="button" class="timeline-reset" id="year-reset" hidden>清除年份</button>
+            <button type="button" class="timeline-close" id="timeline-close" aria-label="收起时间轴面板" title="收起">×</button>
+          </span>
+        </div>
+        <div class="timeline-tracks">
+          <input type="range" id="year-slider" min="184" max="280" step="1" value="184" aria-label="拖动选择公元年份">
+          <div class="timeline-ticks" id="timeline-ticks" role="group" aria-label="事件刻度（点击跳转到该年）"></div>
+          <div class="timeline-range" aria-hidden="true"><span>184 黄巾</span><span>280 吴亡</span></div>
+        </div>
+        <div class="timeline-events" id="timeline-events" hidden></div>
+      </div>
+      <div class="events-panel" id="events-panel">
+        <div class="timeline-panel-head">
+          <h2 class="timeline-title" id="events-panel-title">事件线</h2>
+          <output class="events-panel-count">按年顺序 · 共 <span id="events-line-count">0</span> 条</output>
+          <span class="timeline-head-actions">
+            <button type="button" class="timeline-reset" id="event-reset" hidden>清除事件</button>
+            <button type="button" class="timeline-close" id="events-panel-close" aria-label="收起事件线面板" title="收起">×</button>
+          </span>
+        </div>
+        <div class="events-line-list" id="events-line-list"></div>
+      </div>
+      <div class="timeline-bar">
+        <button type="button" class="timeline-capsule capsule-events" id="events-capsule" aria-expanded="false" aria-controls="events-panel">
+          <span class="capsule-label">事件线</span>
+          <span class="capsule-value" id="events-capsule-value">— 条</span>
+          <span class="capsule-chevron" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="timeline-capsule" id="timeline-toggle" aria-expanded="false" aria-controls="timeline-panel">
+          <span class="capsule-label">时间轴</span>
+          <span class="capsule-value" id="capsule-value">全部年代</span>
+          <span class="capsule-chevron" aria-hidden="true">▾</span>
+        </button>
+      </div>
+    </section>
   </div>
+
+  <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-expanded="true" aria-controls="sidebar" aria-label="收起侧栏" title="收起侧栏">
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"

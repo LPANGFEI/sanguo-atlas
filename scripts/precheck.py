@@ -12,7 +12,7 @@
   - 证据：evidence_level 为 A/B 时 sources 是否含原文短引（与校验器同一引语标记口径：
     sources[].note 含「『“ 之一）
   - 其他可机读项：sources 非空、disputes 存在、时效字段（opening_hours / ticket）与 updated_at 配对
-  - 媒体层（docs/14 §2）：media[].source 必填、license 命中白名单、credit 非空
+  - 媒体层（docs/09 §2）：media[].source 必填、license 命中白名单、credit 非空
 
 用法（在仓库根目录或任意目录执行均可）：
     py scripts/precheck.py                    # 全量汇总 + 缺失项 / 提示条目清单
@@ -129,9 +129,9 @@ def analyze(props: dict) -> dict:
             and ys <= ye
         )
         if not present_all:
-            timeline_bad = "时间轴三件套不完整（year_start/year_end/year_basis，docs/12 §2.1）"
+            timeline_bad = "时间轴三件套不完整（year_start/year_end/year_basis，docs/07 §2.1）"
         elif not basis_ok:
-            timeline_bad = "year_basis 为空（docs/12 §2.1）"
+            timeline_bad = "year_basis 为空（docs/07 §2.1）"
         elif not (both_null or both_int):
             timeline_bad = "时间轴 year_start/year_end 非法或 year_start > year_end"
         if timeline_bad:
@@ -168,13 +168,13 @@ def analyze(props: dict) -> dict:
     if isinstance(media, list):
         for item in media:
             if not isinstance(item, dict):
-                missing.append("media 条目应为对象（docs/14 §2）")
+                missing.append("media 条目应为对象（docs/09 §2）")
                 continue
             if not str(item.get("source") or "").strip():
-                missing.append("media 缺 source（来源文件页，docs/14 §2）")
+                missing.append("media 缺 source（来源文件页，docs/09 §2）")
             lic = item.get("license")
             if not isinstance(lic, str) or not lic.strip().startswith(MEDIA_LICENSE_PREFIXES):
-                missing.append("media license 缺失或不在白名单（docs/14 §2）")
+                missing.append("media license 缺失或不在白名单（docs/09 §2）")
             if not str(item.get("credit") or "").strip():
                 missing.append("media 缺 credit")
 
@@ -275,7 +275,7 @@ def print_summary(entries: list[dict]) -> None:
     )
     media_points = sum(1 for e in entries if e.get("media_count"))
     media_total = sum(e.get("media_count", 0) for e in entries)
-    print(f"  媒体层：{media_points} 条配图｜{media_total} 张（docs/14 §2）")
+    print(f"  媒体层：{media_points} 条配图｜{media_total} 张（docs/09 §2）")
     flagged = [e for e in entries if e["missing"]]
     noted = [e for e in entries if e["notes"]]
     print(f"  有缺失项的条目：{len(flagged)} 条｜有提示的条目：{len(noted)} 条")

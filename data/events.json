@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-21",
-  "note": "v0.3 时间轴事件年表种子（docs/12 §3；批 ④，62 条）。event_id 唯一；year 为公元年（窗口 184—280）；sites 引用 data/sites.geojson 与 data/tombs.geojson 的 id；sources 至少一条含可复现原文短引。",
+  "note": "v0.3 时间轴事件年表种子（docs/07 §3；批 ④，62 条）。event_id 唯一；year 为公元年（窗口 184—280）；sites 引用 data/sites.geojson 与 data/tombs.geojson 的 id；sources 至少一条含可复现原文短引。",
   "events": [
     {
       "event_id": "caocao-ren-jinanxiang",

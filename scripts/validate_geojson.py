@@ -13,10 +13,10 @@
 5. 文档与导出同步：README 多处数字锚点（当前条数与分级、名人墓座数、目录树分文件条数）
    全量校验并打印一致性结论；data/sites.csv、data/tombs.csv 按 scripts/export_csv.py
    的 COLUMNS/cell 规则复算比对。CHANGELOG 属历史记录，不做硬校验。
-6. 人物线与事件别名（docs/13）：data/people.json 按 related_people 重算比对（scripts/gen_people.py
+6. 人物线与事件别名（docs/08）：data/people.json 按 related_people 重算比对（scripts/gen_people.py
    build_people）；data/event_aliases.json 的 term 唯一、出自 related_events 词表、event_id 存在于
    data/events.json。
-7. 媒体层（docs/14）：media[].type 枚举；url 须为站内相对路径 media/… 且文件存在于 site/；
+7. 媒体层（docs/09）：media[].type 枚举；url 须为站内相对路径 media/… 且文件存在于 site/；
    license 命中白名单（CC BY / CC BY-SA / CC0 / Public Domain / 自制 / 已授权）；credit、source
    （来源文件页）不得为空；caption 若填须为字符串。
 
@@ -78,7 +78,7 @@ COORD_STATUSES = {"已核", "待复核", "无法核实"}
 CANDIDATE_STATUSES = {"待核实", "已入库", "放弃"}
 
 MEDIA_TYPES = {"photo", "restoration", "document"}
-# 媒体层许可白名单（docs/14 §2）：license 须以任一前缀开头
+# 媒体层许可白名单（docs/09 §2）：license 须以任一前缀开头
 MEDIA_LICENSE_PREFIXES = ("CC BY", "CC0", "Public Domain", "自制", "已授权")
 
 # tier=1 只接受原址类实体（docs/03 规则 2）
@@ -283,14 +283,14 @@ def validate_identity(p: dict, where: str, report: Report) -> bool:
     return ok_coords
 
 
-# 时间轴三件套合理公元年范围（docs/12 §2.1；公元前为负）
+# 时间轴三件套合理公元年范围（docs/07 §2.1；公元前为负）
 TIMELINE_YEAR_MIN, TIMELINE_YEAR_MAX = -3000, 3000
 TIMELINE_KEYS = ("year_start", "year_end", "year_basis")
-# 事件年表（docs/12 §3）：窗口 184—280，event_id 为小写短横线 slug
+# 事件年表（docs/07 §3）：窗口 184—280，event_id 为小写短横线 slug
 EVENTS_FILE = Path("data") / "events.json"
 EVENT_YEAR_MIN, EVENT_YEAR_MAX = 184, 280
 EVENT_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-# 人物线索引与事件别名表（docs/13 §2、§3）
+# 人物线索引与事件别名表（docs/08 §2、§3）
 PEOPLE_FILE = Path("data") / "people.json"
 ALIASES_FILE = Path("data") / "event_aliases.json"
 
@@ -300,21 +300,21 @@ def _is_int(value: object) -> bool:
 
 
 def validate_year_fields(p: dict, where: str, report: Report) -> None:
-    """时间轴三件套校验（docs/12 §2.1）：未迁移条目（三字段均无）不报，任一存在即按三件套校验。"""
+    """时间轴三件套校验（docs/07 §2.1）：未迁移条目（三字段均无）不报，任一存在即按三件套校验。"""
     missing_keys = [k for k in TIMELINE_KEYS if k not in p]
     if len(missing_keys) == len(TIMELINE_KEYS):
         return
     if missing_keys:
         report.error(
             where,
-            "时间轴字段应为三件套 year_start/year_end/year_basis（docs/12 §2.1），"
+            "时间轴字段应为三件套 year_start/year_end/year_basis（docs/07 §2.1），"
             f"缺少：{'、'.join(missing_keys)}",
         )
         return
 
     start, end, basis = p.get("year_start"), p.get("year_end"), p.get("year_basis")
     if not isinstance(basis, str) or not basis.strip():
-        report.error(where, "year_basis 必填且不能为空（判定依据，docs/12 §2.1）")
+        report.error(where, "year_basis 必填且不能为空（判定依据，docs/07 §2.1）")
     if start is None or end is None:
         if not (start is None and end is None):
             report.error(
@@ -495,9 +495,9 @@ def validate_media(p: dict, where: str, report: Report) -> None:
         ):
             report.error(
                 loc,
-                f"url 须为站内相对路径 media/<文件名> 且文件存在于 site/（docs/14 §2），实际 {url!r}",
+                f"url 须为站内相对路径 media/<文件名> 且文件存在于 site/（docs/09 §2），实际 {url!r}",
             )
-        # 规则 6：license 与 credit 不得为空；docs/14：许可须命中白名单
+        # 规则 6：license 与 credit 不得为空；docs/09：许可须命中白名单
         license_text = item.get("license")
         if is_blank(license_text):
             report.error(loc, "license 不能为空")
@@ -507,12 +507,12 @@ def validate_media(p: dict, where: str, report: Report) -> None:
             report.error(
                 loc,
                 f"license={license_text!r} 不在白名单（CC BY / CC BY-SA / CC0 / Public Domain / "
-                "自制 / 已授权，docs/14 §2）",
+                "自制 / 已授权，docs/09 §2）",
             )
         if is_blank(item.get("credit")):
             report.error(loc, "credit 不能为空")
         if is_blank(item.get("source")):
-            report.error(loc, "source 必填（来源文件页 URL，docs/14 §2）")
+            report.error(loc, "source 必填（来源文件页 URL，docs/09 §2）")
         if "caption" in item and not isinstance(item.get("caption"), str):
             report.error(loc, "caption 应为字符串")
 
@@ -1018,10 +1018,10 @@ def check_readme(report: Report) -> None:
 
 
 def check_events(report: Report) -> None:
-    """事件年表 data/events.json 校验（docs/12 §3.4）：结构、event_id 唯一、年份窗内、sites 引用存在。"""
+    """事件年表 data/events.json 校验（docs/07 §3.4）：结构、event_id 唯一、年份窗内、sites 引用存在。"""
     path = EVENTS_FILE
     if not path.is_file():
-        report.error(str(path), "缺少事件年表 data/events.json（docs/12 §3）")
+        report.error(str(path), "缺少事件年表 data/events.json（docs/07 §3）")
         return
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -1082,7 +1082,7 @@ def check_events(report: Report) -> None:
                 for src in sources
             )
             if not quoted:
-                report.warn(where, "sources 未见含引号的原文短引（docs/12 §3.2）")
+                report.warn(where, "sources 未见含引号的原文短引（docs/07 §3.2）")
         sites = ev.get("sites")
         if (
             not isinstance(sites, list)
@@ -1107,11 +1107,11 @@ def check_events(report: Report) -> None:
 
 
 def check_people(report: Report) -> None:
-    """人物线索引 data/people.json 校验（docs/13 §2）：结构合法 + 按 related_people 重算一致。"""
+    """人物线索引 data/people.json 校验（docs/08 §2）：结构合法 + 按 related_people 重算一致。"""
     path = PEOPLE_FILE
     if not path.is_file():
         report.error(
-            str(path), "缺少人物线索引 data/people.json（docs/13 §2；运行 scripts/gen_people.py 生成）"
+            str(path), "缺少人物线索引 data/people.json（docs/08 §2；运行 scripts/gen_people.py 生成）"
         )
         return
     try:
@@ -1192,10 +1192,10 @@ def people_diff_summary(people: list, expected: list[dict]) -> str:
 
 
 def check_event_aliases(report: Report) -> None:
-    """事件别名表 data/event_aliases.json 校验（docs/13 §3）：term 唯一且出自 related_events 词表，event_id 指向 events.json。"""
+    """事件别名表 data/event_aliases.json 校验（docs/08 §3）：term 唯一且出自 related_events 词表，event_id 指向 events.json。"""
     path = ALIASES_FILE
     if not path.is_file():
-        report.error(str(path), "缺少事件别名表 data/event_aliases.json（docs/13 §3）")
+        report.error(str(path), "缺少事件别名表 data/event_aliases.json（docs/08 §3）")
         return
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -1319,13 +1319,13 @@ def print_status_section(report: Report) -> None:
     )
     print(
         f"  时间轴字段：已迁移 {timeline_migrated}/{total} 条"
-        "（year_start/year_end/year_basis 三件套；docs/12 §2，只读统计）"
+        "（year_start/year_end/year_basis 三件套；docs/07 §2，只读统计）"
     )
     if report.events_stats:
         es = report.events_stats
         print(
             f"  事件年表：{es['count']} 条｜挂接点位 {es['links']} 次"
-            f"｜年份 {es['min_year']}—{es['max_year']}（data/events.json，docs/12 §3）"
+            f"｜年份 {es['min_year']}—{es['max_year']}（data/events.json，docs/07 §3）"
         )
     if report.people_stats or report.alias_stats:
         parts = []
@@ -1336,7 +1336,7 @@ def print_status_section(report: Report) -> None:
             )
         if report.alias_stats:
             parts.append(f"事件别名：{report.alias_stats['count']} 词")
-        print(f"  {'｜'.join(parts)}（data/people.json、data/event_aliases.json，docs/13）")
+        print(f"  {'｜'.join(parts)}（data/people.json、data/event_aliases.json，docs/08）")
     media_points = sum(
         stats.get("media_points", 0)
         for name, stats in report.file_stats.items()
@@ -1348,7 +1348,7 @@ def print_status_section(report: Report) -> None:
         if Path(name).name in CANONICAL_FILES
     )
     print(
-        f"  媒体层：{media_points} 条配图｜{media_total} 张（site/media/，docs/14 §2，只读统计）"
+        f"  媒体层：{media_points} 条配图｜{media_total} 张（site/media/，docs/09 §2，只读统计）"
     )
     if provinces:
         prov_line = "、".join(f"{p}{n}" for p, n in provinces.most_common())

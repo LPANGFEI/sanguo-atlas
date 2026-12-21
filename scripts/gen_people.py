@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成人物线索引：related_people → data/people.json（docs/13 §2）。"""
+"""生成人物线索引：related_people → data/people.json（docs/08 §2）。"""
 import json
 import sys
 from collections import defaultdict
@@ -65,11 +65,11 @@ def main() -> int:
     people = build_people(feature_lists)
     doc = {
         "updated_at": date.today().isoformat(),
-        "note": "人物线索引（自动生成，请勿手改）：scripts/gen_people.py 汇总 sites.geojson / tombs.geojson 的 related_people；people 按挂接数降序（并列按名称），site_ids 按 year_start 升序（null 置末）；契约见 docs/13 §2",
+        "note": "人物线索引（自动生成，请勿手改）：scripts/gen_people.py 汇总 sites.geojson / tombs.geojson 的 related_people；people 按挂接数降序（并列按名称），site_ids 按 year_start 升序（null 置末）；契约见 docs/08 §2",
         "people": people,
     }
     dst = ROOT / "data" / "people.json"
-    dst.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    dst.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"people.json: {len(people)} 人 / {sum(p['count'] for p in people)} 次挂接")
     return 0
 

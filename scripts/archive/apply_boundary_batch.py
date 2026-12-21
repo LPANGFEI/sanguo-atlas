@@ -17,7 +17,7 @@ FILES_TO_BACKUP = [
     "README.md",
     "docs/02-收录与分级手册.md",
     "docs/05-路线图.md",
-    "docs/11-修订记录.md",
+    "docs/06-修订记录.md",
 ]
 if not CACHE.exists():
     CACHE.mkdir(parents=True)
@@ -362,8 +362,8 @@ roadmap = roadmap.replace(
 )
 write_lf(roadmap_path, roadmap)
 
-# ------------------------------------------------------------------ docs/11
-rev_path = ROOT / "docs/11-修订记录.md"
+# ------------------------------------------------------------------ docs/06
+rev_path = ROOT / "docs/06-修订记录.md"
 rev = read_text(rev_path)
 marker = "\n\n---\n\n## 附录 · 路线图历史批次清单"
 assert marker in rev

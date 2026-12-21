@@ -37,7 +37,7 @@ node scripts/visual/run.mjs --seed       # 看过 diff 图、确认是有意改�
 node scripts/visual/run.mjs --page home-desktop  # 只跑某一页（页面名见 .visual-check.json，按视口拆为 -desktop / -mobile）
 ```
 
-功能自检（分省筛选 / 主题计数口径 / URL 同步 / `#tombs` 正交 / 地图缩放 / 时间轴年份与事件卡 / 人物线与事件线 / 媒体弹窗，91 条 CDP 断言）：
+功能自检（分省筛选 / 主题计数口径 / URL 同步 / `#tombs` 正交 / 地图缩放 / 时间轴年份与事件卡 / 人物线与事件线 / 媒体弹窗 / 悬浮时间轴与侧栏收起拖宽 / 碑丛列表卡 / 分级分段筛选与标记 / 自定义下拉 / 搜索清除 / 顶栏页脚，135 条 CDP 断言）：
 
 ```bash
 node scripts/visual/test.mjs
@@ -48,7 +48,8 @@ node scripts/visual/test.mjs
 - 离线镜像的 Leaflet 1.9.4 来自仓库内 `scripts/visual/vendor/`（BSD-2-Clause，随仓库提供），`run.mjs` / `test.mjs` 运行期不再联网从 CDN 下载 Leaflet；站点依赖的外部 Leaflet CDN 与 OSM 瓦片可能不可达，`run.mjs` / `test.mjs` 会先在 `.cache/visual/` 生成离线镜像（本地 Leaflet vendor + 占位瓦片，数据取 `data/` 最新 GeoJSON 与 `events.json` / `people.json` / `event_aliases.json`），不改动仓库内 `site/` 文件。
 - `.cache/visual/` 只放生成物（镜像 / 截图 / 基线），可随时删除重建（下次运行自动生成）。
 - 截图、基线与 diff 图存放在 `.cache/visual/{baseline,current,diff}`（不入库）；页面清单与视口见根目录 `.visual-check.json`。清单里每页按视口拆成两条并各带 `vp` 参数：共享脚本对同一 URL 的再次导航不会刷新页面，拆开可保证移动端是独立加载而非桌面态缩放结果。
-- 只想手动浏览镜像：`node scripts/visual/mirror.mjs`（启动后访问 http://127.0.0.1:8766/index.html）。
+- 本地预览真实站点：`npm start`（即 `node scripts/preview.mjs`，支持 `--port <端口>`、`--open` 自动开浏览器）——自动把 `data/` 同步进 `site/data/`（不入库）并起 http://127.0.0.1:8000/index.html；Leaflet 走 CDN、底图走在线瓦片，需联网。Ctrl+C 停止。
+- 只想手动浏览离线镜像：`node scripts/visual/mirror.mjs`（或 `npm run mirror`；启动后访问 http://127.0.0.1:8766/index.html）。
 
 ## 禁止事项
 
