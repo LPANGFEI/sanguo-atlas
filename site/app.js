@@ -9,7 +9,7 @@ const YEAR_MIN = 184;
 const YEAR_MAX = 280;
 const HOT_PEOPLE = 8;
 
-const TIER_COLORS = { 1: "#b3261e", 2: "#c26a12" };
+const TIER_COLORS = { 1: "#b23a2e", 2: "#c26a12" };
 const TIER_NAMES = { 1: "一级", 2: "二级" };
 
 const FACTION_BY_PERSON = {
@@ -295,7 +295,7 @@ function makeMarker(f) {
   const approx = isApprox(f.properties);
   return L.circleMarker([f.properties.lat, f.properties.lng], {
     radius: tier === 1 ? 9 : 7,
-    color: "#2c2417",
+    color: "#171717",
     weight: approx ? 1.4 : 1.2,
     dashArray: approx ? "3 2" : null,
     fillColor: color,

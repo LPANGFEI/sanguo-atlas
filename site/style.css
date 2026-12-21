@@ -1,12 +1,14 @@
 :root {
-  --ink: #2c2417;
-  --ink-soft: #6b5d48;
-  --paper: #f7f2e7;
-  --paper-dark: #ede4cf;
-  --line: #d8c9a8;
-  --accent: #8b2500;
-  --t1: #b3261e;
+  --ink: #171717;
+  --ink-soft: #77776f;
+  --paper: #fafaf8;
+  --paper-dark: #f4f3ef;
+  --line: #dedcd4;
+  --accent: #b23a2e;
+  --t1: #b23a2e;
   --t2: #c26a12;
+  --surface: #ffffff;
+  --red-soft: #f3e3df;
   --wei: #3c5673;
   --shu: #a33a2b;
   --wu: #3f6b55;
@@ -30,40 +32,45 @@ body {
   align-items: baseline;
   gap: 16px;
   padding: 10px 20px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
-
 #topbar h1 { font-size: 22px; letter-spacing: 2px; }
-.subtitle { font-size: 13px; opacity: .75; letter-spacing: 1px; }
-.stats { margin-left: auto; font-size: 13px; opacity: .85; }
+#topbar h1::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 9px;
+  vertical-align: 4px;
+}
+.subtitle { font-size: 13px; color: var(--ink-soft); letter-spacing: 1px; }
+.stats { margin-left: auto; font-size: 13px; color: var(--ink-soft); }
 .repo-link {
-  color: var(--paper);
+  color: var(--ink-soft);
   font-size: 13px;
   text-decoration: none;
-  border-bottom: 1px solid rgba(247, 242, 231, .4);
+  border-bottom: 1px solid var(--line);
 }
-.repo-link:hover { border-bottom-color: var(--paper); }
+.repo-link:hover { border-bottom-color: var(--ink); color: var(--ink); }
 
 .view-switch {
   display: flex;
-  gap: 2px;
+  gap: 4px;
   align-self: center;
-  padding: 2px;
-  border: 1px solid rgba(247, 242, 231, .28);
-  border-radius: 4px;
 }
 .view-switch a {
   padding: 3px 10px;
-  border-radius: 3px;
-  color: var(--paper);
+  color: var(--ink-soft);
   font-size: 13px;
   text-decoration: none;
-  opacity: .72;
 }
-.view-switch a:hover { opacity: 1; }
-.view-switch a.active { background: var(--accent); opacity: 1; }
+.view-switch a:hover { color: var(--ink); }
+.view-switch a.active { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 
 #layout {
   flex: 1;
@@ -82,6 +89,9 @@ body {
 }
 
 /* ---------- 名人墓主题 ---------- */
+.leaflet-tile-pane {
+  filter: grayscale(.45) brightness(1.04) contrast(.96);
+}
 .theme-intro,
 .faction-filter { display: none; }
 
@@ -92,14 +102,14 @@ body.theme-tombs #category-filter { display: none; }
 body.theme-tombs #legend { display: none; }
 body.theme-tombs #theme-legend { display: block; }
 body.theme-tombs .leaflet-tile-pane {
-  filter: grayscale(.5) sepia(.18) saturate(.55) brightness(1.03);
+  filter: grayscale(1) brightness(1.05) contrast(.9);
 }
 
 .theme-intro {
   gap: 12px;
   padding: 16px 14px 12px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, #f1e8d4 0%, var(--paper) 100%);
+  background: var(--paper);
 }
 .theme-seal {
   width: 44px;
@@ -107,16 +117,17 @@ body.theme-tombs .leaflet-tile-pane {
   flex: none;
   display: grid;
   place-items: center;
-  background: var(--accent);
-  color: var(--paper);
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 2px rgba(247, 242, 231, .35);
-  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
   font-size: 26px;
   line-height: 1;
 }
 .theme-copy h2 {
-  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: 3px;
@@ -263,8 +274,8 @@ body.theme-tombs .leaflet-tile-pane {
   color: var(--ink-soft);
   white-space: nowrap;
 }
-.badge.tier1 { background: #f3d9d6; color: var(--t1); }
-.badge.tier2 { background: #f5e4cd; color: var(--t2); }
+.badge.tier1 { background: var(--red-soft); color: var(--t1); }
+.badge.tier2 { background: var(--paper-dark); color: var(--t2); }
 .badge.approx { background: transparent; border: 1px dashed var(--ink-soft); color: var(--ink-soft); }
 .approx-tag { font-size: 11px; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: 3px; padding: 0 4px; white-space: nowrap; }
 
@@ -286,7 +297,7 @@ body.theme-tombs .leaflet-tile-pane {
   right: 12px;
   bottom: 24px;
   z-index: 500;
-  background: rgba(247, 242, 231, .93);
+  background: rgba(255, 255, 255, .94);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 10px 12px;
@@ -308,7 +319,7 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: rgba(247, 242, 231, .95);
+  background: rgba(255, 255, 255, .95);
   font-size: 12px;
   line-height: 1.9;
 }
@@ -338,13 +349,13 @@ body.theme-tombs .leaflet-tile-pane {
   border: 1.5px solid rgba(44, 36, 23, .55);
   border-radius: 14px 14px 3px 3px;
   background: var(--pin, var(--other));
-  box-shadow: 0 2px 4px rgba(44, 36, 23, .25);
+  box-shadow: none;
   color: var(--paper);
   font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
   font-size: 15px;
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .25);
+  text-shadow: none;
   transform-origin: 50% 100%;
   transition: transform .15s ease;
 }
@@ -366,13 +377,13 @@ body.theme-tombs .leaflet-tile-pane {
   width: 32px;
   height: 40px;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(139, 37, 0, .16), 0 2px 5px rgba(44, 36, 23, .28);
+  box-shadow: none;
   font-size: 17px;
 }
 .tomb-icon:hover .tomb-pin { transform: translateY(-2px); }
 .tomb-pin.active { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tomb-pin.approx { background: var(--paper); color: var(--pin); border-style: dashed; border-color: var(--pin); box-shadow: none; text-shadow: none; }
-.tomb-pin.major.approx { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(139, 37, 0, .16); }
+.tomb-pin.major.approx { border-color: var(--accent); box-shadow: none; }
 
 .tomb-cluster-icon { background: none; border: none; }
 .tomb-cluster {
@@ -385,7 +396,7 @@ body.theme-tombs .leaflet-tile-pane {
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: 0 2px 5px rgba(44, 36, 23, .28), inset 0 0 0 3px rgba(139, 37, 0, .07);
+  box-shadow: none;
   color: var(--ink);
   line-height: 1;
   transition: transform .15s ease;
@@ -412,22 +423,24 @@ body.theme-tombs .leaflet-tile-pane {
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
   z-index: 600;
-  background: var(--paper);
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 12px 20px;
-  border-radius: 6px;
+  border-radius: 2px;
   font-size: 14px;
 }
 #loading.hidden { display: none; }
 
 /* ---------- 弹窗 ---------- */
 .leaflet-popup-content-wrapper {
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
-  border-radius: 6px;
-  box-shadow: 0 3px 14px rgba(44, 36, 23, .25);
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
 }
-.leaflet-popup-tip { background: var(--paper); }
+.leaflet-popup-tip { background: var(--surface); }
 
 .popup {
   max-width: 320px;
@@ -485,7 +498,7 @@ body.theme-tombs .leaflet-tile-pane {
 .timeline-head { display: flex; align-items: baseline; gap: 8px; }
 .timeline-title { font-size: 12px; font-weight: 400; color: var(--ink-soft); letter-spacing: 2px; }
 .timeline-year {
-  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
   font-size: 17px;
   line-height: 1.1;
   color: var(--ink-soft);
@@ -552,7 +565,7 @@ body.theme-tombs .leaflet-tile-pane {
 .timeline-events {
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: #fffdf8;
+  background: var(--surface);
   overflow: hidden;
 }
 .tl-event-head {
@@ -608,7 +621,7 @@ body.theme-tombs .leaflet-tile-pane {
   gap: 6px;
 }
 .lines-current {
-  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
   font-size: 15px;
   line-height: 1.1;
   color: var(--ink-soft);
@@ -642,7 +655,7 @@ body.theme-tombs .leaflet-tile-pane {
 .person-line {
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: #fffdf8;
+  background: var(--surface);
   max-height: 170px;
   overflow-y: auto;
 }
@@ -693,7 +706,7 @@ body.theme-tombs .leaflet-tile-pane {
 .events-line-list {
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: #fffdf8;
+  background: var(--surface);
   max-height: 190px;
   overflow-y: auto;
 }
