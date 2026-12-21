@@ -1,0 +1,953 @@
+{
+  "updated_at": "2026-12-21",
+  "note": "人物线索引（自动生成，请勿手改）：scripts/gen_people.py 汇总 sites.geojson / tombs.geojson 的 related_people；people 按挂接数降序（并列按名称），site_ids 按 year_start 升序（null 置末）；契约见 docs/13 §2",
+  "people": [
+    {
+      "name": "关羽",
+      "count": 36,
+      "year_start": -1046,
+      "year_end": 1912,
+      "site_ids": [
+        "hubei-xiangyang-linjuchengyizhi",
+        "henan-xuchang-balingqiao",
+        "henan-xuchang-chunqiulou",
+        "hubei-jingzhou-gucheng",
+        "hubei-xiangyang-fanchengchengqiang",
+        "hubei-xiangyang-gucheng",
+        "hb-dangyang-guanling",
+        "hn-luoyang-guanlin",
+        "hubei-yichang-yuquansi",
+        "sx-yuncheng-jiezhouguandimiao",
+        "sc-chengdu-chengxiangwenwumiao",
+        "hn-yongzhou-linglingwenwushuangmiao",
+        "fj-zhangzhou-dongshanguandimiao",
+        "sh-huangpu-dajingguandimiao",
+        "sc-luzhou-chunqiuci",
+        "ah-bozhou-huaxilou",
+        "fj-quanzhou-tonghuaiguanyuemiao",
+        "gd-jieyang-gurongwumiao",
+        "hk-beiqu-shanzui-xietiangong",
+        "hk-dapu-wenwuerdimiao",
+        "hk-yuanlang-erdishuyuan",
+        "hk-zhongxi-wenwumiao",
+        "hn-xiangtan-beiwushenghuiguan",
+        "mo-datang-sanjiehuiguan",
+        "mo-jiamei-guandidian",
+        "qh-xining-shanshanhuiguan",
+        "sc-zizhong-wenmiaowumiao",
+        "sx-yuncheng-changpingguandijiamiao",
+        "sx-yuncheng-tongshantongxinhuiguan",
+        "tw-tainan-sidianwumiao",
+        "tw-tainan-kaijiwumiao",
+        "hn-yiyang-meichengwenwumiao",
+        "tw-xinbei-xinzhuangwushengmiao",
+        "xz-lhasa-guandimiao",
+        "hubei-yichang-dianjunbei",
+        "xj-yili-nadaqiniuluguandimiao"
+      ]
+    },
+    {
+      "name": "曹操",
+      "count": 22,
+      "year_start": -1046,
+      "year_end": 1127,
+      "site_ids": [
+        "sd-linyi-tanguogucheng",
+        "henan-hebi-liyang",
+        "nmg-ordos-meijiguchengyizhi",
+        "sd-jinan-dongpinglinggucheng",
+        "ah-bozhou-yunbingdao",
+        "ah-hefei-jiaonutai",
+        "henan-xuchang-xudu",
+        "henan-xuchang-yuxiutai",
+        "js-xuzhou-xiapi",
+        "henan-xuchang-balingqiao",
+        "henan-xuchang-chunqiulou",
+        "hebei-handan-yecheng",
+        "ln-chaoyang-bailangxian-gucheng",
+        "ln-chaoyang-liuchengyizhi",
+        "hubei-xianning-chibi",
+        "sn-weinan-tongguanhancheng",
+        "nmg-byne-shuofangjungucheng",
+        "nmg-hhht-yunzhongjungucheng",
+        "sn-hanzhong-yangpingguan",
+        "hn-anyang-caocaogaoling",
+        "nmg-hhht-tuchengziyizhi",
+        "sn-hanzhong-bowuguan"
+      ]
+    },
+    {
+      "name": "诸葛亮",
+      "count": 21,
+      "year_start": -202,
+      "year_end": 1912,
+      "site_ids": [
+        "yn-baoshan-lanjindujihongqiao",
+        "hubei-xiangyang-lumensi",
+        "yn-baoshan-hanzhuangchengzhi",
+        "sd-linyi-yangdugucheng",
+        "hn-nanyang-wolonggang",
+        "hubei-xiangyang-gulongzhong",
+        "hubei-xiangyang-shuijingzhuang",
+        "cq-fengjie-baidicheng",
+        "sc-chengdu-wuhouci",
+        "yn-dali-yunnanyigujianzhuqun",
+        "gs-lixian-qishanbao",
+        "sn-baoji-dasanguan",
+        "sn-hanzhong-baoxiedaoshimen",
+        "sc-guangyuan-chaotianxia",
+        "sc-guangyuan-jianmenshudao",
+        "sn-baoji-wuzhangyuan",
+        "sn-hanzhong-wuhoumu",
+        "sn-hanzhong-wuhouci",
+        "zj-jinhua-zhugecun",
+        "hubei-xiangyang-xushuci",
+        "sn-hanzhong-bowuguan"
+      ]
+    },
+    {
+      "name": "刘备",
+      "count": 15,
+      "year_start": -1046,
+      "year_end": 1796,
+      "site_ids": [
+        "sd-linyi-tanguogucheng",
+        "henan-nanyang-bowangpo",
+        "hn-nanyang-wolonggang",
+        "hubei-xiangyang-gulongzhong",
+        "hubei-xiangyang-shuijingzhuang",
+        "sc-guangyuan-zhaohua",
+        "sc-guanghan-luocheng",
+        "sn-hanzhong-liubeishetan",
+        "sn-hanzhong-yangpingguan",
+        "cq-fengjie-yongangong",
+        "cq-fengjie-baidicheng",
+        "sc-chengdu-huiling",
+        "sc-chengdu-wuhouci",
+        "js-zhenjiang-ganlusi",
+        "hubei-xiangyang-xushuci"
+      ]
+    },
+    {
+      "name": "孙权",
+      "count": 9,
+      "year_start": 208,
+      "year_end": 1949,
+      "site_ids": [
+        "js-zhenjiang-tiewengcheng",
+        "js-nanjing-shitoucheng",
+        "hubei-ezhou-wuwangcheng",
+        "zj-jiaxing-zichengyizhi",
+        "ah-hefei-sanguoxincheng",
+        "sh-xuhui-longhuata",
+        "js-zhenjiang-ganlusi",
+        "zj-hangzhou-longmenjianzhuqun",
+        "hubei-ezhou-bowuguan"
+      ]
+    },
+    {
+      "name": "汉献帝",
+      "count": 7,
+      "year_start": -770,
+      "year_end": 220,
+      "site_ids": [
+        "sx-yuncheng-yuwangcheng",
+        "henan-xuchang-xudu",
+        "henan-xuchang-yuxiutai",
+        "hn-xuchang-fuhuanghoumu",
+        "henan-jiaozuo-shanyang",
+        "henan-luohe-shoushantai",
+        "hn-jiaozuo-chanling"
+      ]
+    },
+    {
+      "name": "姜维",
+      "count": 5,
+      "year_start": 220,
+      "year_end": 1644,
+      "site_ids": [
+        "sc-wenchuan-jiangweicheng",
+        "sc-guangyuan-jianmenshudao",
+        "sc-guangyuan-jianmenguan",
+        "sc-lushan-pingxianglou",
+        "zj-jinhua-xijiangcitang"
+      ]
+    },
+    {
+      "name": "张飞",
+      "count": 5,
+      "year_start": -475,
+      "year_end": 1912,
+      "site_ids": [
+        "sc-quxian-chengbayizhi",
+        "sc-nanchong-langzhong",
+        "sc-langzhong-zhangfeimu",
+        "ah-bozhou-huaxilou",
+        "sc-zigong-huanhougong"
+      ]
+    },
+    {
+      "name": "司马懿",
+      "count": 4,
+      "year_start": 220,
+      "year_end": 280,
+      "site_ids": [
+        "henan-jiaozuo-simaguli",
+        "henan-jiaozuo-simashizuying",
+        "sn-baoji-wuzhangyuan",
+        "ln-liaoyang-shoushan-qingfengsi"
+      ]
+    },
+    {
+      "name": "周瑜",
+      "count": 4,
+      "year_start": 184,
+      "year_end": 1912,
+      "site_ids": [
+        "ah-luan-yucheng",
+        "hubei-xianning-chibi",
+        "ah-hefei-zhouyumu",
+        "jx-jiujiang-yanshuiting"
+      ]
+    },
+    {
+      "name": "孔子",
+      "count": 4,
+      "year_start": 1057,
+      "year_end": 1912,
+      "site_ids": [
+        "sc-chengdu-chengxiangwenwumiao",
+        "hn-yongzhou-linglingwenwushuangmiao",
+        "sc-zizhong-wenmiaowumiao",
+        "hn-yiyang-meichengwenwumiao"
+      ]
+    },
+    {
+      "name": "庞统",
+      "count": 4,
+      "year_start": 25,
+      "year_end": 214,
+      "site_ids": [
+        "hubei-xiangyang-lumensi",
+        "hubei-xiangyang-shuijingzhuang",
+        "sc-guanghan-luocheng",
+        "sc-luojiang-pangtongcimu"
+      ]
+    },
+    {
+      "name": "曹丕",
+      "count": 4,
+      "year_start": 204,
+      "year_end": 230,
+      "site_ids": [
+        "hebei-handan-yecheng",
+        "henan-luohe-shoushantai",
+        "henan-luoyang-hanweiluoyang",
+        "hn-anyang-zhenfeimu"
+      ]
+    },
+    {
+      "name": "曹叡",
+      "count": 3,
+      "year_start": 220,
+      "year_end": 239,
+      "site_ids": [
+        "henan-luoyang-hanweiluoyang",
+        "hn-anyang-zhenfeimu",
+        "hn-luoyang-gaopingling"
+      ]
+    },
+    {
+      "name": "汉光武帝",
+      "count": 3,
+      "year_start": 29,
+      "year_end": 56,
+      "site_ids": [
+        "henan-luoyang-taixue",
+        "henan-luoyang-lingtai",
+        "henan-luoyang-mingtang"
+      ]
+    },
+    {
+      "name": "赵云",
+      "count": 3,
+      "year_start": -202,
+      "year_end": 229,
+      "site_ids": [
+        "hebei-shijiazhuang-dongyuan",
+        "sn-hanzhong-baoxiedaoshimen",
+        "sc-dayi-zhaoyunmu"
+      ]
+    },
+    {
+      "name": "马超",
+      "count": 3,
+      "year_start": 211,
+      "year_end": 222,
+      "site_ids": [
+        "sn-weinan-tongguanhancheng",
+        "sn-hanzhong-liubeishetan",
+        "sn-mianxian-machaomu"
+      ]
+    },
+    {
+      "name": "司马徽",
+      "count": 2,
+      "year_start": 25,
+      "year_end": 207,
+      "site_ids": [
+        "hubei-xiangyang-lumensi",
+        "hubei-xiangyang-shuijingzhuang"
+      ]
+    },
+    {
+      "name": "吕布",
+      "count": 2,
+      "year_start": 198,
+      "year_end": 215,
+      "site_ids": [
+        "js-xuzhou-xiapi",
+        "nmg-baotou-machichengzhi"
+      ]
+    },
+    {
+      "name": "孙氏宗室",
+      "count": 2,
+      "year_start": -202,
+      "year_end": 280,
+      "site_ids": [
+        "zj-jiaxing-changanhuaxiangshimu",
+        "js-nanjing-shangfangmu"
+      ]
+    },
+    {
+      "name": "岳飞",
+      "count": 2,
+      "year_start": 1057,
+      "year_end": 1912,
+      "site_ids": [
+        "sc-chengdu-chengxiangwenwumiao",
+        "fj-quanzhou-tonghuaiguanyuemiao"
+      ]
+    },
+    {
+      "name": "张辽",
+      "count": 2,
+      "year_start": 207,
+      "year_end": 207,
+      "site_ids": [
+        "ln-chaoyang-bailangxian-gucheng",
+        "ln-chaoyang-liuchengyizhi"
+      ]
+    },
+    {
+      "name": "张郃",
+      "count": 2,
+      "year_start": -475,
+      "year_end": 907,
+      "site_ids": [
+        "sc-quxian-chengbayizhi",
+        "hebei-xiongan-guzhoucheng"
+      ]
+    },
+    {
+      "name": "曹仁",
+      "count": 2,
+      "year_start": 219,
+      "year_end": 219,
+      "site_ids": [
+        "hubei-xiangyang-fanchengchengqiang",
+        "hubei-xiangyang-gucheng"
+      ]
+    },
+    {
+      "name": "曹植",
+      "count": 2,
+      "year_start": 220,
+      "year_end": 280,
+      "site_ids": [
+        "hn-kaifeng-tongxucaozhimu",
+        "sd-liaocheng-caozhimu"
+      ]
+    },
+    {
+      "name": "曹真",
+      "count": 2,
+      "year_start": 228,
+      "year_end": 228,
+      "site_ids": [
+        "sn-baoji-dasanguan",
+        "sn-hanzhong-baoxiedaoshimen"
+      ]
+    },
+    {
+      "name": "朱然",
+      "count": 2,
+      "year_start": 220,
+      "year_end": 280,
+      "site_ids": [
+        "zj-huzhou-anjiguchengyizhi",
+        "ah-maanshan-zhuranmu"
+      ]
+    },
+    {
+      "name": "满宠",
+      "count": 2,
+      "year_start": -202,
+      "year_end": 233,
+      "site_ids": [
+        "sd-heze-changyigucheng",
+        "ah-hefei-sanguoxincheng"
+      ]
+    },
+    {
+      "name": "管宁",
+      "count": 2,
+      "year_start": -202,
+      "year_end": 241,
+      "site_ids": [
+        "sd-weifang-zhuxugucheng",
+        "sd-weifang-guanningmu"
+      ]
+    },
+    {
+      "name": "诸葛尚",
+      "count": 2,
+      "year_start": 263,
+      "year_end": 263,
+      "site_ids": [
+        "sc-deyang-mianzhugucheng",
+        "sc-mianzhu-zhugezhanmu"
+      ]
+    },
+    {
+      "name": "诸葛瞻",
+      "count": 2,
+      "year_start": 263,
+      "year_end": 263,
+      "site_ids": [
+        "sc-deyang-mianzhugucheng",
+        "sc-mianzhu-zhugezhanmu"
+      ]
+    },
+    {
+      "name": "费祎",
+      "count": 2,
+      "year_start": 211,
+      "year_end": 253,
+      "site_ids": [
+        "sc-guangyuan-zhaohua",
+        "sc-guangyuan-feiyimu"
+      ]
+    },
+    {
+      "name": "蹋顿",
+      "count": 2,
+      "year_start": 207,
+      "year_end": 207,
+      "site_ids": [
+        "ln-chaoyang-bailangxian-gucheng",
+        "ln-chaoyang-liuchengyizhi"
+      ]
+    },
+    {
+      "name": "邓艾",
+      "count": 2,
+      "year_start": 263,
+      "year_end": 264,
+      "site_ids": [
+        "sc-deyang-mianzhugucheng",
+        "sn-weinan-dengaimu"
+      ]
+    },
+    {
+      "name": "郑玄",
+      "count": 2,
+      "year_start": -770,
+      "year_end": 220,
+      "site_ids": [
+        "sd-weifang-gaomigucheng",
+        "sd-weifang-zhengxuanmu"
+      ]
+    },
+    {
+      "name": "钟会",
+      "count": 2,
+      "year_start": 228,
+      "year_end": 263,
+      "site_ids": [
+        "sc-guangyuan-jianmenshudao",
+        "sc-guangyuan-jianmenguan"
+      ]
+    },
+    {
+      "name": "鲁肃",
+      "count": 2,
+      "year_start": 215,
+      "year_end": 217,
+      "site_ids": [
+        "hn-yueyang-yueyanglou",
+        "hn-yueyang-lusumu"
+      ]
+    },
+    {
+      "name": "丁奉",
+      "count": 1,
+      "year_start": 271,
+      "year_end": 271,
+      "site_ids": [
+        "js-nanjing-dingfengmu"
+      ]
+    },
+    {
+      "name": "于禁",
+      "count": 1,
+      "year_start": 219,
+      "year_end": 219,
+      "site_ids": [
+        "hubei-xiangyang-fanchengchengqiang"
+      ]
+    },
+    {
+      "name": "伏寿",
+      "count": 1,
+      "year_start": 214,
+      "year_end": 214,
+      "site_ids": [
+        "hn-xuchang-fuhuanghoumu"
+      ]
+    },
+    {
+      "name": "公孙渊",
+      "count": 1,
+      "year_start": 238,
+      "year_end": 238,
+      "site_ids": [
+        "ln-liaoyang-shoushan-qingfengsi"
+      ]
+    },
+    {
+      "name": "公孙述",
+      "count": 1,
+      "year_start": 223,
+      "year_end": 223,
+      "site_ids": [
+        "cq-fengjie-baidicheng"
+      ]
+    },
+    {
+      "name": "关平",
+      "count": 1,
+      "year_start": -1046,
+      "year_end": 220,
+      "site_ids": [
+        "hubei-xiangyang-linjuchengyizhi"
+      ]
+    },
+    {
+      "name": "刘循",
+      "count": 1,
+      "year_start": 213,
+      "year_end": 214,
+      "site_ids": [
+        "sc-guanghan-luocheng"
+      ]
+    },
+    {
+      "name": "刘璋",
+      "count": 1,
+      "year_start": 213,
+      "year_end": 214,
+      "site_ids": [
+        "sc-guanghan-luocheng"
+      ]
+    },
+    {
+      "name": "刘表",
+      "count": 1,
+      "year_start": 219,
+      "year_end": 219,
+      "site_ids": [
+        "hubei-xiangyang-gucheng"
+      ]
+    },
+    {
+      "name": "华佗",
+      "count": 1,
+      "year_start": 208,
+      "year_end": 208,
+      "site_ids": [
+        "hn-xuchang-huatuomu"
+      ]
+    },
+    {
+      "name": "司马炎",
+      "count": 1,
+      "year_start": 220,
+      "year_end": 220,
+      "site_ids": [
+        "henan-luoyang-hanweiluoyang"
+      ]
+    },
+    {
+      "name": "司马衷",
+      "count": 1,
+      "year_start": 278,
+      "year_end": 278,
+      "site_ids": [
+        "henan-luoyang-piyongbei"
+      ]
+    },
+    {
+      "name": "吕蒙",
+      "count": 1,
+      "year_start": 219,
+      "year_end": 219,
+      "site_ids": [
+        "hubei-jingzhou-gucheng"
+      ]
+    },
+    {
+      "name": "周处",
+      "count": 1,
+      "year_start": 276,
+      "year_end": 276,
+      "site_ids": [
+        "js-wuxi-guoshanbei"
+      ]
+    },
+    {
+      "name": "呼厨泉",
+      "count": 1,
+      "year_start": 50,
+      "year_end": 216,
+      "site_ids": [
+        "nmg-ordos-meijiguchengyizhi"
+      ]
+    },
+    {
+      "name": "夏侯惇",
+      "count": 1,
+      "year_start": 202,
+      "year_end": 202,
+      "site_ids": [
+        "henan-nanyang-bowangpo"
+      ]
+    },
+    {
+      "name": "孙皓",
+      "count": 1,
+      "year_start": 276,
+      "year_end": 276,
+      "site_ids": [
+        "js-wuxi-guoshanbei"
+      ]
+    },
+    {
+      "name": "孙虑",
+      "count": 1,
+      "year_start": 228,
+      "year_end": 230,
+      "site_ids": [
+        "jx-nanchang-sanquosunluchengyizhi"
+      ]
+    },
+    {
+      "name": "孙韶",
+      "count": 1,
+      "year_start": 208,
+      "year_end": 208,
+      "site_ids": [
+        "js-zhenjiang-tiewengcheng"
+      ]
+    },
+    {
+      "name": "庞德",
+      "count": 1,
+      "year_start": 219,
+      "year_end": 219,
+      "site_ids": [
+        "hubei-xiangyang-fanchengchengqiang"
+      ]
+    },
+    {
+      "name": "庞德公",
+      "count": 1,
+      "year_start": 25,
+      "year_end": 56,
+      "site_ids": [
+        "hubei-xiangyang-lumensi"
+      ]
+    },
+    {
+      "name": "张鲁",
+      "count": 1,
+      "year_start": 219,
+      "year_end": 219,
+      "site_ids": [
+        "sn-hanzhong-yangpingguan"
+      ]
+    },
+    {
+      "name": "徐庶",
+      "count": 1,
+      "year_start": 1796,
+      "year_end": 1796,
+      "site_ids": [
+        "hubei-xiangyang-xushuci"
+      ]
+    },
+    {
+      "name": "徐盛",
+      "count": 1,
+      "year_start": -770,
+      "year_end": 220,
+      "site_ids": [
+        "sd-rizhao-juguogucheng"
+      ]
+    },
+    {
+      "name": "拓跋力微",
+      "count": 1,
+      "year_start": 258,
+      "year_end": 258,
+      "site_ids": [
+        "nmg-hhht-tuchengziyizhi"
+      ]
+    },
+    {
+      "name": "是仪",
+      "count": 1,
+      "year_start": -770,
+      "year_end": 907,
+      "site_ids": [
+        "sd-weifang-yinglinggucheng"
+      ]
+    },
+    {
+      "name": "晋武帝",
+      "count": 1,
+      "year_start": 278,
+      "year_end": 278,
+      "site_ids": [
+        "henan-luoyang-piyongbei"
+      ]
+    },
+    {
+      "name": "智者大师",
+      "count": 1,
+      "year_start": 220,
+      "year_end": 220,
+      "site_ids": [
+        "hubei-yichang-yuquansi"
+      ]
+    },
+    {
+      "name": "曹休",
+      "count": 1,
+      "year_start": 228,
+      "year_end": 228,
+      "site_ids": [
+        "hn-luoyang-caoxiumu"
+      ]
+    },
+    {
+      "name": "曹嵩",
+      "count": 1,
+      "year_start": 180,
+      "year_end": 220,
+      "site_ids": [
+        "ah-bozhou-caoshijiazumu"
+      ]
+    },
+    {
+      "name": "曹皇后",
+      "count": 1,
+      "year_start": 220,
+      "year_end": 220,
+      "site_ids": [
+        "hn-jiaozuo-chanling"
+      ]
+    },
+    {
+      "name": "曹腾",
+      "count": 1,
+      "year_start": 180,
+      "year_end": 220,
+      "site_ids": [
+        "ah-bozhou-caoshijiazumu"
+      ]
+    },
+    {
+      "name": "朱治",
+      "count": 1,
+      "year_start": 220,
+      "year_end": 280,
+      "site_ids": [
+        "zj-huzhou-anjiguchengyizhi"
+      ]
+    },
+    {
+      "name": "李典",
+      "count": 1,
+      "year_start": 202,
+      "year_end": 202,
+      "site_ids": [
+        "henan-nanyang-bowangpo"
+      ]
+    },
+    {
+      "name": "毌丘俭",
+      "count": 1,
+      "year_start": 244,
+      "year_end": 244,
+      "site_ids": [
+        "jl-tonghua-wandushangucheng"
+      ]
+    },
+    {
+      "name": "王基",
+      "count": 1,
+      "year_start": -1046,
+      "year_end": 577,
+      "site_ids": [
+        "sd-yantai-quchenggucheng"
+      ]
+    },
+    {
+      "name": "甄皇后",
+      "count": 1,
+      "year_start": 230,
+      "year_end": 230,
+      "site_ids": [
+        "hn-anyang-zhenfeimu"
+      ]
+    },
+    {
+      "name": "董朝",
+      "count": 1,
+      "year_start": 276,
+      "year_end": 276,
+      "site_ids": [
+        "js-wuxi-guoshanbei"
+      ]
+    },
+    {
+      "name": "蒋琬",
+      "count": 1,
+      "year_start": 246,
+      "year_end": 246,
+      "site_ids": [
+        "sc-mianyang-jiangwanmu"
+      ]
+    },
+    {
+      "name": "蔡文姬",
+      "count": 1,
+      "year_start": 184,
+      "year_end": 280,
+      "site_ids": [
+        "sn-lantian-caiwenjimu"
+      ]
+    },
+    {
+      "name": "虞翻",
+      "count": 1,
+      "year_start": 222,
+      "year_end": 280,
+      "site_ids": [
+        "gd-guangzhou-guangxiaosi"
+      ]
+    },
+    {
+      "name": "袁绍",
+      "count": 1,
+      "year_start": -202,
+      "year_end": 1127,
+      "site_ids": [
+        "henan-hebi-liyang"
+      ]
+    },
+    {
+      "name": "邓芝",
+      "count": 1,
+      "year_start": 228,
+      "year_end": 228,
+      "site_ids": [
+        "sn-hanzhong-baoxiedaoshimen"
+      ]
+    },
+    {
+      "name": "郭皇后",
+      "count": 1,
+      "year_start": 239,
+      "year_end": 239,
+      "site_ids": [
+        "hn-luoyang-gaopingling"
+      ]
+    },
+    {
+      "name": "阮籍",
+      "count": 1,
+      "year_start": 220,
+      "year_end": 265,
+      "site_ids": [
+        "henan-kaifeng-ruanjixiaotai"
+      ]
+    },
+    {
+      "name": "陈宫",
+      "count": 1,
+      "year_start": 198,
+      "year_end": 198,
+      "site_ids": [
+        "js-xuzhou-xiapi"
+      ]
+    },
+    {
+      "name": "陶谦",
+      "count": 1,
+      "year_start": -1046,
+      "year_end": 220,
+      "site_ids": [
+        "sd-linyi-tanguogucheng"
+      ]
+    },
+    {
+      "name": "韩遂",
+      "count": 1,
+      "year_start": 211,
+      "year_end": 211,
+      "site_ids": [
+        "sn-weinan-tongguanhancheng"
+      ]
+    },
+    {
+      "name": "马忠",
+      "count": 1,
+      "year_start": 225,
+      "year_end": 225,
+      "site_ids": [
+        "gz-anshun-ningguyizhi"
+      ]
+    },
+    {
+      "name": "黄忠",
+      "count": 1,
+      "year_start": 219,
+      "year_end": 219,
+      "site_ids": [
+        "sn-hanzhong-yangpingguan"
+      ]
+    },
+    {
+      "name": "黄盖",
+      "count": 1,
+      "year_start": 208,
+      "year_end": 208,
+      "site_ids": [
+        "hubei-xianning-chibi"
+      ]
+    }
+  ]
+}

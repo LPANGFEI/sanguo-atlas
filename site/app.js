@@ -3,8 +3,11 @@
 
 const DATA_FILES = ["data/tombs.geojson", "data/sites.geojson"];
 const EVENTS_FILE = "data/events.json";
+const PEOPLE_FILE = "data/people.json";
+const ALIASES_FILE = "data/event_aliases.json";
 const YEAR_MIN = 184;
 const YEAR_MAX = 280;
+const HOT_PEOPLE = 8;
 
 const TIER_COLORS = { 1: "#b3261e", 2: "#c26a12" };
 const TIER_NAMES = { 1: "一级", 2: "二级" };
@@ -75,6 +78,20 @@ function yearValue(y) {
 }
 
 // ---------- 弹窗 ----------
+function termEventId(term) {
+  return eventIdByName.get(term) || eventIdByAlias.get(term) || null;
+}
+
+function relatedEventsHtml(terms) {
+  if (!Array.isArray(terms) || !terms.length) return "";
+  return terms.map((term) => {
+    const eid = termEventId(term);
+    return eid
+      ? `<button type="button" class="popup-event-link" data-event-link="${esc(eid)}">${esc(term)}</button>`
+      : esc(term);
+  }).join("、");
+}
+
 function popupHtml(f) {
   const p = f.properties;
   const tier = Number(p.tier) || 2;
@@ -88,7 +105,7 @@ function popupHtml(f) {
 
   const loc = [p.province, p.city, p.county, p.address].filter(Boolean).map(esc).join("");
   const people = list(p.related_people);
-  const events = list(p.related_events);
+  const events = relatedEventsHtml(p.related_events);
 
   const facts = [
     p.year ? `<div><b>纪年</b>${esc(p.year)}</div>` : "",
@@ -151,6 +168,12 @@ let popupOpen = false;
 let timelineYear = null;
 let activeEventId = null;
 let eventsData = [];
+let peopleData = [];
+const peopleByName = new Map();
+const eventIdByName = new Map();
+const eventIdByAlias = new Map();
+let activePerson = null;
+let activePersonSites = null;
 
 function renderMarkers() {
   markers.clearLayers();
@@ -318,6 +341,7 @@ function currentFilters() {
 
 function matches(item, { tiers, category, province, q }) {
   const p = item.feature.properties;
+  if (activePerson && !activePersonSites.has(p.id)) return false;
   if (!yearVisible(p)) return false;
   if (province && p.province !== province) return false;
   if (themeMode) {
@@ -348,12 +372,14 @@ function applyFilter() {
   const { province } = filters;
   const scopeTotal = allFeatures.filter((it) =>
     (!themeMode || it.isTomb) && (!province || it.feature.properties.province === province)
+      && (!activePerson || activePersonSites.has(it.feature.properties.id))
   ).length;
   const yearPrefix = timelineYear !== null ? `公元 ${timelineYear} 年 · ` : "";
+  const personPrefix = activePerson ? `${activePerson} · ` : "";
   const prefix = province ? `${province} · ` : "";
   metaEl.textContent = themeMode
-    ? `${yearPrefix}${prefix}显示 ${shown} / ${scopeTotal} 座名人墓`
-    : `${yearPrefix}${prefix}显示 ${shown} / ${scopeTotal} 个点位`;
+    ? `${yearPrefix}${personPrefix}${prefix}显示 ${shown} / ${scopeTotal} 座名人墓`
+    : `${yearPrefix}${personPrefix}${prefix}显示 ${shown} / ${scopeTotal} 个点位`;
   if (themeMode) {
     renderThemeMeta();
     updateStats();
@@ -388,8 +414,9 @@ function listItemHtml({ feature }) {
 
 function renderList(filters) {
   const items = allFeatures.filter((item) => item.layer._visible);
-  if (!items.length && timelineYear !== null) {
-    listEl.innerHTML = `<li class="list-empty" role="presentation">该年无点位</li>`;
+  if (!items.length && (timelineYear !== null || activePerson)) {
+    const emptyText = timelineYear !== null ? "该年无点位" : "该人物无点位";
+    listEl.innerHTML = `<li class="list-empty" role="presentation">${emptyText}</li>`;
     return;
   }
 
@@ -505,6 +532,7 @@ function tombStats() {
   const province = provinceEl.value;
   const tombs = allFeatures.filter((it) =>
     it.isTomb && (!province || it.feature.properties.province === province)
+      && (!activePerson || activePersonSites.has(it.feature.properties.id))
       && yearVisible(it.feature.properties)
   );
   const counts = { all: tombs.length, wei: 0, shu: 0, wu: 0, other: 0 };
@@ -552,7 +580,10 @@ function updateProvinceOptions() {
   allFeatures.forEach((it) => {
     const name = it.feature.properties.province;
     if (!name) return;
-    counts.set(name, (counts.get(name) || 0) + (themeMode && !it.isTomb ? 0 : 1));
+    let n = 1;
+    if (themeMode && !it.isTomb) n = 0;
+    if (activePerson && !activePersonSites.has(it.feature.properties.id)) n = 0;
+    counts.set(name, (counts.get(name) || 0) + n);
   });
   const current = provinceEl.value;
   const options = [...counts.entries()]
@@ -678,6 +709,8 @@ function syncYearUrl() {
   const url = new URL(location.href);
   if (timelineYear !== null) url.searchParams.set("year", String(timelineYear));
   else url.searchParams.delete("year");
+  if (activeEventId) url.searchParams.set("event", activeEventId);
+  else url.searchParams.delete("event");
   history.replaceState(null, "", url);
 }
 
@@ -730,23 +763,171 @@ timelineEventsEl.addEventListener("click", (e) => {
   const id = evBtn.dataset.eventToggle;
   activeEventId = activeEventId === id ? null : id;
   renderYearEvents();
+  syncYearUrl();
+  if (!eventsLineListEl.hidden) renderEventLine();
+});
+
+// ---------- 人物线 / 事件线 ----------
+const storylinesEl = document.getElementById("storylines");
+const personSearchEl = document.getElementById("person-search");
+const peopleListEl = document.getElementById("people-list");
+const peopleChipsEl = document.getElementById("people-chips");
+const personLineEl = document.getElementById("person-line");
+const personLabelEl = document.getElementById("person-label");
+const personResetEl = document.getElementById("person-reset");
+const eventsLineToggleEl = document.getElementById("events-line-toggle");
+const eventsLineCountEl = document.getElementById("events-line-count");
+const eventsLineListEl = document.getElementById("events-line-list");
+
+function renderPeopleControls() {
+  peopleListEl.innerHTML = peopleData
+    .map((p) => `<option value="${esc(p.name)}">${p.count} 个点位</option>`)
+    .join("");
+  peopleChipsEl.innerHTML = peopleData.slice(0, HOT_PEOPLE).map((p) =>
+    `<button type="button" class="people-chip" data-person="${esc(p.name)}" aria-pressed="false">${esc(p.name)}<b>${p.count}</b></button>`
+  ).join("");
+  eventsLineCountEl.textContent = String(eventsData.length);
+}
+
+function updatePersonChips() {
+  peopleChipsEl.querySelectorAll("button[data-person]").forEach((btn) => {
+    const on = btn.dataset.person === activePerson;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function syncPersonUrl() {
+  const url = new URL(location.href);
+  if (activePerson) url.searchParams.set("person", activePerson);
+  else url.searchParams.delete("person");
+  history.replaceState(null, "", url);
+}
+
+function renderPersonLine() {
+  storylinesEl.classList.toggle("active", !!activePerson);
+  if (!activePerson) {
+    personLineEl.hidden = true;
+    personLineEl.innerHTML = "";
+    personLabelEl.textContent = "未选择人物";
+    personResetEl.hidden = true;
+    return;
+  }
+  const person = peopleByName.get(activePerson);
+  personLabelEl.textContent = `${activePerson} · ${person.count} 个点位`;
+  personResetEl.hidden = false;
+  let inWindow = 0;
+  const rows = person.site_ids.map((sid) => {
+    const item = allFeatures.find((it) => it.feature.properties.id === sid);
+    const p = item ? item.feature.properties : { name: sid };
+    const ys = p.year_start;
+    if (ys != null && p.year_end != null && ys <= YEAR_MAX && p.year_end >= YEAR_MIN) inWindow += 1;
+    const yl = ys != null ? String(ys) : "—";
+    return `<button type="button" class="pl-row" data-site="${esc(sid)}"><span class="pl-year">${esc(yl)}</span><span class="pl-name">${esc(p.name || sid)}</span></button>`;
+  }).join("");
+  personLineEl.hidden = false;
+  personLineEl.innerHTML = `<div class="pl-head">按年代升序 · ${person.count} 个点位 · 窗内（184—280）${inWindow} 个</div>${rows}`;
+}
+
+function selectPerson(name, { fit = true } = {}) {
+  if (name && !peopleByName.has(name)) name = null;
+  activePerson = name || null;
+  activePersonSites = activePerson ? new Set(peopleByName.get(activePerson).site_ids) : null;
+  personSearchEl.value = activePerson || "";
+  syncPersonUrl();
+  renderPersonLine();
+  updatePersonChips();
+  updateProvinceOptions();
+  map.closePopup();
+  applyFilter();
+  if (fit) fitToVisible();
+}
+
+function renderEventLine() {
+  eventsLineListEl.innerHTML = eventsData.map((ev) =>
+    `<button type="button" class="el-row${ev.event_id === activeEventId ? " active" : ""}" data-event-open="${esc(ev.event_id)}"><span class="el-year">${ev.year}</span><span class="el-name">${esc(ev.name)}</span></button>`
+  ).join("");
+}
+
+function openEventById(evId, { fit = true } = {}) {
+  const ev = eventsData.find((e) => e.event_id === evId);
+  if (!ev || !(ev.year >= YEAR_MIN && ev.year <= YEAR_MAX)) return;
+  map.closePopup();
+  timelineYear = ev.year;
+  activeEventId = ev.event_id;
+  syncTimelineState();
+  if (!eventsLineListEl.hidden) renderEventLine();
+  syncYearUrl();
+  applyFilter();
+  if (fit) fitToVisible();
+}
+
+personSearchEl.addEventListener("change", () => {
+  const value = personSearchEl.value.trim();
+  if (!value) {
+    if (activePerson) selectPerson(null);
+    return;
+  }
+  if (peopleByName.has(value)) selectPerson(value);
+  else personSearchEl.value = activePerson || "";
+});
+personSearchEl.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  personSearchEl.dispatchEvent(new Event("change"));
+});
+peopleChipsEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-person]");
+  if (!btn) return;
+  const name = btn.dataset.person;
+  selectPerson(activePerson === name ? null : name);
+});
+personResetEl.addEventListener("click", () => selectPerson(null));
+personLineEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-site]");
+  if (btn) focusSiteById(btn.dataset.site);
+});
+eventsLineToggleEl.addEventListener("click", () => {
+  const open = eventsLineListEl.hidden;
+  eventsLineListEl.hidden = !open;
+  eventsLineToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) renderEventLine();
+});
+eventsLineListEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-event-open]");
+  if (btn) openEventById(btn.dataset.eventOpen);
+});
+document.addEventListener("click", (e) => {
+  const link = e.target.closest(".popup-event-link[data-event-link]");
+  if (link) openEventById(link.dataset.eventLink);
 });
 
 // ---------- 启动 ----------
 (async () => {
   const loading = document.getElementById("loading");
   try {
-    const [collections, eventsDoc] = await Promise.all([
+    const jsonOr = (url, fallback) => fetch(url)
+      .then((r) => (r.ok ? r.json() : fallback)).catch(() => fallback);
+    const [collections, eventsDoc, peopleDoc, aliasesDoc] = await Promise.all([
       Promise.all(
         DATA_FILES.map((url) => fetch(url).then((r) => {
           if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
           return r.json();
         }))
       ),
-      fetch(EVENTS_FILE).then((r) => (r.ok ? r.json() : { events: [] })).catch(() => ({ events: [] })),
+      jsonOr(EVENTS_FILE, { events: [] }),
+      jsonOr(PEOPLE_FILE, { people: [] }),
+      jsonOr(ALIASES_FILE, { aliases: [] }),
     ]);
     eventsData = Array.isArray(eventsDoc.events) ? eventsDoc.events : [];
+    eventsData.forEach((ev) => { if (ev && ev.name && ev.event_id) eventIdByName.set(ev.name, ev.event_id); });
+    (Array.isArray(aliasesDoc.aliases) ? aliasesDoc.aliases : []).forEach((a) => {
+      if (a && a.term && a.event_id && !eventIdByAlias.has(a.term)) eventIdByAlias.set(a.term, a.event_id);
+    });
+    peopleData = Array.isArray(peopleDoc.people) ? peopleDoc.people : [];
+    peopleData.forEach((p) => { if (p && p.name) peopleByName.set(p.name, p); });
     renderTimelineTicks();
+    renderPeopleControls();
     collections.forEach((fc, idx) => {
       const isTomb = DATA_FILES[idx]?.includes("tombs");
       (fc.features || []).forEach((f) => {
@@ -762,18 +943,35 @@ timelineEventsEl.addEventListener("click", (e) => {
     categoryEl.innerHTML += categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 
     updateProvinceOptions();
+    const params = new URLSearchParams(location.search);
     const knownProvinces = new Set(allFeatures.map((it) => it.feature.properties.province).filter(Boolean));
-    const wantProvince = new URLSearchParams(location.search).get("province");
+    const wantProvince = params.get("province");
     if (wantProvince && knownProvinces.has(wantProvince)) {
       provinceEl.value = wantProvince;
     } else if (wantProvince) {
       syncProvinceUrl();
     }
-    const rawYear = new URLSearchParams(location.search).get("year");
+    const wantPerson = params.get("person");
+    if (wantPerson !== null) {
+      if (peopleByName.has(wantPerson)) selectPerson(wantPerson, { fit: false });
+      else syncPersonUrl();
+    }
+    const rawYear = params.get("year");
     if (rawYear !== null) {
       const y = Number(rawYear);
       if (Number.isInteger(y) && y >= YEAR_MIN && y <= YEAR_MAX) timelineYear = y;
       else syncYearUrl();
+    }
+    const rawEvent = params.get("event");
+    if (rawEvent !== null) {
+      const ev = eventsData.find((e) => e.event_id === rawEvent);
+      if (ev && ev.year >= YEAR_MIN && ev.year <= YEAR_MAX) {
+        timelineYear = ev.year;
+        activeEventId = ev.event_id;
+      } else {
+        activeEventId = null;
+      }
+      syncYearUrl();
     }
     syncTimelineState();
 

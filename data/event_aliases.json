@@ -1,0 +1,206 @@
+{
+  "updated_at": "2026-12-21",
+  "note": "related_events 词 → events.json event_id 别名归并表（docs/13 §3；人工审定：同义别名 / 该事件子事件 / 批 ④ 已归并进事件 summary 的词；主题、信仰、家族、地理、传说、长时段、祠庙沿革不收）",
+  "aliases": [
+    {
+      "term": "五丈原之战",
+      "event_id": "zhugeliang-bingshi-wuzhangyuan"
+    },
+    {
+      "term": "关羽归曹居许",
+      "event_id": "guanyu-guicao-cicao"
+    },
+    {
+      "term": "关羽水淹七军",
+      "event_id": "xiangfan-zhizhan"
+    },
+    {
+      "term": "关羽败走临沮",
+      "event_id": "guanyu-baizou-maicheng"
+    },
+    {
+      "term": "关羽辞曹归刘",
+      "event_id": "guanyu-guicao-cicao"
+    },
+    {
+      "term": "刘备入蜀驻葭萌",
+      "event_id": "liubei-rushu"
+    },
+    {
+      "term": "刘备崩逝",
+      "event_id": "baidicheng-tuogu"
+    },
+    {
+      "term": "刘备托孤",
+      "event_id": "baidicheng-tuogu"
+    },
+    {
+      "term": "剑阁对峙",
+      "event_id": "wei-mie-shu-zhizhan"
+    },
+    {
+      "term": "司马徽荐贤",
+      "event_id": "sangu-maolu"
+    },
+    {
+      "term": "夷陵之战后还葬成都",
+      "event_id": "liubei-zang-huiling"
+    },
+    {
+      "term": "夷陵之战后驻永安",
+      "event_id": "yiling-zhizhan"
+    },
+    {
+      "term": "姜维守剑阁",
+      "event_id": "wei-mie-shu-zhizhan"
+    },
+    {
+      "term": "孙权围新城",
+      "event_id": "manchong-zhu-hefei-xincheng"
+    },
+    {
+      "term": "孙权徙治秣陵",
+      "event_id": "zhu-shitoucheng"
+    },
+    {
+      "term": "孙权都武昌",
+      "event_id": "sunquan-du-e-gai-wuchang"
+    },
+    {
+      "term": "孙权都鄂",
+      "event_id": "sunquan-du-e-gai-wuchang"
+    },
+    {
+      "term": "孙虑封建昌侯",
+      "event_id": "sunlv-feng-jianchanghou-kaifu"
+    },
+    {
+      "term": "孙虑开府治半州",
+      "event_id": "sunlv-feng-jianchanghou-kaifu"
+    },
+    {
+      "term": "建安二十年曹操省云中郡（215）",
+      "event_id": "caocao-sheng-bingzhou-jun"
+    },
+    {
+      "term": "建安二十年曹操省五原郡（215）",
+      "event_id": "caocao-sheng-bingzhou-jun"
+    },
+    {
+      "term": "建安二十年曹操省定襄郡（215）",
+      "event_id": "caocao-sheng-bingzhou-jun"
+    },
+    {
+      "term": "建安二十年曹操省朔方郡（215）",
+      "event_id": "caocao-sheng-bingzhou-jun"
+    },
+    {
+      "term": "徐庶荐诸葛亮",
+      "event_id": "sangu-maolu"
+    },
+    {
+      "term": "拓跋力微迁定襄之盛乐（258）",
+      "event_id": "tuoba-liwei-qian-shengle"
+    },
+    {
+      "term": "改名武昌",
+      "event_id": "sunquan-du-e-gai-wuchang"
+    },
+    {
+      "term": "攻雒城中流矢卒",
+      "event_id": "luocheng-zhizhan"
+    },
+    {
+      "term": "斜谷疑兵",
+      "event_id": "zhugeliang-beifa"
+    },
+    {
+      "term": "曹操分南匈奴为五部（216）",
+      "event_id": "caocao-fen-xiongnu-wubu"
+    },
+    {
+      "term": "曹操薄葬遗令",
+      "event_id": "caocao-hongzang-gaoling"
+    },
+    {
+      "term": "曹植遗令薄葬",
+      "event_id": "caozhi-zu-bozang"
+    },
+    {
+      "term": "水淹七军",
+      "event_id": "xiangfan-zhizhan"
+    },
+    {
+      "term": "水淹下邳",
+      "event_id": "xiapi-zhizhan"
+    },
+    {
+      "term": "汉寿开府",
+      "event_id": "feiyi-yuci"
+    },
+    {
+      "term": "汉献帝封山阳公",
+      "event_id": "hanwei-chandai"
+    },
+    {
+      "term": "火攻破曹",
+      "event_id": "chibi-zhizhan"
+    },
+    {
+      "term": "白门楼",
+      "event_id": "xiapi-zhizhan"
+    },
+    {
+      "term": "绵竹之战",
+      "event_id": "wei-mie-shu-zhizhan"
+    },
+    {
+      "term": "蜀汉置云南郡",
+      "event_id": "zhugeliang-nanzheng"
+    },
+    {
+      "term": "西域遂通、曹魏置戊己校尉（222）",
+      "event_id": "xiyu-suitong-wujixiaowei"
+    },
+    {
+      "term": "西晋三临辟雍",
+      "event_id": "jinwudi-sanlin-piyong"
+    },
+    {
+      "term": "西晋代魏",
+      "event_id": "weijin-chandai"
+    },
+    {
+      "term": "诸葛亮出祁山",
+      "event_id": "zhugeliang-beifa"
+    },
+    {
+      "term": "诸葛亮病逝",
+      "event_id": "zhugeliang-bingshi-wuzhangyuan"
+    },
+    {
+      "term": "诸葛亮遗命葬定军山",
+      "event_id": "zhugeliang-bingshi-wuzhangyuan"
+    },
+    {
+      "term": "费祎开府汉寿",
+      "event_id": "feiyi-yuci"
+    },
+    {
+      "term": "钟会伐蜀",
+      "event_id": "wei-mie-shu-zhizhan"
+    },
+    {
+      "term": "铜雀台营建",
+      "event_id": "caocao-po-ye"
+    },
+    {
+      "term": "陈仓之战",
+      "event_id": "zhugeliang-beifa"
+    },
+    {
+      "term": "隆中对",
+      "event_id": "sangu-maolu"
+    }
+  ]
+}

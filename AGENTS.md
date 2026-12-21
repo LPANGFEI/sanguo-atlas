@@ -47,7 +47,8 @@
 - `docs/00-生产线.md`：唯一开工入口（契约/队列/口径）；`docs/11-修订记录.md`：修订记录归档（每批在正文末尾、附录之前追加一行，开工不必通读）。
 - `data/candidates/<省>.json`：机读候选池（账本）；`site_id` 回链 `data/sites.geojson` / `data/tombs.geojson`。
 - `data/events.json`：时间轴事件年表（62 条，`docs/12` §3）；`docs/12-时间轴设计.md`：时间轴设计 + 批 ①–⑤ 落地记录。
-- `scripts/validate_geojson.py`：门槛 + 看板（全量模式：数据 + honors 达标 + 候选池引用/tier_hint/跨账本重名 + CSV 同步 + 事件年表（`data/events.json`）+ 时间轴字段迁移计数 + README 数字锚点；`--strict` 警告也阻断）。
+- `scripts/validate_geojson.py`：门槛 + 看板（全量模式：数据 + honors 达标 + 候选池引用/tier_hint/跨账本重名 + CSV 同步 + 事件年表（`data/events.json`）+ 人物线索引（`data/people.json`）重算同步 + 事件别名表（`data/event_aliases.json`）+ 时间轴字段迁移计数 + README 数字锚点；`--strict` 警告也阻断）。
+- `scripts/gen_people.py`：人物线索引生成（`related_people` → `data/people.json`）；`data/people.json`、`data/event_aliases.json`：人物线索引与事件别名归并表；`docs/13-人物线设计.md`：v0.3 第二项设计（D1–D6 拍板、契约、批 ⑦ 落地）。
 - `scripts/precheck.py`：docs/02 §八 入库前人工核实清单的机读子集预检（只读，不替代校验器；`--id` 看单条明细）。
 - `scripts/candidates.py`：候选账本工具（`list` / `verify` / `set`；写操作默认 dry-run，需显式 `--write`）。
 - `docs/03-数据字段规范.md`：字段语义；`docs/04`：来源与版权红线；`docs/02` §八：入库前人工核实清单。

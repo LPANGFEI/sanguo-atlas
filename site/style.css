@@ -573,6 +573,140 @@ body.theme-tombs .leaflet-tile-pane {
   cursor: pointer;
 }
 .tl-site:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- 人物线 / 事件线 ---------- */
+.storylines {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lines-current {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-size: 15px;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+.storylines.active .lines-current { color: var(--accent); }
+#person-search {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+#person-search:focus { outline: none; border-color: var(--accent); }
+.people-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.people-chip {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.people-chip b { margin-left: 3px; font-size: 11px; font-weight: 400; color: var(--ink-soft); }
+.people-chip:hover { border-color: var(--ink-soft); background: #fff; }
+.people-chip.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.people-chip.active b { color: var(--paper-dark); }
+.person-line {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fffdf8;
+  max-height: 170px;
+  overflow-y: auto;
+}
+.pl-head {
+  position: sticky;
+  top: 0;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  background: var(--paper-dark);
+  border-bottom: 1px solid var(--line);
+}
+.pl-row {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pl-row + .pl-row { border-top: 1px dashed var(--paper-dark); }
+.pl-row:hover { background: var(--paper-dark); }
+.pl-year {
+  flex: 0 0 44px;
+  font-size: 11px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.pl-name { font-size: 12px; }
+.events-line-toggle {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.events-line-toggle:hover { border-color: var(--ink-soft); color: var(--ink); }
+.events-line-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.events-line-list {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fffdf8;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.el-row {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.el-row + .el-row { border-top: 1px dashed var(--paper-dark); }
+.el-row:hover { background: var(--paper-dark); }
+.el-row.active { background: var(--paper-dark); box-shadow: inset 3px 0 0 var(--accent); }
+.el-year {
+  flex: 0 0 32px;
+  font-size: 11px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.el-name { font-size: 12px; }
+.popup-event-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+.popup-event-link:hover { text-decoration: underline; }
+
 #site-list li.list-empty { cursor: default; color: var(--ink-soft); font-size: 13px; text-align: center; padding: 18px 14px; }
 #site-list li.list-empty:hover { background: transparent; }
 
@@ -580,7 +714,13 @@ body.theme-tombs .leaflet-tile-pane {
 .timeline-reset:focus-visible,
 .tl-event-btn:focus-visible,
 .tl-site:focus-visible,
-#year-slider:focus-visible {
+#year-slider:focus-visible,
+.people-chip:focus-visible,
+.pl-row:focus-visible,
+.events-line-toggle:focus-visible,
+.el-row:focus-visible,
+.popup-event-link:focus-visible,
+#person-search:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -617,6 +757,9 @@ body.theme-tombs .leaflet-tile-pane {
   body.theme-tombs .side-foot { display: none; }
   .timeline { padding: 7px 12px 8px; gap: 4px; }
   .timeline-year { font-size: 15px; }
+  .lines-current { font-size: 14px; }
+  .person-line { max-height: 120px; }
+  .events-line-list { max-height: 140px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

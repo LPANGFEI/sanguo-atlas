@@ -61,7 +61,8 @@ export function buildMirror() {
   for (const f of ["app.js", "style.css", "index.html"]) {
     fs.copyFileSync(path.join(ROOT, "site", f), path.join(MIRROR, f));
   }
-  for (const f of fs.readdirSync(path.join(ROOT, "data")).filter((n) => n.endsWith(".geojson") || n === "events.json")) {
+  const EXTRA_DATA = new Set(["events.json", "people.json", "event_aliases.json"]);
+  for (const f of fs.readdirSync(path.join(ROOT, "data")).filter((n) => n.endsWith(".geojson") || EXTRA_DATA.has(n))) {
     fs.copyFileSync(path.join(ROOT, "data", f), path.join(MIRROR, "data", f));
   }
 

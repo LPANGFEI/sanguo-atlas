@@ -64,6 +64,19 @@
       <div class="timeline-ticks" id="timeline-ticks" role="group" aria-label="事件刻度（点击跳转到该年）"></div>
       <div class="timeline-range" aria-hidden="true"><span>184 黄巾</span><span>280 吴亡</span></div>
       <div class="timeline-events" id="timeline-events" hidden></div>
+      <div class="storylines" id="storylines" aria-label="人物线 / 事件线">
+        <div class="timeline-head">
+          <h2 class="timeline-title">人物 / 事件</h2>
+          <output class="lines-current" id="person-label">未选择人物</output>
+          <button type="button" class="timeline-reset" id="person-reset" hidden>清除人物</button>
+        </div>
+        <input type="search" id="person-search" list="people-list" placeholder="搜索人物（如 关羽 / 诸葛亮）" aria-label="按人物线筛选：搜索人物">
+        <datalist id="people-list"></datalist>
+        <div class="people-chips" id="people-chips" role="group" aria-label="热门人物（点击筛选）"></div>
+        <div class="person-line" id="person-line" hidden></div>
+        <button type="button" class="events-line-toggle" id="events-line-toggle" aria-expanded="false">事件线 · <span id="events-line-count">0</span> 条</button>
+        <div class="events-line-list" id="events-line-list" hidden></div>
+      </div>
     </section>
     <div class="list-meta" id="list-meta"></div>
     <ul id="site-list"></ul>

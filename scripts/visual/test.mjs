@@ -475,6 +475,208 @@ try {
   check("slider input -> year 220 meta & url, no history growth", t8.after.param === "220" && t8.after.label === "公元 220 年" && t8.after.meta === `公元 220 年 · 显示 ${exp220} / ${TOTAL} 个点位` && t8.after.hist[0] === t8.after.hist[1], `${t8.after.param}|${t8.after.label}|${t8.after.hist.join("->")}`);
   check("reset clears year to all", t8.reset.param === null && t8.reset.label === "全部年代" && t8.reset.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${t8.reset.label}|${t8.reset.meta}`);
 
+  // ---------- 人物线 / 事件线（v0.3 批 ⑦-2） ----------
+  const peopleData = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "people.json"), "utf8")).people;
+  const peopleByName = new Map(peopleData.map((p) => [p.name, p]));
+  const guanyu = peopleByName.get("关羽");
+  const gyIds = new Set(guanyu.site_ids);
+  const gyCount = guanyu.count;
+  const gy208 = allData.filter((f) => gyIds.has(f.properties.id) && f.properties.year_start != null && f.properties.year_start <= 208 && 208 <= f.properties.year_end).length;
+  const gyHenan = allData.filter((f) => gyIds.has(f.properties.id) && f.properties.province === "河南省").length;
+  const gyInWin = allData.filter((f) => {
+    const p = f.properties;
+    return gyIds.has(p.id) && p.year_start != null && p.year_start <= 280 && p.year_end >= 184;
+  }).length;
+  const kongzi = peopleByName.get("孔子");
+
+  // 12.1 默认态：人物控件渲染完整、未选人物、事件线折叠
+  await nav(BASE);
+  const q1 = await ev(`(() => ({
+    chips: [...document.querySelectorAll("#people-chips .people-chip")].map(b => b.dataset.person),
+    chip0: document.querySelector("#people-chips .people-chip")?.textContent,
+    datalist: document.querySelectorAll("#people-list option").length,
+    eventsCount: document.getElementById("events-line-count").textContent,
+    toggleExpanded: document.getElementById("events-line-toggle").getAttribute("aria-expanded"),
+    listHidden: document.getElementById("events-line-list").hidden,
+    lineHidden: document.getElementById("person-line").hidden,
+    label: document.getElementById("person-label").textContent,
+    resetHidden: document.getElementById("person-reset").hidden,
+  }))()`);
+  const expChips = peopleData.slice(0, 8).map((p) => p.name);
+  check(`storylines default: no person & events line collapsed`, q1.label === "未选择人物" && q1.resetHidden === true && q1.lineHidden === true && q1.listHidden === true && q1.toggleExpanded === "false", `${q1.label}|${q1.toggleExpanded}`);
+  check(`hot people chips = top 8 (${expChips.join("/")})`, q1.chips.length === 8 && q1.chips.join(",") === expChips.join(","), q1.chips.join(","));
+  check("first chip 关羽 with count", q1.chips[0] === "关羽" && q1.chip0.includes("36"), q1.chip0);
+  check(`people datalist = ${peopleData.length}`, q1.datalist === peopleData.length, String(q1.datalist));
+  check(`events line count = ${eventsData.length}`, q1.eventsCount === String(eventsData.length), q1.eventsCount);
+
+  // 12.2 ?person=关羽：过滤 / 人物线按年代升序 / 控件状态
+  await nav(BASE + "?person=" + encodeURIComponent("关羽"));
+  const q2 = await ev(`(() => {
+    const want = new Set(${JSON.stringify(guanyu.site_ids)});
+    const vis = allFeatures.filter(it => it.layer._visible);
+    const rows = [...document.querySelectorAll("#person-line .pl-row")];
+    return {
+      param: new URLSearchParams(location.search).get("person"),
+      label: document.getElementById("person-label").textContent,
+      meta: document.getElementById("list-meta").textContent,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+      visible: vis.length,
+      allIn: vis.every(it => want.has(it.feature.properties.id)),
+      lineHidden: document.getElementById("person-line").hidden,
+      rowIds: rows.map(r => r.dataset.site),
+      head: document.querySelector("#person-line .pl-head")?.textContent || "",
+      resetHidden: document.getElementById("person-reset").hidden,
+      searchVal: document.getElementById("person-search").value,
+      chipActive: document.querySelector("#people-chips .people-chip.active")?.dataset.person || null,
+      pressed: document.querySelector("#people-chips .people-chip.active")?.getAttribute("aria-pressed") || null,
+    };
+  })()`);
+  check("?person=关羽 url/label/reset/search/chip", q2.param === "关羽" && q2.label === `关羽 · ${gyCount} 个点位` && q2.resetHidden === false && q2.searchVal === "关羽" && q2.chipActive === "关羽" && q2.pressed === "true", `${q2.param}|${q2.label}|${q2.chipActive}`);
+  check(`?person=关羽 filter = ${gyCount}`, q2.meta === `关羽 · 显示 ${gyCount} / ${gyCount} 个点位` && q2.li === gyCount && q2.visible === gyCount && q2.allIn, `${q2.meta}|li=${q2.li}`);
+  check(`person line rows = ${gyCount} chronological`, q2.lineHidden === false && q2.rowIds.length === gyCount && q2.rowIds.join(",") === guanyu.site_ids.join(","), `rows=${q2.rowIds.length}`);
+  check("person line head count & in-window", q2.head.includes(`${gyCount} 个点位`) && q2.head.includes(`窗内（184—280）${gyInWin} 个`), q2.head);
+
+  // 12.3 人物 + 年份叠加
+  await nav(BASE + "?person=" + encodeURIComponent("关羽") + "&year=208");
+  const q3 = await ev(`(() => {
+    const want = new Set(${JSON.stringify(guanyu.site_ids)});
+    const vis = allFeatures.filter(it => it.layer._visible);
+    return {
+      meta: document.getElementById("list-meta").textContent,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+      visible: vis.length,
+      allIn: vis.every(it => { const p = it.feature.properties; return want.has(p.id) && p.year_start != null && p.year_start <= 208 && 208 <= p.year_end; }),
+      param: new URLSearchParams(location.search).get("person"),
+    };
+  })()`);
+  check("person+year stack (关羽 208)", q3.param === "关羽" && q3.meta === `公元 208 年 · 关羽 · 显示 ${gy208} / ${gyCount} 个点位` && q3.li === gy208 && q3.visible === gy208 && q3.allIn, `${q3.meta}|li=${q3.li}`);
+
+  // 12.4 人物 + 省份叠加
+  await nav(BASE + "?person=" + encodeURIComponent("关羽") + "&province=" + encodeURIComponent("河南省"));
+  const q4 = await ev(`(() => {
+    const want = new Set(${JSON.stringify(guanyu.site_ids)});
+    const vis = allFeatures.filter(it => it.layer._visible);
+    return {
+      meta: document.getElementById("list-meta").textContent,
+      visible: vis.length,
+      allIn: vis.every(it => want.has(it.feature.properties.id) && it.feature.properties.province === "河南省"),
+      prov: document.getElementById("province-filter").value,
+    };
+  })()`);
+  check("person+province stack (关羽 河南)", q4.prov === "河南省" && gyHenan > 0 && q4.meta === `关羽 · 河南省 · 显示 ${gyHenan} / ${gyHenan} 个点位` && q4.visible === gyHenan && q4.allIn, `${q4.meta}|vis=${q4.visible}`);
+
+  // 12.5 热门芯片点击选中/再点取消
+  await nav(BASE);
+  const q5 = await ev(`(() => {
+    const find = () => [...document.querySelectorAll("#people-chips .people-chip")].find(b => b.dataset.person === "诸葛亮");
+    find().click();
+    const on = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, pressed: find().getAttribute("aria-pressed"), rows: document.querySelectorAll("#person-line .pl-row").length };
+    find().click();
+    const off = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, lineHidden: document.getElementById("person-line").hidden, label: document.getElementById("person-label").textContent };
+    return { on, off };
+  })()`);
+  const zglCount = peopleByName.get("诸葛亮").count;
+  check("chip click selects 诸葛亮", q5.on.param === "诸葛亮" && q5.on.meta === `诸葛亮 · 显示 ${zglCount} / ${zglCount} 个点位` && q5.on.pressed === "true" && q5.on.rows === zglCount, `${q5.on.meta}|rows=${q5.on.rows}`);
+  check("chip click again clears person", q5.off.param === null && q5.off.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q5.off.lineHidden === true && q5.off.label === "未选择人物", `${q5.off.param}|${q5.off.meta}`);
+
+  // 12.6 人物搜索框：有效值选中 / 无效值回退 / 清除按钮
+  const q6 = await ev(`(() => {
+    const inp = document.getElementById("person-search");
+    inp.value = "刘备"; inp.dispatchEvent(new Event("change", { bubbles: true }));
+    const on = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent };
+    inp.value = "不存在的人"; inp.dispatchEvent(new Event("change", { bubbles: true }));
+    const bad = { param: new URLSearchParams(location.search).get("person"), val: inp.value };
+    document.getElementById("person-reset").click();
+    const cleared = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, label: document.getElementById("person-label").textContent };
+    return { on, bad, cleared };
+  })()`);
+  const lbCount = peopleByName.get("刘备").count;
+  check("person search selects 刘备", q6.on.param === "刘备" && q6.on.meta === `刘备 · 显示 ${lbCount} / ${lbCount} 个点位`, q6.on.meta);
+  check("person search invalid value reverts", q6.bad.param === "刘备" && q6.bad.val === "刘备", `${q6.bad.param}|${q6.bad.val}`);
+  check("person reset clears to all", q6.cleared.param === null && q6.cleared.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q6.cleared.label === "未选择人物", `${q6.cleared.param}|${q6.cleared.meta}`);
+
+  // 12.7 事件线：展开 62 条按年 / 点击事件 → 年 + 事件卡 + URL
+  const q7 = await ev(`(() => {
+    const toggle = document.getElementById("events-line-toggle");
+    toggle.click();
+    const list = document.getElementById("events-line-list");
+    const rows = [...list.querySelectorAll(".el-row")];
+    const first = { expanded: toggle.getAttribute("aria-expanded"), hidden: list.hidden, order: rows.map(r => r.dataset.eventOpen), firstYear: rows[0]?.querySelector(".el-year")?.textContent || "" };
+    rows.find(r => r.dataset.eventOpen === "chibi-zhizhan").click();
+    return {
+      first,
+      year: new URLSearchParams(location.search).get("year"),
+      event: new URLSearchParams(location.search).get("event"),
+      label: document.getElementById("year-label").textContent,
+      meta: document.getElementById("list-meta").textContent,
+      open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
+      detail: !!document.querySelector("#timeline-events .tl-detail"),
+      activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
+    };
+  })()`);
+  check(`events line expands all ${eventsData.length} in year order`, q7.first.expanded === "true" && q7.first.hidden === false && q7.first.order.length === eventsData.length && q7.first.order.join(",") === eventsData.map((e) => e.event_id).join(",") && q7.first.firstYear === String(eventsData[0].year), `n=${q7.first.order.length}`);
+  check("events line click -> year 208 & event card open", q7.year === "208" && q7.event === "chibi-zhizhan" && q7.label === "公元 208 年" && q7.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q7.open === "chibi-zhizhan" && q7.detail === true && q7.activeRow === "chibi-zhizhan", `${q7.year}|${q7.event}|${q7.open}`);
+
+  // 12.8 ?event= 直达 + 无效 event 剔除
+  await nav(BASE + "?event=chibi-zhizhan");
+  const q8 = await ev(`({
+    year: new URLSearchParams(location.search).get("year"),
+    event: new URLSearchParams(location.search).get("event"),
+    label: document.getElementById("year-label").textContent,
+    meta: document.getElementById("list-meta").textContent,
+    open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
+    detail: !!document.querySelector("#timeline-events .tl-detail"),
+  })`);
+  check("?event=chibi-zhizhan direct load", q8.event === "chibi-zhizhan" && q8.year === "208" && q8.label === "公元 208 年" && q8.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q8.open === "chibi-zhizhan" && q8.detail === true, `${q8.event}|${q8.year}|${q8.open}`);
+  await nav(BASE + "?year=220&event=nope");
+  const q8b = await ev(`({ year: new URLSearchParams(location.search).get("year"), event: new URLSearchParams(location.search).get("event"), label: document.getElementById("year-label").textContent })`);
+  check("invalid event stripped, year kept", q8b.event === null && q8b.year === "220" && q8b.label === "公元 220 年", `${q8b.event}|${q8b.year}|${q8b.label}`);
+
+  // 12.9 弹窗 related_events 词：同名/别名可点直达事件；未归并词保持纯文本
+  await nav(BASE);
+  await ev(`(() => { allFeatures.find(it => it.feature.properties.id === "sc-guangyuan-jianmenguan").layer.openPopup(); return true; })()`);
+  await sleep(150);
+  const q9 = await ev(`(() => {
+    const pop = document.querySelector(".leaflet-popup .popup");
+    const links = pop ? [...pop.querySelectorAll(".popup-event-link")].map(b => ({ term: b.textContent, eid: b.dataset.eventLink })) : [];
+    const target = pop && [...pop.querySelectorAll(".popup-event-link")].find(b => b.dataset.eventLink === "wei-mie-shu-zhizhan");
+    if (target) target.click();
+    return {
+      links,
+      year: new URLSearchParams(location.search).get("year"),
+      event: new URLSearchParams(location.search).get("event"),
+      open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
+      detail: !!document.querySelector("#timeline-events .tl-detail"),
+    };
+  })()`);
+  check("popup 剑门关: 别名词 剑阁对峙/钟会伐蜀 可点", q9.links.length === 2 && q9.links.every((l) => l.eid === "wei-mie-shu-zhizhan") && q9.links.some((l) => l.term === "钟会伐蜀"), JSON.stringify(q9.links));
+  check("alias popup link -> event 魏灭蜀之战 (263)", q9.year === "263" && q9.event === "wei-mie-shu-zhizhan" && q9.open === "wei-mie-shu-zhizhan" && q9.detail === true, `${q9.year}|${q9.event}`);
+  await sleep(300);
+  const q9b = await ev(`(() => {
+    const item = allFeatures.find(it => it.feature.properties.id === "fj-quanzhou-tonghuaiguanyuemiao");
+    const p = item.feature.properties;
+    map.openPopup(popupHtml(item.feature), [p.lat, p.lng], { maxWidth: 360 });
+    const pop = [...document.querySelectorAll(".leaflet-popup .popup")].find(el => el.querySelector("h3")?.textContent === p.name) || null;
+    return { links: pop ? pop.querySelectorAll(".popup-event-link").length : -1, text: pop ? (pop.querySelector(".people")?.textContent || "") : "" };
+  })()`);
+  check("popup plain term 关帝信仰 stays text", q9b.links === 0 && q9b.text.includes("关帝信仰") && q9b.text.includes("相关事件"), `links=${q9b.links}`);
+
+  // 12.10 无效 person 回退 + 重载保留 person=关羽
+  await nav(BASE + "?person=" + encodeURIComponent("火星人"));
+  const q10 = await ev(`({ param: new URLSearchParams(location.search).get("person"), label: document.getElementById("person-label").textContent, meta: document.getElementById("list-meta").textContent })`);
+  check("invalid person falls back & stripped", q10.param === null && q10.label === "未选择人物" && q10.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${q10.param}|${q10.label}`);
+  await nav(BASE + "?person=" + encodeURIComponent("关羽"));
+  await send("Page.reload");
+  await sleep(400);
+  await waitReady();
+  const q10b = await ev(`({ param: new URLSearchParams(location.search).get("person"), label: document.getElementById("person-label").textContent, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  check("reload keeps person=关羽", q10b.param === "关羽" && q10b.label === `关羽 · ${gyCount} 个点位` && q10b.meta === `关羽 · 显示 ${gyCount} / ${gyCount} 个点位` && q10b.li === gyCount, `${q10b.param}|${q10b.meta}`);
+
+  // 12.11 人物 + 空年份 → 「该年无点位」（孔子 4 条全在窗外）
+  await nav(BASE + "?person=" + encodeURIComponent("孔子") + "&year=208");
+  const q11 = await ev(`({ meta: document.getElementById("list-meta").textContent, empty: document.querySelector("#site-list li.list-empty")?.textContent || null, li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  check("person+year empty shows 该年无点位", q11.meta === `公元 208 年 · 孔子 · 显示 0 / ${kongzi.count} 个点位` && q11.empty === "该年无点位" && q11.li === 0, `${q11.meta}|${q11.empty}`);
+
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);
   code = fails.length ? 1 : 0;

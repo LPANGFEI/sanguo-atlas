@@ -13,6 +13,9 @@
 5. 文档与导出同步：README 多处数字锚点（当前条数与分级、名人墓座数、目录树分文件条数）
    全量校验并打印一致性结论；data/sites.csv、data/tombs.csv 按 scripts/export_csv.py
    的 COLUMNS/cell 规则复算比对。CHANGELOG 属历史记录，不做硬校验。
+6. 人物线与事件别名（docs/13）：data/people.json 按 related_people 重算比对（scripts/gen_people.py
+   build_people）；data/event_aliases.json 的 term 唯一、出自 related_events 词表、event_id 存在于
+   data/events.json。
 
 用法（在仓库根目录执行）：
     py scripts/validate_geojson.py              # 全量验收（CI 与批次收官用，CI/pre-push 加 --strict）
@@ -38,6 +41,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 from export_csv import COLUMNS as CSV_COLUMNS, cell as csv_cell  # noqa: E402
+from gen_people import build_people  # noqa: E402
 
 # Windows 控制台默认 GBK 编码不了「✓」，替换为 ? 而不是抛异常导致退出码失真
 if hasattr(sys.stdout, "reconfigure"):
@@ -174,6 +178,8 @@ class Report:
         self.candidate_entries: dict[str, list[tuple[str, str]]] = {}
         self.readme_summary: str = ""
         self.events_stats: dict | None = None
+        self.people_stats: dict | None = None
+        self.alias_stats: dict | None = None
 
     def error(self, where: str, message: str) -> None:
         self.errors.append(f"{where}: {message}")
@@ -279,6 +285,9 @@ TIMELINE_KEYS = ("year_start", "year_end", "year_basis")
 EVENTS_FILE = Path("data") / "events.json"
 EVENT_YEAR_MIN, EVENT_YEAR_MAX = 184, 280
 EVENT_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# 人物线索引与事件别名表（docs/13 §2、§3）
+PEOPLE_FILE = Path("data") / "people.json"
+ALIASES_FILE = Path("data") / "event_aliases.json"
 
 
 def _is_int(value: object) -> bool:
@@ -1061,6 +1070,164 @@ def check_events(report: Report) -> None:
     }
 
 
+def check_people(report: Report) -> None:
+    """人物线索引 data/people.json 校验（docs/13 §2）：结构合法 + 按 related_people 重算一致。"""
+    path = PEOPLE_FILE
+    if not path.is_file():
+        report.error(
+            str(path), "缺少人物线索引 data/people.json（docs/13 §2；运行 scripts/gen_people.py 生成）"
+        )
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        report.error(str(path), f"JSON 解析失败：{exc}")
+        return
+    if not isinstance(data, dict):
+        report.error(str(path), "顶层应为对象 {updated_at, note, people}")
+        return
+    if not valid_date(data.get("updated_at")):
+        report.error(str(path), "updated_at 缺失或不是 YYYY-MM-DD")
+    people = data.get("people")
+    if not isinstance(people, list) or not people:
+        report.error(str(path), "people 应为非空数组")
+        return
+    for i, item in enumerate(people):
+        where = f"{path} people[{i}]"
+        if not isinstance(item, dict):
+            report.error(where, "应为对象")
+            continue
+        if is_blank(item.get("name")):
+            report.error(where, "name 不能为空")
+        if not _is_int(item.get("count")) or item.get("count", 0) <= 0:
+            report.error(where, "count 应为正整数")
+        for key in ("year_start", "year_end"):
+            value = item.get(key)
+            if value is not None and not _is_int(value):
+                report.error(where, f"{key} 应为整数公元年或 null，实际 {value!r}")
+        check_string_list(item.get("site_ids"), "site_ids", where, report, required=True)
+
+    feature_lists = []
+    for stem in CSV_STEMS:
+        src = Path("data") / f"{stem}.geojson"
+        try:
+            raw = json.loads(src.read_text(encoding="utf-8"))
+            features = raw.get("features") if isinstance(raw, dict) else None
+        except (OSError, ValueError) as exc:
+            report.error(str(path), f"无法读取 {src} 重算人物线：{exc}")
+            return
+        if not isinstance(features, list):
+            report.error(str(path), f"{src} features 不是数组，无法重算人物线")
+            return
+        feature_lists.append(features)
+    expected = build_people(feature_lists)
+    if people == expected:
+        report.people_stats = {
+            "count": len(people),
+            "links": sum(p["count"] for p in expected),
+        }
+        return
+    report.error(
+        str(path),
+        f"与 related_people 重算结果不一致（{people_diff_summary(people, expected)}）；"
+        "运行 scripts/gen_people.py 重新生成",
+    )
+
+
+def people_diff_summary(people: list, expected: list[dict]) -> str:
+    if len(people) != len(expected):
+        return f"人物数不一致：people.json {len(people)} 人，应为 {len(expected)} 人"
+    got_names = [p.get("name") if isinstance(p, dict) else None for p in people]
+    want_names = [p["name"] for p in expected]
+    missing = [n for n in want_names if n not in got_names]
+    if missing:
+        return f"缺少人物「{missing[0]}」"
+    extra = [n for n in got_names if n not in want_names]
+    if extra:
+        return f"多出人物「{extra[0]}」"
+    for i, want in enumerate(expected):
+        got = people[i]
+        if not isinstance(got, dict) or got.get("name") != want["name"]:
+            return f"第 {i + 1} 位排序不一致：{got_names[i]!r}，应为 {want['name']!r}"
+        for key in ("count", "year_start", "year_end", "site_ids"):
+            if got.get(key) != want.get(key):
+                return f"「{want['name']}」字段 {key} 不一致"
+    return "内容不一致"
+
+
+def check_event_aliases(report: Report) -> None:
+    """事件别名表 data/event_aliases.json 校验（docs/13 §3）：term 唯一且出自 related_events 词表，event_id 指向 events.json。"""
+    path = ALIASES_FILE
+    if not path.is_file():
+        report.error(str(path), "缺少事件别名表 data/event_aliases.json（docs/13 §3）")
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        report.error(str(path), f"JSON 解析失败：{exc}")
+        return
+    if not isinstance(data, dict):
+        report.error(str(path), "顶层应为对象 {updated_at, note, aliases}")
+        return
+    if not valid_date(data.get("updated_at")):
+        report.error(str(path), "updated_at 缺失或不是 YYYY-MM-DD")
+    aliases = data.get("aliases")
+    if not isinstance(aliases, list) or not aliases:
+        report.error(str(path), "aliases 应为非空数组")
+        return
+
+    event_ids: set[str] = set()
+    event_names: set[str] = set()
+    if EVENTS_FILE.is_file():
+        try:
+            events_doc = json.loads(EVENTS_FILE.read_text(encoding="utf-8"))
+            for ev in events_doc.get("events") or []:
+                if isinstance(ev, dict):
+                    if isinstance(ev.get("event_id"), str):
+                        event_ids.add(ev["event_id"])
+                    if isinstance(ev.get("name"), str):
+                        event_names.add(ev["name"])
+        except (OSError, ValueError, AttributeError):
+            pass
+    vocab: set[str] = set()
+    for stem in CSV_STEMS:
+        src = Path("data") / f"{stem}.geojson"
+        try:
+            raw = json.loads(src.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report.error(str(path), f"无法读取 {src} 校验 related_events 词表")
+            continue
+        for feature in raw.get("features") or []:
+            props = feature.get("properties") if isinstance(feature, dict) else None
+            if isinstance(props, dict) and isinstance(props.get("related_events"), list):
+                vocab.update(t for t in props["related_events"] if isinstance(t, str))
+
+    seen_terms: set[str] = set()
+    for i, item in enumerate(aliases):
+        where = f"{path} aliases[{i}]"
+        if not isinstance(item, dict):
+            report.error(where, "应为对象 {term, event_id}")
+            continue
+        term = item.get("term")
+        eid = item.get("event_id")
+        if is_blank(term) or not isinstance(term, str):
+            report.error(where, "term 应为非空字符串")
+        else:
+            where += f" ({term})"
+            if term in seen_terms:
+                report.error(where, "term 重复")
+            seen_terms.add(term)
+            if term in event_names:
+                report.error(where, "term 与 events.json 事件名完全相同（同名直接匹配，无需别名）")
+            if term not in vocab:
+                report.error(where, "term 不在 related_events 词表中（别名须来自站点 related_events）")
+        if not isinstance(eid, str) or not eid.strip():
+            report.error(where, "event_id 不能为空")
+        elif eid not in event_ids:
+            report.error(where, f"event_id 不存在于 data/events.json：{eid}")
+    report.alias_stats = {"count": len(aliases)}
+
+
 def print_status_section(report: Report) -> None:
     print("\n—— 看板 ——")
     for name, stats in report.file_stats.items():
@@ -1124,6 +1291,16 @@ def print_status_section(report: Report) -> None:
             f"  事件年表：{es['count']} 条｜挂接点位 {es['links']} 次"
             f"｜年份 {es['min_year']}—{es['max_year']}（data/events.json，docs/12 §3）"
         )
+    if report.people_stats or report.alias_stats:
+        parts = []
+        if report.people_stats:
+            parts.append(
+                f"人物线：{report.people_stats['count']} 人"
+                f"｜挂接 {report.people_stats['links']} 次"
+            )
+        if report.alias_stats:
+            parts.append(f"事件别名：{report.alias_stats['count']} 词")
+        print(f"  {'｜'.join(parts)}（data/people.json、data/event_aliases.json，docs/13）")
     if provinces:
         prov_line = "、".join(f"{p}{n}" for p, n in provinces.most_common())
         print(f"  省份覆盖（条）：{prov_line}")
@@ -1246,7 +1423,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "校验《三国遗迹舆图》数据（docs/03 硬规则 + honors 达标身份 + 候选账本"
-            " site_id/tier_hint/跨账本重名 + CSV 同步 + README 数字锚点）"
+            " site_id/tier_hint/跨账本重名 + CSV 同步 + 事件年表 + 人物线/事件别名"
+            " + README 数字锚点）"
         ),
         epilog=(
             "跨账本重名口径：忽略「放弃」留档行后，同名候选仍出现在 ≥2 个省的账本"
@@ -1256,7 +1434,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
-        "files", nargs="*", help="待校验文件；缺省为全量验收（数据 + 候选池 + CSV + README）"
+        "files", nargs="*", help="待校验文件；缺省为全量验收（数据 + 候选池 + CSV + 事件年表 + 人物线 + README）"
     )
     parser.add_argument("--strict", action="store_true", help="把警告也视为失败（CI 与 pre-push 使用）")
     options = parser.parse_args(argv)
@@ -1282,6 +1460,8 @@ def main(argv: list[str] | None = None) -> int:
         check_cross_ledger_duplicates(report)
         check_csv_sync(report)
         check_events(report)
+        check_people(report)
+        check_event_aliases(report)
         check_readme(report)
 
     for message in report.errors:
