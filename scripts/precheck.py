@@ -110,9 +110,37 @@ def analyze(props: dict) -> dict:
     disputes = props.get("disputes")
     has_timely = bool(props.get("opening_hours")) or bool(props.get("ticket"))
     updated_at = props.get("updated_at")
+    timeline_keys = ("year_start", "year_end", "year_basis")
+    timeline_migrated = any(k in props for k in timeline_keys)
+    timeline_bad = ""
 
     missing: list[str] = []
     notes: list[str] = []
+    if timeline_migrated:
+        ys, ye, yb = (props.get(k) for k in timeline_keys)
+        present_all = all(k in props for k in timeline_keys)
+        basis_ok = isinstance(yb, str) and yb.strip() != ""
+        both_null = ys is None and ye is None
+        both_int = (
+            isinstance(ys, int) and not isinstance(ys, bool)
+            and isinstance(ye, int) and not isinstance(ye, bool)
+            and ys <= ye
+        )
+        if not present_all:
+            timeline_bad = "时间轴三件套不完整（year_start/year_end/year_basis，docs/12 §2.1）"
+        elif not basis_ok:
+            timeline_bad = "year_basis 为空（docs/12 §2.1）"
+        elif not (both_null or both_int):
+            timeline_bad = "时间轴 year_start/year_end 非法或 year_start > year_end"
+        if timeline_bad:
+            missing.append(timeline_bad)
+        year_text = props.get("year")
+        if (
+            not timeline_bad
+            and isinstance(year_text, str) and year_text.strip().isdigit()
+            and not both_int
+        ):
+            missing.append("year 为纯数字但 year_start/year_end 非单年投影")
     if coord_text not in COORD_STATUSES:
         missing.append("coord_status 缺失或非法")
     elif coord_text == "待复核":
@@ -146,6 +174,8 @@ def analyze(props: dict) -> dict:
         "sources_count": len(sources) if isinstance(sources, list) else 0,
         "disputes_count": len(disputes) if isinstance(disputes, list) else -1,
         "updated_at": updated_at if isinstance(updated_at, str) and updated_at else "",
+        "timeline": timeline_migrated,
+        "timeline_bad": timeline_bad,
         "missing": missing,
         "notes": notes,
     }
@@ -219,6 +249,12 @@ def print_summary(entries: list[dict]) -> None:
     print(
         f"  sources 缺失 {no_sources}｜disputes 缺失 {no_disputes}"
         f"｜时效字段缺 updated_at {no_updated}"
+    )
+    tl_yes = sum(1 for e in entries if e.get("timeline"))
+    tl_bad = sum(1 for e in entries if e.get("timeline_bad"))
+    print(
+        f"  时间轴字段：已迁移 {tl_yes}｜未迁移 {len(entries) - tl_yes}"
+        f"｜三件套非法 {tl_bad}"
     )
     flagged = [e for e in entries if e["missing"]]
     noted = [e for e in entries if e["notes"]]

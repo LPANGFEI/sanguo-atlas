@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 COLUMNS = [
     "id", "name", "aliases", "category", "tier", "province", "city", "county",
-    "address", "lat", "lng", "related_people", "related_events", "year", "summary",
+    "address", "lat", "lng", "related_people", "related_events", "year",
+    "year_start", "year_end", "year_basis", "summary",
     "entity_nature", "evidence_level", "disputes", "status", "opening_hours",
     "ticket", "visitable", "management_body", "transport", "suggested_duration",
     "nearby", "media", "honors", "data_sources", "updated_at", "review_status",

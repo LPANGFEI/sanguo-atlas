@@ -2,6 +2,9 @@
 // 数据来源：仓库 data/ 目录（部署时随站点打包）。新增 GeoJSON 文件后在 DATA_FILES 里加一行即可。
 
 const DATA_FILES = ["data/tombs.geojson", "data/sites.geojson"];
+const EVENTS_FILE = "data/events.json";
+const YEAR_MIN = 184;
+const YEAR_MAX = 280;
 
 const TIER_COLORS = { 1: "#b3261e", 2: "#c26a12" };
 const TIER_NAMES = { 1: "一级", 2: "二级" };
@@ -67,8 +70,8 @@ function tombGlyph(p) {
 }
 
 function yearValue(y) {
-  const m = String(y || "").match(/\d{3,4}/);
-  return m ? Number(m[0]) : 9999;
+  const n = Number(y);
+  return y !== null && y !== undefined && y !== "" && Number.isFinite(n) ? n : 9999;
 }
 
 // ---------- 弹窗 ----------
@@ -145,6 +148,9 @@ const themeMarkers = L.layerGroup();
 let themeMode = false;
 let factionFilter = "all";
 let popupOpen = false;
+let timelineYear = null;
+let activeEventId = null;
+let eventsData = [];
 
 function renderMarkers() {
   markers.clearLayers();
@@ -290,6 +296,13 @@ const themeMetaEl = document.getElementById("theme-meta");
 const viewLinks = [...document.querySelectorAll(".view-switch a")];
 let activeId = null;
 
+function yearVisible(p) {
+  if (timelineYear === null) return true;
+  const ys = p.year_start;
+  const ye = p.year_end;
+  return ys != null && ye != null && ys <= timelineYear && timelineYear <= ye;
+}
+
 function currentFilters() {
   const tiers = new Set(
     [...document.querySelectorAll("#tier-filter input:checked")].map((i) => Number(i.value))
@@ -299,11 +312,13 @@ function currentFilters() {
     category: categoryEl.value,
     province: provinceEl.value,
     q: searchEl.value.trim().toLowerCase(),
+    year: timelineYear,
   };
 }
 
 function matches(item, { tiers, category, province, q }) {
   const p = item.feature.properties;
+  if (!yearVisible(p)) return false;
   if (province && p.province !== province) return false;
   if (themeMode) {
     if (!item.isTomb) return false;
@@ -334,10 +349,11 @@ function applyFilter() {
   const scopeTotal = allFeatures.filter((it) =>
     (!themeMode || it.isTomb) && (!province || it.feature.properties.province === province)
   ).length;
+  const yearPrefix = timelineYear !== null ? `公元 ${timelineYear} 年 · ` : "";
   const prefix = province ? `${province} · ` : "";
   metaEl.textContent = themeMode
-    ? `${prefix}显示 ${shown} / ${scopeTotal} 座名人墓`
-    : `${prefix}显示 ${shown} / ${scopeTotal} 个点位`;
+    ? `${yearPrefix}${prefix}显示 ${shown} / ${scopeTotal} 座名人墓`
+    : `${yearPrefix}${prefix}显示 ${shown} / ${scopeTotal} 个点位`;
   if (themeMode) {
     renderThemeMeta();
     updateStats();
@@ -372,13 +388,17 @@ function listItemHtml({ feature }) {
 
 function renderList(filters) {
   const items = allFeatures.filter((item) => item.layer._visible);
+  if (!items.length && timelineYear !== null) {
+    listEl.innerHTML = `<li class="list-empty" role="presentation">该年无点位</li>`;
+    return;
+  }
 
   if (themeMode) {
     items.sort((a, b) => {
       const pa = a.feature.properties;
       const pb = b.feature.properties;
-      const ya = yearValue(pa.year);
-      const yb = yearValue(pb.year);
+      const ya = yearValue(pa.year_start);
+      const yb = yearValue(pb.year_start);
       if (ya !== yb) return ya - yb;
       const ta = Number(pa.tier) || 2;
       const tb = Number(pb.tier) || 2;
@@ -485,6 +505,7 @@ function tombStats() {
   const province = provinceEl.value;
   const tombs = allFeatures.filter((it) =>
     it.isTomb && (!province || it.feature.properties.province === province)
+      && yearVisible(it.feature.properties)
   );
   const counts = { all: tombs.length, wei: 0, shu: 0, wu: 0, other: 0 };
   const tiers = { 1: 0, 2: 0 };
@@ -518,7 +539,7 @@ function updateFactionChips() {
 
 function updateStats() {
   if (!themeMode) {
-    statsEl.textContent = `v0.2 · ${allFeatures.length} 个点位 · 数据持续核实中`;
+    statsEl.textContent = `v0.3 · ${allFeatures.length} 个点位 · 数据持续核实中`;
     return;
   }
   const { tombs, counts } = tombStats();
@@ -585,16 +606,147 @@ window.addEventListener("hashchange", () => {
   if (on !== themeMode) setThemeMode(on);
 });
 
+// ---------- 时间轴 ----------
+const timelineEl = document.getElementById("timeline");
+const sliderEl = document.getElementById("year-slider");
+const yearLabelEl = document.getElementById("year-label");
+const yearResetEl = document.getElementById("year-reset");
+const ticksEl = document.getElementById("timeline-ticks");
+const timelineEventsEl = document.getElementById("timeline-events");
+
+function eventsForYear(year) {
+  return eventsData.filter((ev) => ev.year === year);
+}
+
+function renderTimelineTicks() {
+  const years = [...new Set(eventsData.map((ev) => ev.year))].sort((a, b) => a - b);
+  ticksEl.innerHTML = years.map((year) => {
+    const evs = eventsForYear(year);
+    const label = `公元 ${year} 年：${evs.map((ev) => ev.name).join("、")}`;
+    const left = ((year - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
+    return `<button type="button" class="timeline-tick" data-year="${year}" style="left:${left.toFixed(2)}%" title="${esc(label)}" aria-label="${esc(label)}"></button>`;
+  }).join("");
+  timelineEl.dataset.eventYears = String(years.length);
+}
+
+function eventDetailHtml(ev) {
+  const sites = (ev.sites || []).map((sid) => {
+    const item = allFeatures.find((it) => it.feature.properties.id === sid);
+    const name = item ? item.feature.properties.name : sid;
+    return `<button type="button" class="tl-site" data-site="${esc(sid)}">${esc(name)}</button>`;
+  }).join("");
+  const sources = (ev.sources || []).map((s) =>
+    `<li>${esc(s.text)}${s.note ? ` <span class="src-note">（${esc(s.note)}）</span>` : ""}</li>`
+  ).join("");
+  return `<div class="tl-detail">
+    <p class="tl-summary">${esc(ev.summary || "")}</p>
+    <div class="tl-block"><b>出处</b><ul>${sources}</ul></div>
+    <div class="tl-block"><b>关联点位</b><div class="tl-sites">${sites}</div></div>
+  </div>`;
+}
+
+function renderYearEvents() {
+  if (timelineYear === null || !eventsForYear(timelineYear).length) {
+    timelineEventsEl.hidden = true;
+    timelineEventsEl.innerHTML = "";
+    return;
+  }
+  const evs = eventsForYear(timelineYear);
+  timelineEventsEl.hidden = false;
+  timelineEventsEl.innerHTML = `<div class="tl-event-head">公元 ${timelineYear} 年 · ${evs.length} 个事件</div>`
+    + evs.map((ev) => {
+      const open = ev.event_id === activeEventId;
+      return `<div class="tl-event${open ? " open" : ""}">
+        <button type="button" class="tl-event-btn" data-event-toggle="${esc(ev.event_id)}" aria-expanded="${open}">
+          <span class="tl-event-name">${esc(ev.name)}</span>${ev.year_note ? `<span class="tl-event-note">${esc(ev.year_note)}</span>` : ""}
+        </button>
+        ${open ? eventDetailHtml(ev) : ""}
+      </div>`;
+    }).join("");
+}
+
+function syncTimelineState() {
+  yearLabelEl.textContent = timelineYear === null ? "全部年代" : `公元 ${timelineYear} 年`;
+  yearResetEl.hidden = timelineYear === null;
+  timelineEl.classList.toggle("active", timelineYear !== null);
+  if (timelineYear !== null) sliderEl.value = String(timelineYear);
+  else sliderEl.value = String(YEAR_MIN);
+  renderYearEvents();
+}
+
+function syncYearUrl() {
+  const url = new URL(location.href);
+  if (timelineYear !== null) url.searchParams.set("year", String(timelineYear));
+  else url.searchParams.delete("year");
+  history.replaceState(null, "", url);
+}
+
+function setTimelineYear(year, { fit = false } = {}) {
+  timelineYear = year;
+  activeEventId = null;
+  syncTimelineState();
+  syncYearUrl();
+  applyFilter();
+  if (fit) fitToVisible();
+}
+
+function focusSiteById(sid) {
+  const item = allFeatures.find((it) => it.feature.properties.id === sid);
+  if (!item) return;
+  activeId = sid;
+  if (item.layer._visible) {
+    focusOn(item);
+  } else {
+    const p = item.feature.properties;
+    map.closePopup();
+    map.setView([p.lat, p.lng], Math.max(map.getZoom(), 8), { animate: false });
+    map.openPopup(popupHtml(item.feature), [p.lat, p.lng], { maxWidth: 360 });
+  }
+  renderList(currentFilters());
+}
+
+sliderEl.addEventListener("input", () => {
+  timelineYear = Number(sliderEl.value);
+  activeEventId = null;
+  syncTimelineState();
+  syncYearUrl();
+  applyFilter();
+});
+sliderEl.addEventListener("change", () => fitToVisible());
+yearResetEl.addEventListener("click", () => setTimelineYear(null, { fit: true }));
+ticksEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-year]");
+  if (!btn) return;
+  setTimelineYear(Number(btn.dataset.year), { fit: true });
+});
+timelineEventsEl.addEventListener("click", (e) => {
+  const siteBtn = e.target.closest("button[data-site]");
+  if (siteBtn) {
+    focusSiteById(siteBtn.dataset.site);
+    return;
+  }
+  const evBtn = e.target.closest("button[data-event-toggle]");
+  if (!evBtn) return;
+  const id = evBtn.dataset.eventToggle;
+  activeEventId = activeEventId === id ? null : id;
+  renderYearEvents();
+});
+
 // ---------- 启动 ----------
 (async () => {
   const loading = document.getElementById("loading");
   try {
-    const collections = await Promise.all(
-      DATA_FILES.map((url) => fetch(url).then((r) => {
-        if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
-        return r.json();
-      }))
-    );
+    const [collections, eventsDoc] = await Promise.all([
+      Promise.all(
+        DATA_FILES.map((url) => fetch(url).then((r) => {
+          if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
+          return r.json();
+        }))
+      ),
+      fetch(EVENTS_FILE).then((r) => (r.ok ? r.json() : { events: [] })).catch(() => ({ events: [] })),
+    ]);
+    eventsData = Array.isArray(eventsDoc.events) ? eventsDoc.events : [];
+    renderTimelineTicks();
     collections.forEach((fc, idx) => {
       const isTomb = DATA_FILES[idx]?.includes("tombs");
       (fc.features || []).forEach((f) => {
@@ -617,6 +769,13 @@ window.addEventListener("hashchange", () => {
     } else if (wantProvince) {
       syncProvinceUrl();
     }
+    const rawYear = new URLSearchParams(location.search).get("year");
+    if (rawYear !== null) {
+      const y = Number(rawYear);
+      if (Number.isInteger(y) && y >= YEAR_MIN && y <= YEAR_MAX) timelineYear = y;
+      else syncYearUrl();
+    }
+    syncTimelineState();
 
     renderThemeMeta();
     updateFactionChips();

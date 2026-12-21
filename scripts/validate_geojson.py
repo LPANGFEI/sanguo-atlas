@@ -173,6 +173,7 @@ class Report:
         self.id_tiers: dict[str, object] = {}
         self.candidate_entries: dict[str, list[tuple[str, str]]] = {}
         self.readme_summary: str = ""
+        self.events_stats: dict | None = None
 
     def error(self, where: str, message: str) -> None:
         self.errors.append(f"{where}: {message}")
@@ -271,12 +272,74 @@ def validate_identity(p: dict, where: str, report: Report) -> bool:
     return ok_coords
 
 
+# 时间轴三件套合理公元年范围（docs/12 §2.1；公元前为负）
+TIMELINE_YEAR_MIN, TIMELINE_YEAR_MAX = -3000, 3000
+TIMELINE_KEYS = ("year_start", "year_end", "year_basis")
+# 事件年表（docs/12 §3）：窗口 184—280，event_id 为小写短横线 slug
+EVENTS_FILE = Path("data") / "events.json"
+EVENT_YEAR_MIN, EVENT_YEAR_MAX = 184, 280
+EVENT_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def validate_year_fields(p: dict, where: str, report: Report) -> None:
+    """时间轴三件套校验（docs/12 §2.1）：未迁移条目（三字段均无）不报，任一存在即按三件套校验。"""
+    missing_keys = [k for k in TIMELINE_KEYS if k not in p]
+    if len(missing_keys) == len(TIMELINE_KEYS):
+        return
+    if missing_keys:
+        report.error(
+            where,
+            "时间轴字段应为三件套 year_start/year_end/year_basis（docs/12 §2.1），"
+            f"缺少：{'、'.join(missing_keys)}",
+        )
+        return
+
+    start, end, basis = p.get("year_start"), p.get("year_end"), p.get("year_basis")
+    if not isinstance(basis, str) or not basis.strip():
+        report.error(where, "year_basis 必填且不能为空（判定依据，docs/12 §2.1）")
+    if start is None or end is None:
+        if not (start is None and end is None):
+            report.error(
+                where,
+                f"year_start 与 year_end 须同为 null 或同为整数（实际 {start!r}, {end!r}）",
+            )
+        return
+    for label, value in (("year_start", start), ("year_end", end)):
+        if not _is_int(value):
+            report.error(
+                where, f"{label} 应为整数公元年或 null（公元前为负），实际 {value!r}"
+            )
+            return
+        if not (TIMELINE_YEAR_MIN <= value <= TIMELINE_YEAR_MAX):
+            report.error(
+                where,
+                f"{label}={value} 超出合理公元年范围 [{TIMELINE_YEAR_MIN}, {TIMELINE_YEAR_MAX}]",
+            )
+            return
+    if start > end:
+        report.error(where, f"year_start={start} 大于 year_end={end}")
+        return
+    year = p.get("year")
+    if isinstance(year, str) and year.strip().isdigit():
+        if not (start == end == int(year.strip())):
+            report.error(
+                where,
+                f"year={year!r} 为纯数字，year_start/year_end 应同为 {int(year.strip())}"
+                f"（实际 {start}, {end}）",
+            )
+
+
 def validate_history(p: dict, where: str, report: Report) -> None:
     if is_blank(p.get("summary")):
         report.error(where, "缺少必填字段 summary")
 
     check_string_list(p.get("related_people"), "related_people", where, report)
     check_string_list(p.get("related_events"), "related_events", where, report)
+    validate_year_fields(p, where, report)
 
     sources = p.get("sources")
     if not isinstance(sources, list) or not sources:
@@ -549,6 +612,7 @@ def validate_file(path: Path, report: Report) -> None:
         "provinces": Counter(),
         "ab_total": 0,
         "ab_quoted": 0,
+        "timeline": 0,
     }
     for index, feature in enumerate(features):
         validate_feature(feature, rel, index, report)
@@ -588,6 +652,8 @@ def validate_file(path: Path, report: Report) -> None:
         review = props.get("review_status")
         stats["reviews"][review if isinstance(review, str) and review else "<未填写>"] += 1
         stats["provinces"][str(props.get("province") or "<缺失>")] += 1
+        if any(k in props for k in TIMELINE_KEYS):
+            stats["timeline"] += 1
         if path.name in CANONICAL_FILES and props.get("evidence_level") in TIER1_EVIDENCE_LEVELS:
             stats["ab_total"] += 1
             sources = props.get("sources")
@@ -906,6 +972,95 @@ def check_readme(report: Report) -> None:
         report.readme_summary = "不一致（详见上方 ERROR）"
 
 
+def check_events(report: Report) -> None:
+    """事件年表 data/events.json 校验（docs/12 §3.4）：结构、event_id 唯一、年份窗内、sites 引用存在。"""
+    path = EVENTS_FILE
+    if not path.is_file():
+        report.error(str(path), "缺少事件年表 data/events.json（docs/12 §3）")
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        report.error(str(path), f"JSON 解析失败：{exc}")
+        return
+    if not isinstance(data, dict):
+        report.error(str(path), "顶层应为对象 {updated_at, events}")
+        return
+    if not valid_date(data.get("updated_at")):
+        report.error(str(path), "updated_at 缺失或不是 YYYY-MM-DD")
+    events = data.get("events")
+    if not isinstance(events, list) or not events:
+        report.error(str(path), "events 应为非空数组")
+        return
+    seen_ids: set[str] = set()
+    links = 0
+    years: list[int] = []
+    for i, ev in enumerate(events):
+        where = f"{path} events[{i}]"
+        if not isinstance(ev, dict):
+            report.error(where, "事件应为对象")
+            continue
+        eid = ev.get("event_id")
+        if not isinstance(eid, str) or not EVENT_ID_PATTERN.match(eid):
+            report.error(where, f"event_id 应为小写短横线 slug，实际 {eid!r}")
+        else:
+            where += f" ({eid})"
+            if eid in seen_ids:
+                report.error(where, "event_id 重复")
+            seen_ids.add(eid)
+        if is_blank(ev.get("name")):
+            report.error(where, "缺少必填字段 name")
+        year = ev.get("year")
+        if _is_int(year):
+            years.append(year)
+            if not (EVENT_YEAR_MIN <= year <= EVENT_YEAR_MAX):
+                report.error(
+                    where, f"year={year} 超出时间轴窗口 [{EVENT_YEAR_MIN}, {EVENT_YEAR_MAX}]"
+                )
+        else:
+            report.error(where, f"year 应为整数公元年，实际 {year!r}")
+        if "year_note" in ev and not isinstance(ev.get("year_note"), str):
+            report.error(where, "year_note 应为字符串")
+        if is_blank(ev.get("summary")):
+            report.error(where, "缺少必填字段 summary")
+        sources = ev.get("sources")
+        if not isinstance(sources, list) or not sources:
+            report.error(where, "sources 必填，且至少一条出处")
+        else:
+            for j, src in enumerate(sources):
+                if not isinstance(src, dict) or is_blank(src.get("text")):
+                    report.error(f"{where} sources[{j}]", "应为对象且 text 不能为空")
+            quoted = any(
+                isinstance(src, dict)
+                and isinstance(src.get("note"), str)
+                and QUOTE_MARK_PATTERN.search(src["note"])
+                for src in sources
+            )
+            if not quoted:
+                report.warn(where, "sources 未见含引号的原文短引（docs/12 §3.2）")
+        sites = ev.get("sites")
+        if (
+            not isinstance(sites, list)
+            or not sites
+            or not all(isinstance(s, str) and s.strip() for s in sites)
+        ):
+            report.error(where, "sites 必填，且为 site_id 字符串数组（≥1）")
+        else:
+            if len(set(sites)) != len(sites):
+                report.error(where, "sites 含重复 site_id")
+            for sid in sites:
+                if sid not in report.ids:
+                    report.error(where, f"sites 引用不存在的 site_id：{sid}")
+                else:
+                    links += 1
+    report.events_stats = {
+        "count": len(events),
+        "links": links,
+        "min_year": min(years) if years else 0,
+        "max_year": max(years) if years else 0,
+    }
+
+
 def print_status_section(report: Report) -> None:
     print("\n—— 看板 ——")
     for name, stats in report.file_stats.items():
@@ -954,6 +1109,21 @@ def print_status_section(report: Report) -> None:
     if report.ab_missing:
         ab_line += "｜缺：" + "、".join(report.ab_missing)
     print(ab_line)
+    timeline_migrated = sum(
+        stats.get("timeline", 0)
+        for name, stats in report.file_stats.items()
+        if Path(name).name in CANONICAL_FILES
+    )
+    print(
+        f"  时间轴字段：已迁移 {timeline_migrated}/{total} 条"
+        "（year_start/year_end/year_basis 三件套；docs/12 §2，只读统计）"
+    )
+    if report.events_stats:
+        es = report.events_stats
+        print(
+            f"  事件年表：{es['count']} 条｜挂接点位 {es['links']} 次"
+            f"｜年份 {es['min_year']}—{es['max_year']}（data/events.json，docs/12 §3）"
+        )
     if provinces:
         prov_line = "、".join(f"{p}{n}" for p, n in provinces.most_common())
         print(f"  省份覆盖（条）：{prov_line}")
@@ -1111,6 +1281,7 @@ def main(argv: list[str] | None = None) -> int:
         check_candidate_coverage(report)
         check_cross_ledger_duplicates(report)
         check_csv_sync(report)
+        check_events(report)
         check_readme(report)
 
     for message in report.errors:

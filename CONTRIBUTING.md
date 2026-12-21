@@ -37,7 +37,7 @@ node scripts/visual/run.mjs --seed       # 看过 diff 图、确认是有意改�
 node scripts/visual/run.mjs --page home-desktop  # 只跑某一页（页面名见 .visual-check.json，按视口拆为 -desktop / -mobile）
 ```
 
-功能自检（分省筛选 / 主题计数口径 / URL 同步 / `#tombs` 正交 / 地图缩放，44 条 CDP 断言）：
+功能自检（分省筛选 / 主题计数口径 / URL 同步 / `#tombs` 正交 / 地图缩放 / 时间轴年份与事件卡，59 条 CDP 断言）：
 
 ```bash
 node scripts/visual/test.mjs

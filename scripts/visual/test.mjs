@@ -100,7 +100,7 @@ try {
     for (let i = 0; i < 80; i++) {
       await sleep(200);
       try {
-        const ready = await ev(`(() => { const l = document.getElementById("loading"); return !!(l && l.classList.contains("hidden") && document.querySelectorAll("#site-list li[data-id]").length > 0); })()`);
+        const ready = await ev(`(() => { const l = document.getElementById("loading"); return !!(l && l.classList.contains("hidden") && (document.querySelectorAll("#site-list li[data-id]").length > 0 || document.querySelector("#site-list li.list-empty"))); })()`);
         if (ready) return;
       } catch {}
     }
@@ -134,7 +134,7 @@ try {
   check("options sorted count desc", counts.every((n, i) => i === 0 || counts[i - 1] >= n), counts.join(","));
   check("initial meta", s1.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, s1.meta);
   check(`initial list = ${TOTAL}`, s1.li === TOTAL, String(s1.li));
-  check("initial stats", s1.stats === `v0.2 · ${TOTAL} 个点位 · 数据持续核实中`, s1.stats);
+  check("initial stats", s1.stats === `v0.3 · ${TOTAL} 个点位 · 数据持续核实中`, s1.stats);
 
   // 2. select 河南省
   const s2 = await ev(`(() => {
@@ -321,7 +321,7 @@ try {
   check("leave tombs: theme off & province kept", !s9.theme && s9.value === "四川省", `${s9.theme}|${s9.value}`);
   check("leave tombs: labels back to all counts", s9.sichuanLabel === `四川省 (${sichuanTotal})`, String(s9.sichuanLabel));
   check(`leave tombs: list-meta 四川 ${sichuanTotal}/${sichuanTotal}`, s9.meta === `四川省 · 显示 ${sichuanTotal} / ${sichuanTotal} 个点位`, s9.meta);
-  check("leave tombs: stats back to all mode", s9.stats === `v0.2 · ${TOTAL} 个点位 · 数据持续核实中`, s9.stats);
+  check("leave tombs: stats back to all mode", s9.stats === `v0.3 · ${TOTAL} 个点位 · 数据持续核实中`, s9.stats);
 
   // 10. replaceState no history growth; multiple switches
   await nav(BASE);
@@ -337,6 +337,143 @@ try {
   check(`河南 meta ${henanTotal}`, s10.meta1 === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位`, s10.meta1);
   check(`湖北 meta ${hubeiTotal}`, s10.meta2 === `湖北省 · 显示 ${hubeiTotal} / ${hubeiTotal} 个点位`, s10.meta2);
   check("replaceState no history growth", s10.hist[0] === s10.hist[1], `${s10.hist[0]}->${s10.hist[1]}`);
+
+  // ---------- 时间轴（v0.3 批 ⑤） ----------
+  const eventsData = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "events.json"), "utf8")).events;
+  const eventYears = [...new Set(eventsData.map((e) => e.year))];
+  const yearCount = (y, prov) => allData.filter((f) => {
+    const p = f.properties;
+    return p.year_start != null && p.year_start <= y && y <= p.year_end && (!prov || p.province === prov);
+  }).length;
+  const nullYearCount = allData.filter((f) => f.properties.year_start == null).length;
+
+  // 11.1 默认全量 + 滑杆/刻度存在
+  await nav(BASE);
+  const t1 = await ev(`(() => {
+    const s = document.getElementById("year-slider");
+    return {
+      slider: !!s, min: s.min, max: s.max, step: s.step,
+      ticks: document.querySelectorAll("#timeline-ticks .timeline-tick").length,
+      label: document.getElementById("year-label").textContent,
+      resetHidden: document.getElementById("year-reset").hidden,
+      meta: document.getElementById("list-meta").textContent,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+      eventsHidden: document.getElementById("timeline-events").hidden,
+    };
+  })()`);
+  check("timeline slider 184-280 step 1", t1.slider && t1.min === "184" && t1.max === "280" && t1.step === "1", `${t1.min}-${t1.max}/${t1.step}`);
+  check(`timeline ticks = distinct event years (${eventYears.length})`, t1.ticks === eventYears.length, String(t1.ticks));
+  check("timeline default all (label/reset/meta/list)", t1.label === "全部年代" && t1.resetHidden === true && t1.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && t1.li === TOTAL && t1.eventsHidden === true, `${t1.label}|${t1.meta}`);
+
+  // 11.2 ?year=208 过滤数正确 + 事件卡渲染
+  const exp208 = yearCount(208);
+  await nav(BASE + "?year=208");
+  const t2 = await ev(`(() => {
+    const vis = allFeatures.filter(it => it.layer._visible);
+    return {
+      param: new URLSearchParams(location.search).get("year"),
+      label: document.getElementById("year-label").textContent,
+      sliderVal: document.getElementById("year-slider").value,
+      meta: document.getElementById("list-meta").textContent,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+      visible: vis.length,
+      allIn: vis.every(it => { const p = it.feature.properties; return p.year_start != null && p.year_start <= 208 && 208 <= p.year_end; }),
+      evBtns: document.querySelectorAll("#timeline-events .tl-event-btn").length,
+      eventsHidden: document.getElementById("timeline-events").hidden,
+      resetHidden: document.getElementById("year-reset").hidden,
+    };
+  })()`);
+  check("?year=208 url/label/slider", t2.param === "208" && t2.label === "公元 208 年" && t2.sliderVal === "208" && t2.resetHidden === false, `${t2.param}|${t2.label}|${t2.sliderVal}`);
+  check(`?year=208 filter count = ${exp208}`, t2.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && t2.li === exp208 && t2.visible === exp208 && t2.allIn, `${t2.meta}|li=${t2.li}`);
+  check(`year mode excludes null-year museums (${nullYearCount})`, t2.allIn && nullYearCount === 6, String(nullYearCount));
+  const ev208 = eventsData.filter((e) => e.year === 208);
+  check("year 208 event card rendered", t2.eventsHidden === false && t2.evBtns === ev208.length, `${t2.evBtns} vs ${ev208.length}`);
+
+  // 11.3 点击事件 → 详情（summary / 出处 / 关联点位）
+  const t3 = await ev(`(() => {
+    const btn = document.querySelector("#timeline-events .tl-event-btn");
+    btn.click();
+    const fresh = document.querySelector("#timeline-events .tl-event-btn");
+    const d = document.querySelector("#timeline-events .tl-detail");
+    return {
+      open: fresh.getAttribute("aria-expanded") === "true",
+      hasSummary: !!d && d.querySelector(".tl-summary").textContent.length > 5,
+      sources: d ? d.querySelectorAll(".tl-block ul li").length : 0,
+      sites: d ? d.querySelectorAll(".tl-site").length : 0,
+    };
+  })()`);
+  check("event click expands detail", t3.open && t3.hasSummary && t3.sources === ev208[0].sources.length && t3.sites === ev208[0].sites.length, `src=${t3.sources} sites=${t3.sites}`);
+
+  // 11.4 点击刻度 → 跳到该年并列出事件
+  const exp228 = yearCount(228);
+  const t4 = await ev(`(() => {
+    const tick = document.querySelector('#timeline-ticks .timeline-tick[data-year="228"]');
+    tick.click();
+    return {
+      param: new URLSearchParams(location.search).get("year"),
+      label: document.getElementById("year-label").textContent,
+      meta: document.getElementById("list-meta").textContent,
+      evNames: [...document.querySelectorAll("#timeline-events .tl-event-name")].map(e => e.textContent),
+    };
+  })()`);
+  check("tick click -> year 228 & events listed", t4.param === "228" && t4.label === "公元 228 年" && t4.meta === `公元 228 年 · 显示 ${exp228} / ${TOTAL} 个点位` && t4.evNames.length === eventsData.filter((e) => e.year === 228).length, `${t4.meta}|${t4.evNames.join("/")}`);
+
+  // 11.5 与省筛选叠加
+  const exp208hn = yearCount(208, "河南省");
+  await nav(BASE + "?province=" + encodeURIComponent("河南省") + "&year=208");
+  const t5 = await ev(`(() => {
+    const vis = allFeatures.filter(it => it.layer._visible);
+    return {
+      meta: document.getElementById("list-meta").textContent,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+      visible: vis.length,
+      allIn: vis.every(it => it.feature.properties.province === "河南省"),
+      prov: document.getElementById("province-filter").value,
+      year: new URLSearchParams(location.search).get("year"),
+    };
+  })()`);
+  check("province+year stack (河南 208)", t5.prov === "河南省" && t5.year === "208" && t5.meta === `公元 208 年 · 河南省 · 显示 ${exp208hn} / ${henanTotal} 个点位` && t5.li === exp208hn && t5.visible === exp208hn && t5.allIn, `${t5.meta}|li=${t5.li}`);
+
+  // 11.6 空结果文案「该年无点位」
+  let zeroCase = null;
+  outer: for (const prov of provinceNames) {
+    for (let y = 184; y <= 280; y++) {
+      if (yearCount(y, prov) === 0) { zeroCase = { prov, y }; break outer; }
+    }
+  }
+  await nav(BASE + "?province=" + encodeURIComponent(zeroCase.prov) + "&year=" + zeroCase.y);
+  const t6 = await ev(`(() => {
+    const empty = document.querySelector("#site-list li.list-empty");
+    return {
+      empty: empty ? empty.textContent : null,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+      meta: document.getElementById("list-meta").textContent,
+    };
+  })()`);
+  check("empty year shows 该年无点位", t6.empty === "该年无点位" && t6.li === 0 && t6.meta.includes("显示 0 / "), `${zeroCase.prov} ${zeroCase.y} | ${t6.meta}`);
+
+  // 11.7 无效 year 回退 + 重载保留 + 滑杆 input 同步 URL（不增长历史）+ 清除
+  await nav(BASE + "?year=999");
+  const t7 = await ev(`({ param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent })`);
+  check("invalid year falls back & stripped", t7.param === null && t7.label === "全部年代" && t7.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${t7.param}|${t7.label}`);
+
+  await nav(BASE + "?year=208");
+  await send("Page.reload");
+  await sleep(400);
+  await waitReady();
+  const t8a = await ev(`({ label: document.getElementById("year-label").textContent, param: new URLSearchParams(location.search).get("year"), meta: document.getElementById("list-meta").textContent })`);
+  check("reload keeps year=208", t8a.label === "公元 208 年" && t8a.param === "208" && t8a.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位`, `${t8a.label}|${t8a.meta}`);
+  const t8 = await ev(`(() => {
+    const h0 = history.length;
+    const s = document.getElementById("year-slider");
+    s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    const after = { param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent, hist: [h0, history.length] };
+    document.getElementById("year-reset").click();
+    return { after, reset: { param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent } };
+  })()`);
+  const exp220 = yearCount(220);
+  check("slider input -> year 220 meta & url, no history growth", t8.after.param === "220" && t8.after.label === "公元 220 年" && t8.after.meta === `公元 220 年 · 显示 ${exp220} / ${TOTAL} 个点位` && t8.after.hist[0] === t8.after.hist[1], `${t8.after.param}|${t8.after.label}|${t8.after.hist.join("->")}`);
+  check("reset clears year to all", t8.reset.param === null && t8.reset.label === "全部年代" && t8.reset.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${t8.reset.label}|${t8.reset.meta}`);
 
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);

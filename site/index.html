@@ -54,6 +54,17 @@
         </select>
       </div>
     </div>
+    <section class="timeline" id="timeline" aria-labelledby="timeline-title">
+      <div class="timeline-head">
+        <h2 class="timeline-title" id="timeline-title">时间轴</h2>
+        <output class="timeline-year" id="year-label" for="year-slider">全部年代</output>
+        <button type="button" class="timeline-reset" id="year-reset" hidden>清除年份</button>
+      </div>
+      <input type="range" id="year-slider" min="184" max="280" step="1" value="184" aria-label="拖动选择公元年份">
+      <div class="timeline-ticks" id="timeline-ticks" role="group" aria-label="事件刻度（点击跳转到该年）"></div>
+      <div class="timeline-range" aria-hidden="true"><span>184 黄巾</span><span>280 吴亡</span></div>
+      <div class="timeline-events" id="timeline-events" hidden></div>
+    </section>
     <div class="list-meta" id="list-meta"></div>
     <ul id="site-list"></ul>
     <footer class="side-foot">

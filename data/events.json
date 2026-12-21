@@ -1,0 +1,1089 @@
+{
+  "updated_at": "2026-12-21",
+  "note": "v0.3 时间轴事件年表种子（docs/12 §3；批 ④，62 条）。event_id 唯一；year 为公元年（窗口 184—280）；sites 引用 data/sites.geojson 与 data/tombs.geojson 的 id；sources 至少一条含可复现原文短引。",
+  "events": [
+    {
+      "event_id": "caocao-ren-jinanxiang",
+      "name": "曹操任济南相",
+      "year": 184,
+      "year_note": "中平元年",
+      "summary": "中平元年（184）曹操迁济南相，奏免贪吏、禁断淫祀，郡界肃然（《三国志·魏书·武帝纪》）；济南国治所在东平陵故城。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "「迁为济南相，国有十余县，长吏多阿附贵戚，赃污狼藉，于是奏免其八；禁断淫祀，奸宄逃窜，郡界肃然。」"
+        }
+      ],
+      "sites": [
+        "sd-jinan-dongpinglinggucheng"
+      ]
+    },
+    {
+      "event_id": "caocao-zheng-taoqian",
+      "name": "曹操征陶谦",
+      "year": 194,
+      "year_note": "兴平元年",
+      "summary": "兴平元年（194）曹操复征徐州陶谦，略地至东海，还过郯，击破陶谦将曹豹与刘备的邀击。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "兴平元年「复征陶谦，拔五城，遂略地至东海。还过郯，谦将曹豹与刘备屯郯东，要太祖」；建安十一年「割东海之襄贲、郯、戚以益琅邪」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷01"
+        }
+      ],
+      "sites": [
+        "sd-linyi-tanguogucheng"
+      ]
+    },
+    {
+      "event_id": "xiandi-dou-xu",
+      "name": "献帝都许",
+      "year": 196,
+      "year_note": "建安元年",
+      "summary": "建安元年（196）曹操迎汉献帝都许，许为汉末皇城、曹魏五都之一。",
+      "sources": [
+        {
+          "text": "《后汉书·献帝纪》",
+          "note": "建安元年「庚申，迁都许。己巳，幸曹操营」",
+          "url": "http://www.guoxue123.com/shibu/0101/00hhs/009.htm"
+        }
+      ],
+      "sites": [
+        "henan-xuchang-xudu"
+      ]
+    },
+    {
+      "event_id": "xiapi-zhizhan",
+      "name": "下邳之战",
+      "year": 198,
+      "year_note": "建安三年",
+      "summary": "建安三年（198）曹操攻下邳，决泗、沂水灌城，吕布登白门楼降后被擒杀。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "「用荀攸、郭嘉计，遂决泗、沂水以灌城。月余，布将宋宪、魏续等执陈宫，举城降，生禽布、宫，皆杀之」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷01"
+        }
+      ],
+      "sites": [
+        "js-xuzhou-xiapi"
+      ]
+    },
+    {
+      "event_id": "guanyu-guicao-cicao",
+      "name": "关羽归曹与辞曹",
+      "year": 200,
+      "year_note": "建安五年",
+      "summary": "建安五年（200）曹操东征，擒关羽以归、礼之甚厚；关羽后辞曹归刘备。许昌春秋楼、灞陵桥为后世纪念所在。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·关羽传》",
+          "note": "「建安五年，曹公东征，先主奔袁绍。曹公禽羽以归，拜为偏将军，礼之甚厚。」"
+        },
+        {
+          "text": "《三国志·蜀书·关羽传》",
+          "note": "「及羽杀颜良，曹公知其必去也，重加赏赐。羽尽封其所赐，拜书告辞，而奔先主于袁军。」"
+        }
+      ],
+      "sites": [
+        "henan-xuchang-chunqiulou",
+        "henan-xuchang-balingqiao"
+      ]
+    },
+    {
+      "event_id": "bowang-zhizhan",
+      "name": "博望之战",
+      "year": 202,
+      "year_note": "建安七年",
+      "summary": "建安七年（202）刘备于博望设伏，大破夏侯惇、于禁追兵（《三国志·先主传》《李典传》）；「火烧博望坡」系《三国演义》情节。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·先主传》",
+          "note": "「使拒夏侯惇、于禁等于博望。久之，先主设伏兵，一旦自烧屯伪遁，惇等追之，为伏兵所破。」"
+        }
+      ],
+      "sites": [
+        "henan-nanyang-bowangpo"
+      ]
+    },
+    {
+      "event_id": "caocao-po-ye",
+      "name": "曹操破邺",
+      "year": 204,
+      "year_note": "建安九年",
+      "summary": "建安九年（204）曹操破袁氏据邺，邺为曹魏五都之一；铜雀、金虎、冰井三台相继筑于建安十五至十九年（210—214）。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "建安九年「八月，……斩之，邺定」；建安十五年「冬，作铜爵台」；建安十八年「九月，作金虎台，凿渠引漳水入白沟以通河」",
+          "url": "https://zh.wikisource.org/zh-hans/三国志/卷01"
+        }
+      ],
+      "sites": [
+        "hebei-handan-yecheng"
+      ]
+    },
+    {
+      "event_id": "sangu-maolu",
+      "name": "三顾茅庐",
+      "year": 207,
+      "year_note": "建安十二年",
+      "summary": "建安十二年（207）刘备经司马徽、徐庶荐举，三顾隆中见诸葛亮，诸葛亮作隆中对。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·诸葛亮传》",
+          "note": "「由是先主遂诣亮，凡三往，乃见。」"
+        },
+        {
+          "text": "《三国志·蜀书·诸葛亮传》",
+          "note": "「今操已拥百万之众，挟天子而令诸侯，此诚不可与争锋。」"
+        }
+      ],
+      "sites": [
+        "hubei-xiangyang-gulongzhong",
+        "hn-nanyang-wolonggang",
+        "hubei-xiangyang-shuijingzhuang",
+        "hubei-xiangyang-xushuci"
+      ]
+    },
+    {
+      "event_id": "beizheng-wuhuan",
+      "name": "北征乌桓",
+      "year": 207,
+      "year_note": "建安十二年",
+      "summary": "建安十二年（207）曹操出卢龙塞，登白狼山破乌桓，斩蹋顿，东指柳城（《三国志·魏书·武帝纪》）。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "「引军出卢龙塞……经白檀，历平冈，涉鲜卑庭，东指柳城……八月，登白狼山……斩蹋顿及名王已下」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷01"
+        }
+      ],
+      "sites": [
+        "ln-chaoyang-bailangxian-gucheng",
+        "ln-chaoyang-liuchengyizhi"
+      ]
+    },
+    {
+      "event_id": "chibi-zhizhan",
+      "name": "赤壁之战",
+      "year": 208,
+      "year_note": "建安十三年",
+      "summary": "建安十三年（208）孙刘联军与曹操战于赤壁，黄盖献火攻，曹军败退江北（《三国志·吴书·周瑜传》）。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·周瑜传》",
+          "note": "「权遂遣瑜及程普等与备并力逆曹公，遇于赤壁。时曹公军众已有疾病，初一交战，公军败退，引次江北。」"
+        },
+        {
+          "text": "《三国志·吴书·周瑜传》",
+          "note": "「乃取蒙冲斗舰数十艘，实以薪草，膏油灌其中……时风盛猛，悉延烧岸上营落。」"
+        }
+      ],
+      "sites": [
+        "hubei-xianning-chibi",
+        "ah-hefei-zhouyumu"
+      ]
+    },
+    {
+      "event_id": "sunquan-zhu-jingcheng",
+      "name": "孙权筑京城",
+      "year": 208,
+      "year_note": "建安十三年",
+      "summary": "建安十三年（208）孙权于丹徒京口筑京城（铁瓮城），为孙吴早期江防城池。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·宗室传·孙韶传》",
+          "note": "「韶年十七，收河余众，缮治京城。起楼橹，修器备议御敌」",
+          "url": "https://m.guwendao.net/guwen/bookv_9155e34f4862.aspx"
+        }
+      ],
+      "sites": [
+        "js-zhenjiang-tiewengcheng"
+      ]
+    },
+    {
+      "event_id": "huatuo-zhi-si",
+      "name": "华佗之死",
+      "year": 208,
+      "year_note": "建安十三年",
+      "summary": "建安十三年（208）曹操杀名医华佗（《三国志·魏书·华佗传》）；许昌城北华佗墓为传统葬地说之一。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·华佗传》",
+          "note": "「荀彧请曰：『佗术实工，人命所县，宜含宥之。』太祖曰：『不忧，天下当无此鼠辈耶？』遂考竟佗。」"
+        }
+      ],
+      "sites": [
+        "hn-xuchang-huatuomu"
+      ]
+    },
+    {
+      "event_id": "tongguan-zhizhan",
+      "name": "潼关之战",
+      "year": 211,
+      "year_note": "建安十六年",
+      "summary": "建安十六年（211）曹操与马超、韩遂等战于潼关，破关中诸军。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "「马超遂与韩遂、杨秋、李堪、成宜等叛」；「超等屯潼关」；「秋七月，公西征，与超等夹关而军」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷01"
+        }
+      ],
+      "sites": [
+        "sn-weinan-tongguanhancheng"
+      ]
+    },
+    {
+      "event_id": "liubei-rushu",
+      "name": "刘备入蜀",
+      "year": 211,
+      "year_note": "建安十六年",
+      "summary": "建安十六年（211）刘备入蜀北驻葭萌；后蜀汉改葭萌为汉寿。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·先主传》",
+          "note": "「先主北到葭萌，未即讨鲁，厚树恩德，以收众心」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷32"
+        }
+      ],
+      "sites": [
+        "sc-guangyuan-zhaohua"
+      ]
+    },
+    {
+      "event_id": "zhu-shitoucheng",
+      "name": "筑石头城",
+      "year": 212,
+      "year_note": "建安十七年",
+      "summary": "建安十六年（211）孙权徙治秣陵；十七年（212）城石头、改秣陵为建业，石头城为孙吴控扼长江的军事重镇。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·吴主传》",
+          "note": "「十六年，权徙治秣陵。明年，城石头，改秣陵为建业。」"
+        }
+      ],
+      "sites": [
+        "js-nanjing-shitoucheng"
+      ]
+    },
+    {
+      "event_id": "luocheng-zhizhan",
+      "name": "雒城之战",
+      "year": 213,
+      "year_note": "建安十八年",
+      "summary": "建安十八年至十九年（213—214）刘备入蜀围雒城近一年，庞统攻城中流矢卒。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·庞统传》",
+          "note": "「进围雒县，统率众攻城，为流矢所中，卒，时年三十六。」"
+        }
+      ],
+      "sites": [
+        "sc-guanghan-luocheng",
+        "sc-luojiang-pangtongcimu"
+      ]
+    },
+    {
+      "event_id": "fuhuanghou-zhi-si",
+      "name": "伏皇后之死",
+      "year": 214,
+      "year_note": "建安十九年",
+      "summary": "建安十九年（214）伏皇后为曹操废黜、幽禁而死，所生二皇子被鸩杀（《后汉书·皇后纪下》）。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "「十一月，汉皇后伏氏坐昔与父故屯骑校尉完书，云帝以董承被诛怨恨公，辞甚丑恶，发闻，后废黜死，兄弟皆伏法。」"
+        }
+      ],
+      "sites": [
+        "hn-xuchang-fuhuanghoumu"
+      ]
+    },
+    {
+      "event_id": "zhangfei-zhen-langzhong",
+      "name": "张飞镇守阆中",
+      "year": 214,
+      "year_note": "建安十九年",
+      "summary": "建安十九年（214）益州平定后，张飞以巴西太守镇守阆中。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·张飞传》",
+          "note": "「以飞领巴西太守」；章武元年「迁车骑将军，领司隶校尉，进封西乡侯」；「飞当率兵万人，自阆中会江州」",
+          "url": "https://www.guwendao.net/guwen/bookv_7ecf09c48948.aspx"
+        }
+      ],
+      "sites": [
+        "sc-nanchong-langzhong"
+      ]
+    },
+    {
+      "event_id": "caocao-zheng-zhanglu",
+      "name": "曹操征张鲁",
+      "year": 215,
+      "year_note": "建安二十年",
+      "summary": "建安二十年（215）曹操西征张鲁至阳平，张鲁降，汉中入魏。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "「秋七月，公至阳平……鲁溃奔巴中。公军入南郑，尽得鲁府库珍宝。」"
+        }
+      ],
+      "sites": [
+        "sn-hanzhong-yangpingguan"
+      ]
+    },
+    {
+      "event_id": "caocao-sheng-bingzhou-jun",
+      "name": "曹操省云中定襄五原朔方等郡",
+      "year": 215,
+      "year_note": "建安二十年",
+      "summary": "建安二十年（215）曹操省云中、定襄、五原、朔方等郡，侨置其民于并州（《三国志·魏书·武帝纪》）。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "建安二十年「省云中、定襄、五原、朔方郡，郡置一县领其民，合以为新兴郡」"
+        }
+      ],
+      "sites": [
+        "nmg-hhht-yunzhongjungucheng",
+        "nmg-baotou-machichengzhi",
+        "nmg-hhht-tuchengziyizhi",
+        "nmg-byne-shuofangjungucheng"
+      ]
+    },
+    {
+      "event_id": "dangqu-zhizhan",
+      "name": "宕渠之战",
+      "year": 215,
+      "year_note": "建安二十年",
+      "summary": "建安二十年（215）张飞进军宕渠，大破张郃（《三国志·蜀书·张飞传》）。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·张飞传》",
+          "note": "「飞率精卒万余人，从他道邀郃军交战，山道迮狭，前后不得相救，飞遂破郃。」"
+        }
+      ],
+      "sites": [
+        "sc-quxian-chengbayizhi"
+      ]
+    },
+    {
+      "event_id": "caocao-fen-xiongnu-wubu",
+      "name": "曹操分南匈奴为五部",
+      "year": 216,
+      "year_note": "建安二十一年",
+      "summary": "建安二十一年（216）曹操分南匈奴为五部，置于并州诸郡。",
+      "sources": [
+        {
+          "text": "《晋书·北狄匈奴传》",
+          "note": "「建安中，魏武帝始分其众为五部，部立其中贵者为帅，选汉人为司马以监督之。」"
+        }
+      ],
+      "sites": [
+        "nmg-ordos-meijiguchengyizhi"
+      ]
+    },
+    {
+      "event_id": "dingjunshan-zhizhan",
+      "name": "定军山之战",
+      "year": 219,
+      "year_note": "建安二十四年",
+      "summary": "建安二十四年（219）刘备自阳平南渡沔水，依定军山扎营，斩夏侯渊。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·先主传》",
+          "note": "「二十四年春，自阳平南渡沔水，缘山稍前，于定军山势作营」",
+          "url": "https://zh.wikisource.org/wiki/三国志/卷32"
+        }
+      ],
+      "sites": [
+        "sn-hanzhong-yangpingguan"
+      ]
+    },
+    {
+      "event_id": "liubei-cheng-hanzhongwang",
+      "name": "刘备称汉中王",
+      "year": 219,
+      "year_note": "建安二十四年",
+      "summary": "建安二十四年（219）秋群下上表推刘备为汉中王，于沔阳设坛场御王冠（《三国志·蜀书·先主传》）。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·先主传》",
+          "note": "「秋，群下上先主为汉中王……遂于沔阳设坛场，陈兵列众，群臣陪位，读奏讫，御王冠于先主」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷32"
+        }
+      ],
+      "sites": [
+        "sn-hanzhong-liubeishetan"
+      ]
+    },
+    {
+      "event_id": "xiangfan-zhizhan",
+      "name": "襄樊之战",
+      "year": 219,
+      "year_note": "建安二十四年",
+      "summary": "建安二十四年（219）关羽攻樊城、水淹七军、威震华夏；后荆州易手。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·曹仁传》",
+          "note": "「关羽攻樊，时汉水暴溢，于禁等七军皆没……城不没者数板」"
+        }
+      ],
+      "sites": [
+        "hubei-xiangyang-gucheng",
+        "hubei-xiangyang-fanchengchengqiang"
+      ]
+    },
+    {
+      "event_id": "lvmeng-xiqi-jiangling",
+      "name": "吕蒙袭取江陵",
+      "year": 219,
+      "year_note": "建安二十四年",
+      "summary": "建安二十四年（219）吕蒙袭取江陵，关羽败亡，荆州易手。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·关羽传》",
+          "note": "「先主西定益州，拜羽董督荆州事」；「权已据江陵，尽虏羽士众妻子……斩羽及子平于临沮」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+        }
+      ],
+      "sites": [
+        "hubei-jingzhou-gucheng"
+      ]
+    },
+    {
+      "event_id": "hanwei-chandai",
+      "name": "汉魏禅代",
+      "year": 220,
+      "year_note": "延康元年（黄初元年）",
+      "summary": "延康元年（220）曹丕于繁阳亭筑坛受汉献帝禅让、改元黄初；存受禅台与《受禅表》《公卿将军上尊号奏》黄初原碑。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·文帝纪》",
+          "note": "「乃为坛于繁阳。庚午，王升坛即阼，百官陪位……改延康为黄初」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷02"
+        },
+        {
+          "text": "《后汉书·献帝纪》",
+          "note": "「八月壬申，以汉天子礼仪葬于禅陵，置园邑令丞」",
+          "url": "http://www.guoxue123.com/shibu/0101/00hhs/009.htm"
+        }
+      ],
+      "sites": [
+        "henan-luohe-shoushantai",
+        "hn-jiaozuo-chanling",
+        "henan-jiaozuo-shanyang"
+      ]
+    },
+    {
+      "event_id": "caocao-hongzang-gaoling",
+      "name": "曹操薨葬高陵",
+      "year": 220,
+      "year_note": "建安二十五年",
+      "summary": "建安二十五年（220）曹操遗令薄葬于邺城以西的高陵；2009 年西高穴二号墓发掘后经论证认定为曹操墓。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·武帝纪》",
+          "note": "建安二十五年正月「庚子，王崩于洛阳，年六十六」；「遗令曰：『天下尚未安定，未得遵古也……敛以时服，无藏金玉珍宝』」；「二月丁卯，葬高陵」"
+        }
+      ],
+      "sites": [
+        "hn-anyang-caocaogaoling"
+      ]
+    },
+    {
+      "event_id": "caowei-dingdu-luoyang",
+      "name": "曹魏定都洛阳",
+      "year": 220,
+      "year_note": "黄初元年",
+      "summary": "黄初元年（220）曹丕定都洛阳；魏明帝青龙三年（235）大治洛阳宫、起太极殿，西晋沿都。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·文帝纪》",
+          "note": "黄初元年「十二月，初营洛阳宫，戊午幸洛阳」",
+          "url": "https://zh.wikisource.org/zh-hans/三国志/卷02"
+        }
+      ],
+      "sites": [
+        "henan-luoyang-hanweiluoyang"
+      ]
+    },
+    {
+      "event_id": "guanyu-baizou-maicheng",
+      "name": "关羽败走麦城",
+      "year": 220,
+      "year_note": "建安二十四年",
+      "summary": "建安二十四年（219）末关羽败走麦城，与其子关平于临沮被擒杀（《三国志·蜀书·关羽传》）；当阳关陵为传统身葬之地。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·关羽传》",
+          "note": "「斩羽及子平于临沮」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷36"
+        }
+      ],
+      "sites": [
+        "hb-dangyang-guanling",
+        "hubei-xiangyang-linjuchengyizhi"
+      ]
+    },
+    {
+      "event_id": "guanyu-shouji-chuanluoyang",
+      "name": "关羽首级传洛阳",
+      "year": 220,
+      "year_note": "建安二十四年",
+      "summary": "相传孙权送关羽首级至洛阳，曹操以王侯礼葬于此；洛阳关林为「冢、庙、林」合一的明清建筑群。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·关羽传》裴松之注引《蜀记》",
+          "note": "「权送羽首于曹公，以诸侯礼葬其尸骸。」"
+        }
+      ],
+      "sites": [
+        "hn-luoyang-guanlin"
+      ]
+    },
+    {
+      "event_id": "sunquan-du-e-gai-wuchang",
+      "name": "孙权都鄂、改名武昌",
+      "year": 221,
+      "year_note": "黄初二年",
+      "summary": "黄初二年（221）孙权自公安都鄂、改名武昌，八月筑武昌城（吴王城），为孙吴第一个正式都城。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·吴主传》",
+          "note": "「权自公安都鄂，改名武昌」；「八月，城武昌」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷47"
+        }
+      ],
+      "sites": [
+        "hubei-ezhou-wuwangcheng",
+        "hubei-ezhou-bowuguan"
+      ]
+    },
+    {
+      "event_id": "zhangfei-yuhai",
+      "name": "张飞遇害",
+      "year": 221,
+      "year_note": "章武元年",
+      "summary": "章武元年（221）张飞为部将张达、范强所杀；阆中张飞墓为传统身葬之地。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·张飞传》",
+          "note": "「先主伐吴，飞当率兵万人，自阆中会江州。临发，其帐下将张达、范强杀飞，持其首，顺流而奔孙权。」"
+        }
+      ],
+      "sites": [
+        "sc-langzhong-zhangfeimu"
+      ]
+    },
+    {
+      "event_id": "yiling-zhizhan",
+      "name": "夷陵之战",
+      "year": 222,
+      "year_note": "章武二年",
+      "summary": "章武二年（222）刘备伐吴败于夷陵，自猇亭还鱼复、驻白帝城，改鱼复县为永安。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·先主传》",
+          "note": "「由步道还鱼复，改鱼复县曰永安」；「先主病笃，托孤于丞相亮」；「夏四月癸巳，先主殂于永安宫，时年六十三」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷32"
+        }
+      ],
+      "sites": [
+        "cq-fengjie-yongangong",
+        "cq-fengjie-baidicheng"
+      ]
+    },
+    {
+      "event_id": "xiyu-suitong-wujixiaowei",
+      "name": "西域遂通、置戊己校尉",
+      "year": 222,
+      "year_note": "黄初三年",
+      "summary": "黄初三年（222）西域遂通，曹魏置戊己校尉（《三国志·魏书·文帝纪》）；《魏略·西戎传》记西域中道经故楼兰。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·文帝纪》",
+          "note": "黄初三年（222）：「是後西域遂通，置戊己校尉」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷02"
+        },
+        {
+          "text": "《三国志·魏书·乌丸鲜卑东夷传》裴松之注引《魏略·西戎传》",
+          "note": "「過龍堆，到故樓蘭，轉西詣龜茲……爲中道」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷30"
+        }
+      ],
+      "sites": [
+        "xj-bayinguoleng-loulangucheng"
+      ]
+    },
+    {
+      "event_id": "baidicheng-tuogu",
+      "name": "白帝城托孤",
+      "year": 223,
+      "year_note": "章武三年",
+      "summary": "章武三年（223）四月刘备殂于永安宫并托孤诸葛亮；白帝城今存明清白帝庙。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·先主传》",
+          "note": "「由步道还鱼复，改鱼复县曰永安」；「先主病笃，托孤于丞相亮」；「夏四月癸巳，先主殂于永安宫，时年六十三」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷32"
+        }
+      ],
+      "sites": [
+        "cq-fengjie-baidicheng",
+        "cq-fengjie-yongangong"
+      ]
+    },
+    {
+      "event_id": "liubei-zang-huiling",
+      "name": "刘备葬惠陵",
+      "year": 223,
+      "year_note": "章武三年",
+      "summary": "章武三年（223）刘备崩于永安，灵柩还成都，葬惠陵（今成都武侯祠内）。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·先主传》",
+          "note": "「五月，梓宫自永安还成都，谥曰昭烈皇帝。秋，八月，葬惠陵」"
+        }
+      ],
+      "sites": [
+        "sc-chengdu-huiling",
+        "sc-chengdu-wuhouci"
+      ]
+    },
+    {
+      "event_id": "zhugeliang-nanzheng",
+      "name": "诸葛亮南征",
+      "year": 225,
+      "year_note": "建兴三年",
+      "summary": "建兴三年（225）诸葛亮南征平南中；后蜀汉置云南郡于云南驿（今祥云）。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·马忠传》",
+          "note": "建兴三年「亮入南，拜忠牂牁太守。郡丞朱褒反。叛乱之后，忠抚育恤理，甚有威惠」"
+        },
+        {
+          "text": "《三国志·蜀书·后主传》",
+          "note": "建兴三年「春三月，丞相亮南征四郡，四郡皆平」；「分建宁、永昌郡为云南郡」"
+        }
+      ],
+      "sites": [
+        "gz-anshun-ningguyizhi",
+        "yn-dali-yunnanyigujianzhuqun",
+        "yn-baoshan-lanjindujihongqiao"
+      ]
+    },
+    {
+      "event_id": "zhugeliang-beifa",
+      "name": "诸葛亮北伐",
+      "year": 228,
+      "year_note": "建兴六年（首出祁山）",
+      "summary": "建兴六年（228）起诸葛亮数出祁山北伐曹魏；汉中、剑门蜀道、祁山堡、五丈原为其经略遗迹。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·诸葛亮传》",
+          "note": "「六年春，扬声由斜谷道取郿……亮身率诸军攻祁山，戎陈整齐，赏罚肃而号令明……关中响震」"
+        },
+        {
+          "text": "《三国志·蜀书·赵云传》",
+          "note": "「明年，亮出军，扬声由斜谷道，曹真遣大众当之。亮令云与邓芝往拒，而身攻祁山。云、芝兵弱敌强，失利于箕谷」"
+        }
+      ],
+      "sites": [
+        "sn-hanzhong-bowuguan",
+        "sc-guangyuan-jianmenshudao",
+        "sc-guangyuan-chaotianxia",
+        "sn-hanzhong-baoxiedaoshimen",
+        "sn-baoji-dasanguan",
+        "gs-lixian-qishanbao"
+      ]
+    },
+    {
+      "event_id": "shiting-zhizhan",
+      "name": "石亭之战",
+      "year": 228,
+      "year_note": "太和二年",
+      "summary": "太和二年（228）吴将陆逊大破曹休于石亭；曹休惭愤发病而死。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·陆逊传》",
+          "note": "「逊自为中部，令朱桓、全琮为左右翼，三道俱进，果冲休伏兵，因驱走之，追亡逐北，径至夹石，斩获万余」"
+        }
+      ],
+      "sites": [
+        "hn-luoyang-caoxiumu"
+      ]
+    },
+    {
+      "event_id": "sunlv-feng-jianchanghou-kaifu",
+      "name": "孙虑封建昌侯、开府治半州",
+      "year": 228,
+      "year_note": "黄武七年",
+      "summary": "黄武七年（228）孙权第二子孙虑封建昌侯，于今江西安义筑城；黄龙二年（230）假节开府，治半州（《三国志·吴书·吴主五子传》）。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·吴主五子传》",
+          "note": "「孙虑字子智，登弟也。黄武七年，封建昌侯。后二年，假节开府，治半州。」"
+        }
+      ],
+      "sites": [
+        "jx-nanchang-sanquosunluchengyizhi"
+      ]
+    },
+    {
+      "event_id": "sunwu-jiandu-jianye",
+      "name": "孙吴建都建业",
+      "year": 229,
+      "year_note": "黄龙元年",
+      "summary": "黄龙元年（229）孙权称帝，自武昌徙都建业（今南京）；六朝建都由此始。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·吴主传》",
+          "note": "「秋九月，权迁都建业，因故府不改馆，不增华饰。」"
+        }
+      ],
+      "sites": [
+        "js-nanjing-liuchao"
+      ]
+    },
+    {
+      "event_id": "zhaoyun-zu-chengdu",
+      "name": "赵云卒于成都",
+      "year": 229,
+      "year_note": "建兴七年",
+      "summary": "蜀汉建兴七年（229）赵云卒；大邑子龙祠墓为后世纪念。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·赵云传》",
+          "note": "「七年卒，追谥顺平侯。」"
+        }
+      ],
+      "sites": [
+        "sc-dayi-zhaoyunmu"
+      ]
+    },
+    {
+      "event_id": "zhenhou-gaizang-chaoyangling",
+      "name": "文昭甄皇后改葬朝阳陵",
+      "year": 230,
+      "year_note": "太和四年",
+      "summary": "太和四年（230）明帝以旧陵庳下，改葬文昭甄皇后于朝阳陵（《三国志·魏书·文昭甄皇后传》）。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·文昭甄皇后传》",
+          "note": "「太和四年十一月，以后旧陵庳下，使像兼太尉，持节诣邺，昭告后土，十二月，改葬朝阳陵。」"
+        }
+      ],
+      "sites": [
+        "hn-anyang-zhenfeimu"
+      ]
+    },
+    {
+      "event_id": "youquan-gai-hexing",
+      "name": "由拳改禾兴县",
+      "year": 231,
+      "year_note": "黄龙三年",
+      "summary": "黄龙三年（231）由拳野稻自生，吴改由拳县为禾兴县，并筑嘉兴子城（《三国志·吴书·吴主传》）。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·吴主传》",
+          "note": "黄龙三年「由拳野稻自生，改为禾兴县」"
+        }
+      ],
+      "sites": [
+        "zj-jiaxing-zichengyizhi"
+      ]
+    },
+    {
+      "event_id": "caozhi-zu-bozang",
+      "name": "曹植卒遗令薄葬",
+      "year": 232,
+      "year_note": "太和六年",
+      "summary": "太和六年（232）曹植卒，遗令薄葬；墓在鱼山西麓，1977 年出土「陈王陵」纪年墓砖。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·陈思王植传》",
+          "note": "「遗令薄葬」"
+        }
+      ],
+      "sites": [
+        "sd-liaocheng-caozhimu"
+      ]
+    },
+    {
+      "event_id": "manchong-zhu-hefei-xincheng",
+      "name": "满宠筑合肥新城",
+      "year": 233,
+      "year_note": "青龙元年",
+      "summary": "青龙元年（233）满宠于合肥城西北三十里筑新城御吴（《资治通鉴》系于太和六年 232）；孙权围新城不克。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·满宠传》",
+          "note": "「其西三十里，有奇险可依，更立城以固守」；「权自出，欲围新城，以其远水，积二十日不敢下舡」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷26"
+        }
+      ],
+      "sites": [
+        "ah-hefei-sanguoxincheng"
+      ]
+    },
+    {
+      "event_id": "zhugeliang-bingshi-wuzhangyuan",
+      "name": "诸葛亮病逝五丈原",
+      "year": 234,
+      "year_note": "建兴十二年",
+      "summary": "建兴十二年（234）诸葛亮屯五丈原，与司马懿隔渭水对峙百余日，八月病逝军中，遗命葬定军山。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·诸葛亮传》",
+          "note": "「其年八月，亮疾病，卒于军，时年五十四」"
+        },
+        {
+          "text": "《三国志·蜀书·诸葛亮传》",
+          "note": "「亮遗命葬汉中定军山，因山为坟，冢足容棺」"
+        }
+      ],
+      "sites": [
+        "sn-baoji-wuzhangyuan",
+        "sn-hanzhong-wuhoumu"
+      ]
+    },
+    {
+      "event_id": "simayi-zheng-gongsunyuan",
+      "name": "司马懿征公孙渊",
+      "year": 238,
+      "year_note": "景初二年",
+      "summary": "景初二年（238）司马懿征辽东公孙渊，公孙渊遣卑衍等拒守首山一带。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·公孙度传》附公孙渊",
+          "note": "「宣王令军穿围，引兵东南向，而急东北，即趋襄平。衍等恐襄平无守，夜走。诸军进至首山，渊复遣衍等迎军殊死战。复击，大破之」；「大流星长数十丈，从首山东北坠襄平城东南」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷08"
+        }
+      ],
+      "sites": [
+        "ln-liaoyang-shoushan-qingfengsi"
+      ]
+    },
+    {
+      "event_id": "caowei-zheng-gaogouli",
+      "name": "曹魏征高句丽",
+      "year": 244,
+      "year_note": "正始五年",
+      "summary": "正始五年（244）毌丘俭督军征高句丽，「束马县车，以登丸都」（《三国志·魏书·毌丘俭传》）。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·王毌丘诸葛邓钟传·毌丘俭传》",
+          "note": "“正始中，俭以高句骊数侵叛，督诸军步骑万人出玄菟，从诸道讨之。句骊王宫将步骑二万人，进军沸流水上，大战梁口，宫连破走。俭遂束马县车，以登丸都，屠句骊所都，斩获首虏以千数。”",
+          "url": "https://m.gushiwen.cn/guwen/bookv_1cef4871eee6.aspx"
+        }
+      ],
+      "sites": [
+        "jl-tonghua-wandushangucheng"
+      ]
+    },
+    {
+      "event_id": "jiangwan-huanzhu-fuxian",
+      "name": "蒋琬还驻涪县",
+      "year": 246,
+      "year_note": "延熙九年",
+      "summary": "延熙九年（246）蜀汉大将军蒋琬还驻涪县时病卒。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·蒋琬传》",
+          "note": "「延熙九年卒」"
+        }
+      ],
+      "sites": [
+        "sc-mianyang-jiangwanmu"
+      ]
+    },
+    {
+      "event_id": "gaopingling-zhibian",
+      "name": "高平陵之变",
+      "year": 249,
+      "year_note": "正始十年",
+      "summary": "正始十年（249）司马懿趁少帝曹芳谒高平陵发动政变，诛曹爽，专魏政。",
+      "sources": [
+        {
+          "text": "《晋书·宣帝纪》",
+          "note": "「嘉平元年春正月甲午，天子谒高平陵，爽兄弟皆从」",
+          "url": "https://zh.wikisource.org/wiki/晉書/卷001"
+        }
+      ],
+      "sites": [
+        "hn-luoyang-gaopingling"
+      ]
+    },
+    {
+      "event_id": "dongxing-zhizhan",
+      "name": "东兴之战",
+      "year": 252,
+      "year_note": "吴建兴元年（魏嘉平四年）",
+      "summary": "吴建兴元年／魏嘉平四年（252）吴将丁奉于东兴大破魏军。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·丁奉传》",
+          "note": "「乃使兵解铠著胄，持短兵……奉纵兵斫之，大破敌前屯。」"
+        }
+      ],
+      "sites": [
+        "js-nanjing-dingfengmu"
+      ]
+    },
+    {
+      "event_id": "feiyi-yuci",
+      "name": "费祎遇刺",
+      "year": 253,
+      "year_note": "延熙十六年",
+      "summary": "延熙十五年（252）费祎于汉寿开府；次年（253）正月为魏降将郭循所刺。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·费祎传》",
+          "note": "「十六年岁首大会，魏降人郭循在坐。祎欢饮沉醉，为循手刃所害，谥曰敬侯。」"
+        }
+      ],
+      "sites": [
+        "sc-guangyuan-zhaohua",
+        "sc-guangyuan-feiyimu"
+      ]
+    },
+    {
+      "event_id": "tuoba-liwei-qian-shengle",
+      "name": "拓跋力微迁定襄之盛乐",
+      "year": 258,
+      "year_note": "甘露三年",
+      "summary": "甘露三年（258）拓跋力微迁居定襄之盛乐（今和林格尔土城子一带）。",
+      "sources": [
+        {
+          "text": "《魏书·序纪》",
+          "note": "「三十九年，迁于定襄之盛乐。」"
+        }
+      ],
+      "sites": [
+        "nmg-hhht-tuchengziyizhi"
+      ]
+    },
+    {
+      "event_id": "wei-mie-shu-zhizhan",
+      "name": "魏灭蜀之战",
+      "year": 263,
+      "year_note": "景耀六年",
+      "summary": "景耀六年（263）魏钟会、邓艾伐蜀：姜维退保剑门关拒钟会；邓艾偷渡阴平，诸葛瞻战死绵竹，蜀亡。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·姜维传》",
+          "note": "「维不答书，列营守险。会不能克，粮运县远，将议还归」",
+          "url": "https://zh.wikisource.org/wiki/三國志/卷44"
+        }
+      ],
+      "sites": [
+        "sc-guangyuan-jianmenguan",
+        "sc-guangyuan-jianmenshudao",
+        "sc-guangyuan-chaotianxia",
+        "sc-deyang-mianzhugucheng",
+        "sc-mianzhu-zhugezhanmu"
+      ]
+    },
+    {
+      "event_id": "toudou-yinping",
+      "name": "偷渡阴平",
+      "year": 263,
+      "year_note": "景耀六年",
+      "summary": "景耀六年（263）邓艾自阴平道行无人之地七百余里，凿山通道，直取江油、绵竹。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·邓艾传》",
+          "note": "「冬十月，艾自阴平道行无人之地七百余里，凿山通道，造作桥阁。山高谷深，至为艰险……艾以毡自裹，推转而下。将士皆攀木缘崖，鱼贯而进。」"
+        }
+      ],
+      "sites": [
+        "sn-weinan-dengaimu"
+      ]
+    },
+    {
+      "event_id": "liushan-zhao-limiao",
+      "name": "刘禅诏立庙",
+      "year": 263,
+      "year_note": "景耀六年",
+      "summary": "景耀六年（263）刘禅诏为诸葛亮立庙于沔阳（勉县武侯祠前身），为唯一由皇帝下诏修建的武侯祠。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·诸葛亮传》",
+          "note": "「景耀六年春，诏为亮立庙于沔阳」",
+          "url": "http://www.guoxue123.com/shibu/0101/00sgz/034.htm"
+        }
+      ],
+      "sites": [
+        "sn-hanzhong-wuhouci"
+      ]
+    },
+    {
+      "event_id": "zhonghui-zhi-luan",
+      "name": "钟会之乱",
+      "year": 264,
+      "year_note": "咸熙元年",
+      "summary": "咸熙元年（264）钟会、姜维据成都谋反，魏将士愤发杀会及维；邓艾亦为卫瓘所遣田续袭杀。",
+      "sources": [
+        {
+          "text": "《三国志·蜀书·姜维传》",
+          "note": "「魏将士愤发，杀会及维，维妻子皆伏诛。」"
+        }
+      ],
+      "sites": [
+        "sn-weinan-dengaimu"
+      ]
+    },
+    {
+      "event_id": "weijin-chandai",
+      "name": "魏晋禅代",
+      "year": 265,
+      "year_note": "咸熙二年（泰始元年）",
+      "summary": "咸熙二年（265）司马炎代魏建晋，改元泰始；洛阳为西晋都城。",
+      "sources": [
+        {
+          "text": "《三国志·魏书·三少帝纪》",
+          "note": "「十二月壬戌，天禄永终，历数在晋。诏群公卿士具仪设坛于南郊，使使者奉皇帝玺绶册，禅位于晋嗣王，如汉魏故事。」"
+        }
+      ],
+      "sites": [
+        "henan-luoyang-hanweiluoyang",
+        "henan-jiaozuo-simaguli"
+      ]
+    },
+    {
+      "event_id": "fengshan-guoshan",
+      "name": "封禅国山",
+      "year": 276,
+      "year_note": "天玺元年",
+      "summary": "天玺元年（276）孙皓以离墨山地震现石室为祥瑞，遣董朝、周处封禅国山，刻《国山碑》。",
+      "sources": [
+        {
+          "text": "《三国志·吴书·三嗣主传》",
+          "note": "「阳羡山有空石，长十余丈，名曰石室……乃遣兼司徒董朝、兼太常周处至阳羡县，封禅国山。」"
+        }
+      ],
+      "sites": [
+        "js-wuxi-guoshanbei"
+      ]
+    },
+    {
+      "event_id": "jinwudi-sanlin-piyong",
+      "name": "晋武帝三临辟雍",
+      "year": 278,
+      "year_note": "咸宁四年",
+      "summary": "咸宁四年（278）立《辟雍碑》，记晋武帝及皇太子司马衷亲临辟雍事。",
+      "sources": [
+        {
+          "text": "《辟雍碑》碑额（西晋咸宁四年立）",
+          "note": "「大晋龙兴皇帝三临辟雍，皇太子又再莅之，盛德隆熙之颂」"
+        }
+      ],
+      "sites": [
+        "henan-luoyang-piyongbei"
+      ]
+    }
+  ]
+}

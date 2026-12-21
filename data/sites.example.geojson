@@ -38,6 +38,9 @@
         ],
         "related_events": [],
         "year": "223",
+        "year_start": 223,
+        "year_end": 223,
+        "year_basis": "year=223 纯数字直接投影（docs/12 §2.2 第 1 条）",
         "summary": "纪念诸葛亮与刘备的祠庙，与刘备惠陵相邻；现存建筑多为清康熙年间重建，是国内影响最大的武侯祠。",
         "sources": [
           {
@@ -69,7 +72,7 @@
           "《三国志》",
           "维基百科（成都武侯祠坐标，WGS-84）"
         ],
-        "updated_at": "2026-12-20",
+        "updated_at": "2026-12-21",
         "review_status": "已核",
         "coord_status": "已核",
         "contributors": []

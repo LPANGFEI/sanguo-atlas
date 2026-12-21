@@ -11,6 +11,8 @@
     { "name": "province-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&province=%E6%B2%B3%E5%8D%97%E7%9C%81", "viewports": ["desktop"], "waitMs": 1800 },
     { "name": "province-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&province=%E6%B2%B3%E5%8D%97%E7%9C%81", "viewports": ["mobile"], "waitMs": 1800 },
     { "name": "tombs-province-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&province=%E6%B2%B3%E5%8D%97%E7%9C%81#tombs", "viewports": ["desktop"], "waitMs": 1800 },
-    { "name": "tombs-province-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&province=%E6%B2%B3%E5%8D%97%E7%9C%81#tombs", "viewports": ["mobile"], "waitMs": 1800 }
+    { "name": "tombs-province-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&province=%E6%B2%B3%E5%8D%97%E7%9C%81#tombs", "viewports": ["mobile"], "waitMs": 1800 },
+    { "name": "timeline-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&year=208", "viewports": ["desktop"], "waitMs": 1800 },
+    { "name": "timeline-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&year=208", "viewports": ["mobile"], "waitMs": 1800 }
   ]
 }
