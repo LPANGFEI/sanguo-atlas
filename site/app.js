@@ -92,6 +92,24 @@ function relatedEventsHtml(terms) {
   }).join("、");
 }
 
+function mediaHtml(f) {
+  const p = f.properties;
+  const items = Array.isArray(p.media) ? p.media : [];
+  if (!items.length) return "";
+  const figs = items.map((m) => {
+    const cap = m.caption ? `<span class="popup-media-cap">${esc(m.caption)}</span>` : "";
+    const lic = m.source
+      ? `<a href="${esc(m.source)}" target="_blank" rel="noopener">${esc(m.license)}</a>`
+      : esc(m.license);
+    const alt = m.caption && m.caption !== p.name ? `${p.name} ${m.caption}` : p.name;
+    return `<figure class="popup-media-fig">
+      <img class="popup-media" src="${esc(m.url)}" alt="${esc(alt)}" loading="lazy">
+      <figcaption class="popup-media-meta">${cap}${esc(m.credit)} · ${lic}</figcaption>
+    </figure>`;
+  }).join("");
+  return `<div class="popup-media-list">${figs}</div>`;
+}
+
 function popupHtml(f) {
   const p = f.properties;
   const tier = Number(p.tier) || 2;
@@ -140,6 +158,7 @@ function popupHtml(f) {
   return `
   <div class="popup">
     <h3>${esc(p.name)}</h3>
+    ${mediaHtml(f)}
     ${p.aliases ? `<div class="aliases">又名 ${list(p.aliases)}</div>` : ""}
     <div class="badges">${badges}</div>
     ${loc ? `<div class="loc">${loc}</div>` : ""}
@@ -978,6 +997,10 @@ document.addEventListener("click", (e) => {
     renderThemeMeta();
     updateFactionChips();
     setThemeMode(location.hash === "#tombs", { fit: true });
+    const wantSite = params.get("site");
+    if (wantSite && allFeatures.some((it) => it.feature.properties.id === wantSite)) {
+      focusSiteById(wantSite);
+    }
     loading.classList.add("hidden");
   } catch (err) {
     loading.textContent = "数据加载失败：" + err.message;

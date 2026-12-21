@@ -91,6 +91,9 @@ export function buildMirror() {
   appJs = appJs.replace(osm, "tiles/{z}/{x}/{y}.png").replace(esri, "tiles-light/{z}/{y}/{x}");
   fs.writeFileSync(appPath, appJs);
 
+  const mediaSrc = path.join(ROOT, "site", "media");
+  if (fs.existsSync(mediaSrc)) copyDir(mediaSrc, path.join(MIRROR, "media"));
+
   copyDir(VENDOR, path.join(MIRROR, "vendor"));
   return MIRROR;
 }

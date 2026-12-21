@@ -12,6 +12,7 @@
   - 证据：evidence_level 为 A/B 时 sources 是否含原文短引（与校验器同一引语标记口径：
     sources[].note 含「『“ 之一）
   - 其他可机读项：sources 非空、disputes 存在、时效字段（opening_hours / ticket）与 updated_at 配对
+  - 媒体层（docs/14 §2）：media[].source 必填、license 命中白名单、credit 非空
 
 用法（在仓库根目录或任意目录执行均可）：
     py scripts/precheck.py                    # 全量汇总 + 缺失项 / 提示条目清单
@@ -36,6 +37,7 @@ if str(_SCRIPT_DIR) not in sys.path:
 
 from validate_geojson import (  # noqa: E402
     COORD_STATUSES,
+    MEDIA_LICENSE_PREFIXES,
     QUALIFYING_HONOR_KEYWORDS,
     QUOTE_MARK_PATTERN,
     TIER1_EVIDENCE_LEVELS,
@@ -161,6 +163,20 @@ def analyze(props: dict) -> dict:
         missing.append("时效字段非空但缺 updated_at")
     if ab and not ab_quoted:
         missing.append("A/B 缺原文短引（sources.note 无引语标记）")
+    media = props.get("media")
+    media_count = len(media) if isinstance(media, list) else 0
+    if isinstance(media, list):
+        for item in media:
+            if not isinstance(item, dict):
+                missing.append("media 条目应为对象（docs/14 §2）")
+                continue
+            if not str(item.get("source") or "").strip():
+                missing.append("media 缺 source（来源文件页，docs/14 §2）")
+            lic = item.get("license")
+            if not isinstance(lic, str) or not lic.strip().startswith(MEDIA_LICENSE_PREFIXES):
+                missing.append("media license 缺失或不在白名单（docs/14 §2）")
+            if not str(item.get("credit") or "").strip():
+                missing.append("media 缺 credit")
 
     return {
         "coord_status": coord_text,
@@ -176,6 +192,7 @@ def analyze(props: dict) -> dict:
         "updated_at": updated_at if isinstance(updated_at, str) and updated_at else "",
         "timeline": timeline_migrated,
         "timeline_bad": timeline_bad,
+        "media_count": media_count,
         "missing": missing,
         "notes": notes,
     }
@@ -256,6 +273,9 @@ def print_summary(entries: list[dict]) -> None:
         f"  时间轴字段：已迁移 {tl_yes}｜未迁移 {len(entries) - tl_yes}"
         f"｜三件套非法 {tl_bad}"
     )
+    media_points = sum(1 for e in entries if e.get("media_count"))
+    media_total = sum(e.get("media_count", 0) for e in entries)
+    print(f"  媒体层：{media_points} 条配图｜{media_total} 张（docs/14 §2）")
     flagged = [e for e in entries if e["missing"]]
     noted = [e for e in entries if e["notes"]]
     print(f"  有缺失项的条目：{len(flagged)} 条｜有提示的条目：{len(noted)} 条")

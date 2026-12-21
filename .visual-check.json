@@ -15,6 +15,8 @@
     { "name": "timeline-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&year=208", "viewports": ["desktop"], "waitMs": 1800 },
     { "name": "timeline-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&year=208", "viewports": ["mobile"], "waitMs": 1800 },
     { "name": "person-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&person=%E5%85%B3%E7%BE%BD", "viewports": ["desktop"], "waitMs": 1800 },
-    { "name": "person-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&person=%E5%85%B3%E7%BE%BD", "viewports": ["mobile"], "waitMs": 1800 }
+    { "name": "person-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&person=%E5%85%B3%E7%BE%BD", "viewports": ["mobile"], "waitMs": 1800 },
+    { "name": "media-desktop", "url": "http://127.0.0.1:8766/index.html?vp=desktop&site=sc-chengdu-wuhouci", "viewports": ["desktop"], "waitMs": 2200 },
+    { "name": "media-mobile", "url": "http://127.0.0.1:8766/index.html?vp=mobile&site=sc-chengdu-wuhouci", "viewports": ["mobile"], "waitMs": 2200 }
   ]
 }

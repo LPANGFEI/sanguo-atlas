@@ -677,6 +677,70 @@ try {
   const q11 = await ev(`({ meta: document.getElementById("list-meta").textContent, empty: document.querySelector("#site-list li.list-empty")?.textContent || null, li: document.querySelectorAll("#site-list li[data-id]").length })`);
   check("person+year empty shows 该年无点位", q11.meta === `公元 208 年 · 孔子 · 显示 0 / ${kongzi.count} 个点位` && q11.empty === "该年无点位" && q11.li === 0, `${q11.meta}|${q11.empty}`);
 
+  // ---------- 媒体层（v0.3 批 ⑧-2） ----------
+  const mediaEntries = allData.filter((f) => Array.isArray(f.properties.media) && f.properties.media.length);
+  const wuhou = allData.find((f) => f.properties.id === "sc-chengdu-wuhouci");
+  const wuhouMedia = (wuhou.properties.media || [])[0] || {};
+  const baidi = allData.find((f) => f.properties.id === "cq-fengjie-baidicheng");
+  const baidiMedia = (baidi.properties.media || [])[0] || {};
+  const noMediaEntry = allData.find((f) => !(Array.isArray(f.properties.media) && f.properties.media.length));
+  check(`media entries = ${mediaEntries.length} & local files exist`, mediaEntries.length >= 3 && mediaEntries.every((f) => f.properties.media.every((m) => m.url.startsWith("media/") && fs.existsSync(path.join(ROOT, "site", m.url)))), `n=${mediaEntries.length}`);
+
+  // 13.1 ?site= 深链打开弹窗 + 首图加载 + 版权行
+  await nav(BASE + "?site=sc-chengdu-wuhouci");
+  await sleep(400);
+  const x1 = await ev(`(() => {
+    const pop = document.querySelector(".leaflet-popup .popup");
+    const img = pop ? pop.querySelector("img.popup-media") : null;
+    const meta = pop ? pop.querySelector(".popup-media-meta") : null;
+    const a = meta ? meta.querySelector("a") : null;
+    return {
+      open: !!pop && pop.querySelector("h3")?.textContent === "成都武侯祠",
+      src: img ? img.getAttribute("src") : "",
+      alt: img ? img.getAttribute("alt") : "",
+      loaded: img ? img.complete && img.naturalWidth > 0 : false,
+      figs: pop ? pop.querySelectorAll("figure.popup-media-fig").length : -1,
+      meta: meta ? meta.textContent : "",
+      href: a ? a.getAttribute("href") : "",
+      target: a ? a.getAttribute("target") : "",
+      rel: a ? a.getAttribute("rel") : "",
+    };
+  })()`);
+  check("?site= deep link opens popup with media image loaded", x1.open && x1.src === wuhouMedia.url && x1.alt.includes("成都武侯祠") && x1.loaded && x1.figs === 1, `${x1.src}|loaded=${x1.loaded}|figs=${x1.figs}`);
+  check("media meta shows caption/credit/license link", x1.meta.includes(wuhouMedia.credit) && x1.meta.includes(wuhouMedia.license) && x1.meta.includes(wuhouMedia.caption) && x1.href === wuhouMedia.source && x1.target === "_blank" && x1.rel === "noopener", `${x1.meta}|${x1.href}`);
+
+  // 13.2 第二张媒体图可加载（镜像复制 site/media）
+  await nav(BASE + "?site=cq-fengjie-baidicheng");
+  await sleep(400);
+  const x2 = await ev(`(() => {
+    const pop = document.querySelector(".leaflet-popup .popup");
+    const img = pop ? pop.querySelector("img.popup-media") : null;
+    const a = pop ? pop.querySelector(".popup-media-meta a") : null;
+    return {
+      src: img ? img.getAttribute("src") : "",
+      loaded: img ? img.complete && img.naturalWidth > 0 : false,
+      w: img ? img.naturalWidth : 0,
+      license: a ? a.textContent : "",
+    };
+  })()`);
+  check("media 白帝城 image loaded via mirror", x2.src === baidiMedia.url && x2.loaded && x2.w > 0 && x2.license === "CC BY 2.5", `${x2.src}|w=${x2.w}|${x2.license}`);
+
+  // 13.3 无图条目弹窗不渲染媒体块 + 无效 ?site= 忽略
+  await nav(BASE + "?site=" + noMediaEntry.properties.id);
+  await sleep(200);
+  const x3 = await ev(`(() => {
+    const pop = document.querySelector(".leaflet-popup .popup");
+    return {
+      open: !!pop && pop.querySelector("h3")?.textContent === ${JSON.stringify(noMediaEntry.properties.name)},
+      figs: pop ? pop.querySelectorAll(".popup-media-fig").length : -1,
+      list: pop ? pop.querySelectorAll(".popup-media-list").length : -1,
+    };
+  })()`);
+  check("no-media popup has no media block", x3.open && x3.figs === 0 && x3.list === 0, JSON.stringify(x3));
+  await nav(BASE + "?site=nope");
+  const x4 = await ev(`({ popup: document.querySelectorAll(".leaflet-popup .popup").length, li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  check("invalid ?site= ignored", x4.popup === 0 && x4.li === TOTAL, `popup=${x4.popup}|li=${x4.li}`);
+
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);
   code = fails.length ? 1 : 0;

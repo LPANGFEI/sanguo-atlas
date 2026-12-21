@@ -16,6 +16,9 @@
 6. 人物线与事件别名（docs/13）：data/people.json 按 related_people 重算比对（scripts/gen_people.py
    build_people）；data/event_aliases.json 的 term 唯一、出自 related_events 词表、event_id 存在于
    data/events.json。
+7. 媒体层（docs/14）：media[].type 枚举；url 须为站内相对路径 media/… 且文件存在于 site/；
+   license 命中白名单（CC BY / CC BY-SA / CC0 / Public Domain / 自制 / 已授权）；credit、source
+   （来源文件页）不得为空；caption 若填须为字符串。
 
 用法（在仓库根目录执行）：
     py scripts/validate_geojson.py              # 全量验收（CI 与批次收官用，CI/pre-push 加 --strict）
@@ -75,6 +78,8 @@ COORD_STATUSES = {"已核", "待复核", "无法核实"}
 CANDIDATE_STATUSES = {"待核实", "已入库", "放弃"}
 
 MEDIA_TYPES = {"photo", "restoration", "document"}
+# 媒体层许可白名单（docs/14 §2）：license 须以任一前缀开头
+MEDIA_LICENSE_PREFIXES = ("CC BY", "CC0", "Public Domain", "自制", "已授权")
 
 # tier=1 只接受原址类实体（docs/03 规则 2）
 TIER1_ENTITY_NATURES = {"原址真迹", "原址重建"}
@@ -473,19 +478,43 @@ def validate_media(p: dict, where: str, report: Report) -> None:
     for i, item in enumerate(media):
         loc = f"{where} media[{i}]"
         if not isinstance(item, dict):
-            report.error(loc, "应为对象 {type, url, license, credit}")
+            report.error(loc, "应为对象 {type, url, license, credit, source}")
             continue
         if item.get("type") not in MEDIA_TYPES:
             report.error(
                 loc, f"type 应为 photo/restoration/document，实际为 {item.get('type')!r}"
             )
-        if is_blank(item.get("url")):
+        url = item.get("url")
+        if is_blank(url):
             report.error(loc, "url 不能为空")
-        # 规则 6：license 与 credit 不得为空
-        if is_blank(item.get("license")):
+        elif (
+            not isinstance(url, str)
+            or not url.startswith("media/")
+            or ".." in url.split("/")
+            or not (Path("site") / url).is_file()
+        ):
+            report.error(
+                loc,
+                f"url 须为站内相对路径 media/<文件名> 且文件存在于 site/（docs/14 §2），实际 {url!r}",
+            )
+        # 规则 6：license 与 credit 不得为空；docs/14：许可须命中白名单
+        license_text = item.get("license")
+        if is_blank(license_text):
             report.error(loc, "license 不能为空")
+        elif not isinstance(license_text, str) or not license_text.strip().startswith(
+            MEDIA_LICENSE_PREFIXES
+        ):
+            report.error(
+                loc,
+                f"license={license_text!r} 不在白名单（CC BY / CC BY-SA / CC0 / Public Domain / "
+                "自制 / 已授权，docs/14 §2）",
+            )
         if is_blank(item.get("credit")):
             report.error(loc, "credit 不能为空")
+        if is_blank(item.get("source")):
+            report.error(loc, "source 必填（来源文件页 URL，docs/14 §2）")
+        if "caption" in item and not isinstance(item.get("caption"), str):
+            report.error(loc, "caption 应为字符串")
 
 
 def validate_meta(p: dict, where: str, report: Report) -> None:
@@ -622,6 +651,8 @@ def validate_file(path: Path, report: Report) -> None:
         "ab_total": 0,
         "ab_quoted": 0,
         "timeline": 0,
+        "media_points": 0,
+        "media_total": 0,
     }
     for index, feature in enumerate(features):
         validate_feature(feature, rel, index, report)
@@ -663,6 +694,11 @@ def validate_file(path: Path, report: Report) -> None:
         stats["provinces"][str(props.get("province") or "<缺失>")] += 1
         if any(k in props for k in TIMELINE_KEYS):
             stats["timeline"] += 1
+        if path.name in CANONICAL_FILES:
+            media = props.get("media")
+            if isinstance(media, list) and media:
+                stats["media_points"] += 1
+                stats["media_total"] += len(media)
         if path.name in CANONICAL_FILES and props.get("evidence_level") in TIER1_EVIDENCE_LEVELS:
             stats["ab_total"] += 1
             sources = props.get("sources")
@@ -1301,6 +1337,19 @@ def print_status_section(report: Report) -> None:
         if report.alias_stats:
             parts.append(f"事件别名：{report.alias_stats['count']} 词")
         print(f"  {'｜'.join(parts)}（data/people.json、data/event_aliases.json，docs/13）")
+    media_points = sum(
+        stats.get("media_points", 0)
+        for name, stats in report.file_stats.items()
+        if Path(name).name in CANONICAL_FILES
+    )
+    media_total = sum(
+        stats.get("media_total", 0)
+        for name, stats in report.file_stats.items()
+        if Path(name).name in CANONICAL_FILES
+    )
+    print(
+        f"  媒体层：{media_points} 条配图｜{media_total} 张（site/media/，docs/14 §2，只读统计）"
+    )
     if provinces:
         prov_line = "、".join(f"{p}{n}" for p, n in provinces.most_common())
         print(f"  省份覆盖（条）：{prov_line}")
@@ -1424,7 +1473,7 @@ def main(argv: list[str] | None = None) -> int:
         description=(
             "校验《三国遗迹舆图》数据（docs/03 硬规则 + honors 达标身份 + 候选账本"
             " site_id/tier_hint/跨账本重名 + CSV 同步 + 事件年表 + 人物线/事件别名"
-            " + README 数字锚点）"
+            " + 媒体层 + README 数字锚点）"
         ),
         epilog=(
             "跨账本重名口径：忽略「放弃」留档行后，同名候选仍出现在 ≥2 个省的账本"
