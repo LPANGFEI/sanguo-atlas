@@ -6,6 +6,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { copyDataFiles, serveStatic } from "../static.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const PORT = 8766;
@@ -20,14 +21,7 @@ const TILE_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==",
   "base64"
 );
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".geojson": "application/json; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".png": "image/png",
-};
+const TILE_PREFIXES = ["/tiles/", "/tiles-jp/", "/tiles-light/"];
 
 export function findChrome() {
   return [
@@ -57,14 +51,11 @@ export async function ensureVendor() {
 
 export function buildMirror() {
   fs.rmSync(MIRROR, { recursive: true, force: true });
-  fs.mkdirSync(path.join(MIRROR, "data"), { recursive: true });
+  fs.mkdirSync(MIRROR, { recursive: true });
   for (const f of ["app.js", "style.css", "index.html"]) {
     fs.copyFileSync(path.join(ROOT, "site", f), path.join(MIRROR, f));
   }
-  const EXTRA_DATA = new Set(["events.json", "people.json", "event_aliases.json"]);
-  for (const f of fs.readdirSync(path.join(ROOT, "data")).filter((n) => n.endsWith(".geojson") || EXTRA_DATA.has(n))) {
-    fs.copyFileSync(path.join(ROOT, "data", f), path.join(MIRROR, "data", f));
-  }
+  copyDataFiles(path.join(ROOT, "data"), path.join(MIRROR, "data"));
 
   const htmlPath = path.join(MIRROR, "index.html");
   let html = fs.readFileSync(htmlPath, "utf8");
@@ -115,22 +106,13 @@ function copyDir(src, dest) {
 
 export function createMirrorServer() {
   return http.createServer((req, res) => {
-    const url = new URL(req.url, "http://127.0.0.1");
-    const pathname = decodeURIComponent(url.pathname);
-    if (pathname.startsWith("/tiles/") || pathname.startsWith("/tiles-jp/") || pathname.startsWith("/tiles-light/")) {
+    const { pathname } = new URL(req.url, "http://127.0.0.1");
+    if (TILE_PREFIXES.some((p) => pathname.startsWith(p))) {
       res.writeHead(200, { "content-type": "image/png", "cache-control": "max-age=3600" });
       res.end(TILE_PNG);
       return;
     }
-    const rel = pathname === "/" ? "/index.html" : pathname;
-    const p = path.join(MIRROR, rel);
-    if (!p.startsWith(MIRROR) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) {
-      res.writeHead(404);
-      res.end("404");
-      return;
-    }
-    res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" });
-    fs.createReadStream(p).pipe(res);
+    serveStatic(MIRROR, req, res);
   });
 }
 

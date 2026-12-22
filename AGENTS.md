@@ -52,6 +52,7 @@
 - `scripts/gen_people.py`：人物线索引生成（`related_people` → `data/people.json`）；`data/people.json`、`data/event_aliases.json`：人物线索引与事件别名归并表；`docs/08-人物线设计.md`：v0.3 第二项设计（D1–D6 拍板、契约、批 ⑦ 落地）。
 - `scripts/precheck.py`：docs/02 §八 入库前人工核实清单的机读子集预检（只读，不替代校验器；`--id` 看单条明细）。
 - `scripts/candidates.py`：候选账本工具（`list` / `verify` / `set`；写操作默认 dry-run，需显式 `--write`）。
+- `scripts/schema_common.py`（校验器 / 预检 / 账本 / 导出 / 人物线共享常量与工具）与 `scripts/ledger_audit.py`（候选账本审计共用逻辑，校验器与 `candidates.py verify` 同口径）；`scripts/static.mjs`：`preview.mjs` 与 `scripts/visual/mirror.mjs` 共用静态服务与数据清单。
 - `scripts/preview.mjs` + `package.json`：本地预览（`npm start`，同步 `data/` → `site/data/` 起 127.0.0.1:8000）与离线镜像（`npm run mirror`）。
 - `docs/03-数据字段规范.md`：字段语义；`docs/04`：来源与版权红线；`docs/02` §八：入库前人工核实清单。
 - 注：更早的候选表格（旧 docs/06–09）已于 2026-12-20 删除（原文见 git 历史 `ead2698`），候选以 `data/candidates/` 为准；06–09 编号自 2026-12-21 重排复用为 修订记录 / 时间轴设计 / 人物线设计 / 媒体层设计。

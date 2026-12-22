@@ -75,11 +75,14 @@ function list(arr, sep = "、") {
   return Array.isArray(arr) && arr.length ? arr.map(esc).join(sep) : "";
 }
 
-function scrollMenuToActive(menu) {
-  const el = menu.querySelector(".people-option.active");
+function scrollIntoCenter(container, el) {
   if (!el) return;
-  const top = el.getBoundingClientRect().top - menu.getBoundingClientRect().top + menu.scrollTop;
-  menu.scrollTop = Math.max(0, top - (menu.clientHeight - el.offsetHeight) / 2);
+  const top = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+  container.scrollTop = Math.max(0, top - (container.clientHeight - el.offsetHeight) / 2);
+}
+
+function scrollMenuToActive(menu) {
+  scrollIntoCenter(menu, menu.querySelector(".people-option.active"));
 }
 
 const COORD_NOTE = {
@@ -125,6 +128,12 @@ function relatedEventsHtml(terms) {
   }).join("、");
 }
 
+function sourcesListHtml(sources) {
+  return (Array.isArray(sources) ? sources : [])
+    .map((s) => `<li>${esc(s.text)}${s.note ? ` <span class="src-note">（${esc(s.note)}）</span>` : ""}</li>`)
+    .join("");
+}
+
 function mediaHtml(f) {
   const p = f.properties;
   const items = Array.isArray(p.media) ? p.media : [];
@@ -168,9 +177,7 @@ function popupHtml(f) {
   ].join("");
 
   const sources = Array.isArray(p.sources) && p.sources.length
-    ? `<div class="src-block"><b>出处</b><ul>${p.sources.map((s) =>
-        `<li>${esc(s.text)}${s.note ? ` <span class="src-note">（${esc(s.note)}）</span>` : ""}</li>`
-      ).join("")}</ul></div>`
+    ? `<div class="src-block"><b>出处</b><ul>${sourcesListHtml(p.sources)}</ul></div>`
     : "";
 
   let disputes = "";
@@ -252,6 +259,7 @@ async function handleCopyLink(btn) {
 
 // ---------- 数据加载与渲染 ----------
 const allFeatures = [];   // { feature, layer, themeLayer }
+const itemById = new Map();
 const markers = L.layerGroup().addTo(map);
 const themeMarkers = L.layerGroup();
 let themeMode = false;
@@ -384,7 +392,7 @@ function clusterIcon(items) {
 function applyActivePin() {
   document.querySelectorAll(".tomb-pin.active, .site-pin.active").forEach((el) => el.classList.remove("active"));
   if (!activeId) return;
-  const item = allFeatures.find((it) => it.feature.properties.id === activeId);
+  const item = itemById.get(activeId);
   const themeEl = item?.themeLayer?.getElement()?.querySelector(".tomb-pin");
   if (themeEl) themeEl.classList.add("active");
   const siteEl = item?.layer?.getElement()?.querySelector(".site-pin");
@@ -413,7 +421,7 @@ function hoverProvinceOnMap(name) {
 function hoverItemOnMap(id) {
   document.querySelectorAll(".leaflet-marker-icon.list-hover").forEach((el) => el.classList.remove("list-hover"));
   if (!id) return;
-  const item = allFeatures.find((it) => it.feature.properties.id === id);
+  const item = itemById.get(id);
   if (!item) return;
   const el = themeMode ? item.themeLayer?.getElement() : item.layer.getElement();
   if (el) el.classList.add("list-hover");
@@ -525,17 +533,17 @@ function applyFilter() {
   listResetEl.hidden = !hasActiveFilters();
   clearMapHover();
   let shown = 0;
+  let scopeTotal = 0;
+  const { province } = filters;
   allFeatures.forEach((item) => {
+    const p = item.feature.properties;
     item.layer._visible = matches(item, filters);
     if (item.layer._visible) shown++;
+    if ((!themeMode || item.isTomb) && (!province || p.province === province)
+      && (!activePerson || activePersonSites.has(p.id))) scopeTotal++;
   });
   renderMarkers();
   renderList(filters);
-  const { province } = filters;
-  const scopeTotal = allFeatures.filter((it) =>
-    (!themeMode || it.isTomb) && (!province || it.feature.properties.province === province)
-      && (!activePerson || activePersonSites.has(it.feature.properties.id))
-  ).length;
   const yearPrefix = timelineYear !== null ? `公元 ${timelineYear} 年 · ` : "";
   const personPrefix = activePerson ? `${activePerson} · ` : "";
   const prefix = province ? `${province} · ` : "";
@@ -543,8 +551,9 @@ function applyFilter() {
     ? `${yearPrefix}${personPrefix}${prefix}显示 ${shown} / ${scopeTotal} 座名人墓`
     : `${yearPrefix}${personPrefix}${prefix}显示 ${shown} / ${scopeTotal} 个点位`;
   if (themeMode) {
-    renderThemeMeta();
-    updateStats();
+    const stats = tombStats();
+    renderThemeMeta(stats);
+    updateStats(stats);
   }
 }
 
@@ -657,24 +666,28 @@ function centerMapForPopup({ animate = false, duration = 0.25 } = {}) {
   map.panTo(target, { animate, duration });
 }
 
+// 地图定位统一入口：可动效时 flyTo 到位（moveend）后再回调，否则瞬移后立即回调
+function flyOrJump(latlng, zoom, done, { skipIfThere = false } = {}) {
+  map.closePopup();
+  const already = skipIfThere && map.getZoom() === zoom && map.getCenter().distanceTo(latlng) < 1;
+  if (!already && canAnimate()) {
+    map.once("moveend", done);
+    map.flyTo(latlng, zoom, { duration: 0.6 });
+  } else {
+    map.setView(latlng, zoom, { animate: false });
+    done();
+  }
+}
+
 function focusOn(item) {
   const p = item.feature.properties;
   const targetZoom = themeMode ? Math.max(map.getZoom(), 12) : Math.max(map.getZoom(), 8);
-  const reveal = () => {
+  flyOrJump([p.lat, p.lng], targetZoom, () => {
     if (themeMode) renderThemeMarkers();
     const layer = themeMode ? item.themeLayer : item.layer;
     if (layer) layer.openPopup();
     applyActivePin();
-  };
-  map.closePopup();
-  const already = map.getZoom() === targetZoom && map.getCenter().distanceTo([p.lat, p.lng]) < 1;
-  if (!already && canAnimate()) {
-    map.once("moveend", reveal);
-    map.flyTo([p.lat, p.lng], targetZoom, { duration: 0.6 });
-  } else {
-    map.setView([p.lat, p.lng], targetZoom, { animate: false });
-    reveal();
-  }
+  }, { skipIfThere: true });
 }
 
 listEl.addEventListener("click", (e) => {
@@ -684,7 +697,7 @@ listEl.addEventListener("click", (e) => {
   }
   const li = e.target.closest("li[data-id]");
   if (!li) return;
-  const item = allFeatures.find((it) => it.feature.properties.id === li.dataset.id);
+  const item = itemById.get(li.dataset.id);
   if (!item) return;
   setActiveList(li.dataset.id);
   applyActivePin();
@@ -743,24 +756,23 @@ map.on("popupclose", () => {
   if (themeMode) scheduleThemeRender();
 });
 
-// 写地址栏时保留 history.state（?site= 手动选中标记靠它跨刷新区分，见启动段）
-function replaceUrl(url, extraState = null) {
+// 写地址栏参数（null / "" 删除）：保留 history.state（?site= 手动选中标记靠它跨刷新区分，见启动段）
+function syncUrlParams(params, extraState = null) {
+  const url = new URL(location.href);
+  for (const [key, value] of Object.entries(params)) {
+    if (value === null || value === undefined || value === "") url.searchParams.delete(key);
+    else url.searchParams.set(key, String(value));
+  }
   const prev = history.state && typeof history.state === "object" ? history.state : {};
   history.replaceState(extraState ? { ...prev, ...extraState } : prev, "", url);
 }
 
 function syncProvinceUrl() {
-  const url = new URL(location.href);
-  if (provinceEl.value) url.searchParams.set("province", provinceEl.value);
-  else url.searchParams.delete("province");
-  replaceUrl(url);
+  syncUrlParams({ province: provinceEl.value || null });
 }
 
 function syncSiteUrl() {
-  const url = new URL(location.href);
-  if (activeId) url.searchParams.set("site", activeId);
-  else url.searchParams.delete("site");
-  replaceUrl(url, activeId ? { sitePicked: true } : null);
+  syncUrlParams({ site: activeId || null }, activeId ? { sitePicked: true } : null);
 }
 
 searchEl.addEventListener("input", applyFilter);
@@ -784,12 +796,15 @@ provinceEl.addEventListener("change", () => {
   fitToVisible();
 });
 const tierFilterEl = document.getElementById("tier-filter");
-function updateTierButtons() {
-  tierFilterEl.querySelectorAll("button[data-tier]").forEach((btn) => {
-    const on = btn.dataset.tier === tierFilter;
+function setPressed(container, dataKey, activeValue) {
+  container.querySelectorAll(`button[data-${dataKey}]`).forEach((btn) => {
+    const on = btn.dataset[dataKey] === activeValue;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
+}
+function updateTierButtons() {
+  setPressed(tierFilterEl, "tier", tierFilter);
 }
 tierFilterEl.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-tier]");
@@ -830,8 +845,8 @@ function tombStats() {
   return { tombs, counts, tiers };
 }
 
-function renderThemeMeta() {
-  const { tombs, counts, tiers } = tombStats();
+function renderThemeMeta(stats = tombStats()) {
+  const { tombs, counts, tiers } = stats;
   const prefix = provinceEl.value ? `${provinceEl.value} · ` : "";
   themeMetaEl.textContent = `${prefix}${tombs.length} 座 · 核心 ${tiers[1] || 0} · 区域核心 ${tiers[2] || 0}`;
   factionEl.querySelectorAll("button[data-faction]").forEach((btn) => {
@@ -842,19 +857,15 @@ function renderThemeMeta() {
 }
 
 function updateFactionChips() {
-  factionEl.querySelectorAll("button[data-faction]").forEach((btn) => {
-    const active = btn.dataset.faction === factionFilter;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-pressed", active ? "true" : "false");
-  });
+  setPressed(factionEl, "faction", factionFilter);
 }
 
-function updateStats() {
+function updateStats(stats = null) {
   if (!themeMode) {
     statsEl.textContent = `v0.3 · ${allFeatures.length} 个点位 · 数据持续核实中`;
     return;
   }
-  const { tombs, counts } = tombStats();
+  const { tombs, counts } = stats || tombStats();
   const prefix = provinceEl.value ? `${provinceEl.value} · ` : "";
   statsEl.textContent = `${prefix}名人墓 ${tombs.length} 座 · 魏 ${counts.wei} / 蜀 ${counts.shu} / 吴 ${counts.wu}`;
 }
@@ -917,7 +928,7 @@ function setThemeMode(on, { fit = true } = {}) {
   updateFactionChips();
   applyFilter();
   if (fit) fitToVisible();
-  updateStats();
+  if (!on) updateStats();
   document.title = on ? "三国名人墓 · 三国遗迹舆图" : "三国遗迹舆图 · sanguo-atlas";
 }
 
@@ -951,6 +962,14 @@ function storeLocal(key, value) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
+// 收起 / 展开按钮统一维护 aria-expanded 与 label（title + aria-label）
+function setToggleButton(btn, collapsed, labels) {
+  btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  const label = collapsed ? labels.expand : labels.collapse;
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+}
+
 function setSidebarWidth(width, { persist = false } = {}) {
   const w = Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.round(width)));
   document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
@@ -962,10 +981,7 @@ function setSidebarWidth(width, { persist = false } = {}) {
 
 function setSidebarCollapsed(collapsed, { persist = true } = {}) {
   document.body.classList.toggle("sidebar-collapsed", collapsed);
-  sidebarToggleEl.setAttribute("aria-expanded", collapsed ? "false" : "true");
-  const label = collapsed ? "展开侧栏" : "收起侧栏";
-  sidebarToggleEl.title = label;
-  sidebarToggleEl.setAttribute("aria-label", label);
+  setToggleButton(sidebarToggleEl, collapsed, { expand: "展开侧栏", collapse: "收起侧栏" });
   if (persist) storeLocal(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
 }
 
@@ -1021,11 +1037,7 @@ const legendEls = ["legend", "theme-legend"].map((id) => document.getElementById
 function setLegendCollapsed(collapsed, { persist = true } = {}) {
   for (const el of legendEls) {
     el.classList.toggle("collapsed", collapsed);
-    const btn = el.querySelector(".legend-toggle");
-    btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
-    const label = collapsed ? "展开图例" : "收起图例";
-    btn.title = label;
-    btn.setAttribute("aria-label", label);
+    setToggleButton(el.querySelector(".legend-toggle"), collapsed, { expand: "展开图例", collapse: "收起图例" });
   }
   if (persist) storeLocal(LEGEND_COLLAPSED_KEY, collapsed ? "1" : "0");
 }
@@ -1038,24 +1050,26 @@ try {
   if (localStorage.getItem(LEGEND_COLLAPSED_KEY) === "1") setLegendCollapsed(true, { persist: false });
 } catch {}
 
-// ---------- 省份 / 类别下拉（可见层同人物线，隐藏原生 select 作状态源） ----------
-function setupPicker({ root, select, input, clear, chevron, menu, emptyText, onOptionHover }) {
+// ---------- 下拉选择框（省份 / 类别 / 人物共用；可见层自定义菜单，隐藏原生 select 作省份/类别的状态源） ----------
+function setupPicker({
+  root, select, input, clear, chevron, menu, emptyText, onOptionHover,
+  rows, getValue, onChoose, itemAttr = "value",
+}) {
   const state = { open: false, kb: -1 };
-  const rows = () => [...select.options].map((o, i) => {
-    const m = /\((\d+)\)\s*$/.exec(o.textContent);
-    return { value: o.value, name: i === 0 ? o.textContent : o.value, count: m ? Number(m[1]) : null };
-  });
+  const itemValue = (btn) => btn.dataset[itemAttr];
   const renderMenu = () => {
     const q = input.value.trim().toLowerCase();
-    const filtering = q && q !== (select.value || "").toLowerCase();
+    const selected = getValue();
+    const filtering = q && q !== (selected || "").toLowerCase();
     const list = rows().filter((r) => !filtering || r.name.toLowerCase().includes(q));
     menu.innerHTML = list.length
-      ? list.map((r, i) => `<button type="button" class="people-option${r.value && r.value === select.value ? " active" : ""}${i === state.kb ? " kb" : ""}" data-value="${esc(r.value)}" role="option" aria-selected="${r.value === select.value}"><span class="po-name">${esc(r.name)}</span>${r.count != null ? `<span class="po-count">${r.count} 个点位</span>` : ""}</button>`).join("")
+      ? list.map((r, i) => `<button type="button" class="people-option${r.value && r.value === selected ? " active" : ""}${i === state.kb ? " kb" : ""}" data-${itemAttr}="${esc(r.value)}" role="option" aria-selected="${r.value === selected}"><span class="po-name">${esc(r.name)}</span>${r.count != null ? `<span class="po-count">${r.count} 个点位</span>` : ""}</button>`).join("")
       : `<div class="people-empty">${esc(emptyText)}</div>`;
   };
   const sync = () => {
-    input.value = select.value || "";
-    clear.hidden = !select.value;
+    const value = getValue();
+    input.value = value || "";
+    clear.hidden = !value;
   };
   const setOpen = (open) => {
     state.open = open;
@@ -1067,47 +1081,57 @@ function setupPicker({ root, select, input, clear, chevron, menu, emptyText, onO
     if (open) { state.kb = -1; renderMenu(); scrollMenuToActive(menu); }
   };
   const choose = (v) => {
-    if (select.value !== v) {
-      select.value = v;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    onChoose(v);
     sync();
     setOpen(false);
   };
   root.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
-  select.addEventListener("change", () => { sync(); if (state.open) renderMenu(); });
-  input.addEventListener("focus", () => { if (!state.open) setOpen(true); if (select.value && input.value === select.value) input.select(); });
+  if (select) {
+    select.addEventListener("change", () => { sync(); if (state.open) renderMenu(); });
+  }
+  input.addEventListener("focus", () => {
+    if (!state.open) setOpen(true);
+    const value = getValue();
+    if (value && input.value === value) input.select();
+  });
   input.addEventListener("mousedown", () => { state.openAtDown = state.open; });
   input.addEventListener("click", () => {
     const wasOpen = state.openAtDown;
     state.openAtDown = false;
     if (wasOpen) { setOpen(false); input.blur(); return; }
     if (!state.open) setOpen(true);
-    if (select.value && input.value === select.value) input.select();
+    const value = getValue();
+    if (value && input.value === value) input.select();
   });
-  input.addEventListener("input", () => { if (!state.open) setOpen(true); else { state.kb = -1; renderMenu(); onOptionHover?.(null); } });
+  input.addEventListener("input", () => {
+    if (!state.open) setOpen(true);
+    else { state.kb = -1; renderMenu(); onOptionHover?.(null); }
+  });
   input.addEventListener("change", () => {
     const v = input.value.trim();
-    if (!v) { if (select.value) choose(""); return; }
+    if (!v) { if (getValue()) choose(""); return; }
     const hit = rows().find((r) => r.value && r.value === v);
-    if (hit) { if (select.value !== hit.value) choose(hit.value); else { sync(); setOpen(false); } }
-    else input.value = select.value || "";
+    if (hit) { if (getValue() !== hit.value) choose(hit.value); else { sync(); setOpen(false); } }
+    else input.value = getValue() || "";
   });
   chevron.addEventListener("click", () => {
     const open = !state.open;
     setOpen(open);
-    if (open) { input.focus(); if (select.value && input.value === select.value) input.select(); }
-    else input.blur();
+    if (open) {
+      input.focus();
+      const value = getValue();
+      if (value && input.value === value) input.select();
+    } else input.blur();
   });
   clear.addEventListener("click", () => { choose(""); input.blur(); });
   menu.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-value]");
-    if (btn) { choose(btn.dataset.value); input.blur(); }
+    const btn = e.target.closest(`button[data-${itemAttr}]`);
+    if (btn) { choose(itemValue(btn)); input.blur(); }
   });
   if (onOptionHover) {
     menu.addEventListener("mouseover", (e) => {
-      const btn = e.target.closest("button[data-value]");
-      if (btn) onOptionHover(btn.dataset.value || null);
+      const btn = e.target.closest(`button[data-${itemAttr}]`);
+      if (btn) onOptionHover(itemValue(btn) || null);
     });
     menu.addEventListener("mouseleave", () => onOptionHover(null));
   }
@@ -1127,17 +1151,38 @@ function setupPicker({ root, select, input, clear, chevron, menu, emptyText, onO
     if (e.key !== "Enter") return;
     e.preventDefault();
     const kb = menu.querySelector(".people-option.kb");
-    if (state.open && kb) choose(kb.dataset.value);
+    if (state.open && kb) choose(itemValue(kb));
     else input.dispatchEvent(new Event("change"));
   });
   document.addEventListener("click", (e) => { if (state.open && !root.contains(e.target)) setOpen(false); });
   sync();
-  return { refresh: () => { sync(); if (state.open) renderMenu(); } };
+  renderMenu();
+  return {
+    refresh: () => { sync(); renderMenu(); },
+    close: () => setOpen(false),
+  };
+}
+
+function selectPickerOptions(select) {
+  return {
+    select,
+    rows: () => [...select.options].map((o, i) => {
+      const m = /\((\d+)\)\s*$/.exec(o.textContent);
+      return { value: o.value, name: i === 0 ? o.textContent : o.value, count: m ? Number(m[1]) : null };
+    }),
+    getValue: () => select.value,
+    onChoose: (v) => {
+      if (select.value !== v) {
+        select.value = v;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    },
+  };
 }
 
 const provincePicker = setupPicker({
+  ...selectPickerOptions(provinceEl),
   root: document.getElementById("province-picker"),
-  select: provinceEl,
   input: document.getElementById("province-display"),
   clear: document.getElementById("province-clear"),
   chevron: document.getElementById("province-chevron"),
@@ -1146,8 +1191,8 @@ const provincePicker = setupPicker({
   onOptionHover: (value) => hoverProvinceOnMap(value),
 });
 const categoryPicker = setupPicker({
+  ...selectPickerOptions(categoryEl),
   root: document.getElementById("category-picker"),
-  select: categoryEl,
   input: document.getElementById("category-display"),
   clear: document.getElementById("category-clear"),
   chevron: document.getElementById("category-chevron"),
@@ -1212,13 +1257,11 @@ function renderTimelineTicks() {
 
 function eventDetailHtml(ev) {
   const sites = (ev.sites || []).map((sid) => {
-    const item = allFeatures.find((it) => it.feature.properties.id === sid);
+    const item = itemById.get(sid);
     const name = item ? item.feature.properties.name : sid;
     return `<button type="button" class="tl-site" data-site="${esc(sid)}">${esc(name)}</button>`;
   }).join("");
-  const sources = (ev.sources || []).map((s) =>
-    `<li>${esc(s.text)}${s.note ? ` <span class="src-note">（${esc(s.note)}）</span>` : ""}</li>`
-  ).join("");
+  const sources = sourcesListHtml(ev.sources);
   return `<div class="tl-detail">
     <p class="tl-summary">${esc(ev.summary || "")}</p>
     <div class="tl-block"><b>出处</b><ul>${sources}</ul></div>
@@ -1279,12 +1322,7 @@ function syncTimelineState() {
 }
 
 function syncYearUrl() {
-  const url = new URL(location.href);
-  if (timelineYear !== null) url.searchParams.set("year", String(timelineYear));
-  else url.searchParams.delete("year");
-  if (activeEventId) url.searchParams.set("event", activeEventId);
-  else url.searchParams.delete("event");
-  replaceUrl(url);
+  syncUrlParams({ year: timelineYear, event: activeEventId });
 }
 
 function setTimelineYear(year, { fit = false } = {}) {
@@ -1298,27 +1336,18 @@ function setTimelineYear(year, { fit = false } = {}) {
 }
 
 function focusSiteById(sid) {
-  const item = allFeatures.find((it) => it.feature.properties.id === sid);
+  const item = itemById.get(sid);
   if (!item) return;
   activeId = sid;
   if (item.layer._visible) {
     focusOn(item);
   } else {
     const p = item.feature.properties;
-    const zoom = Math.max(map.getZoom(), 8);
-    const open = () => {
+    flyOrJump([p.lat, p.lng], Math.max(map.getZoom(), 8), () => {
       map.openPopup(popupHtml(item.feature), [p.lat, p.lng], SITE_POPUP_OPTS);
       centerMapForPopup({ animate: canAnimate() });
       applyActivePin();
-    };
-    map.closePopup();
-    if (canAnimate()) {
-      map.once("moveend", open);
-      map.flyTo([p.lat, p.lng], zoom, { duration: 0.6 });
-    } else {
-      map.setView([p.lat, p.lng], zoom, { animate: false });
-      open();
-    }
+    });
   }
   setActiveList(sid);
 }
@@ -1333,8 +1362,8 @@ function resetAllFilters() {
   activePersonSites = null;
   timelineYear = null;
   activeEventId = null;
-  personSearchEl.value = "";
-  setPeopleMenuOpen(false);
+  personPicker.close();
+  personPicker.refresh();
   map.closePopup();
   updateTierButtons();
   updateFactionChips();
@@ -1405,43 +1434,14 @@ const personLabelEl = document.getElementById("person-label");
 const personResetEl = document.getElementById("person-reset");
 const eventsLineCountEl = document.getElementById("events-line-count");
 const eventsLineListEl = document.getElementById("events-line-list");
-let peopleMenuOpen = false;
-let peopleMenuAtDown = false;
-let peopleMenuKb = -1;
-
-function renderPeopleMenu() {
-  const q = personSearchEl.value.trim().toLowerCase();
-  const filtering = q && q !== (activePerson || "").toLowerCase();
-  const sorted = peopleData.slice().sort((a, b) => a.name.localeCompare(b.name, "zh"));
-  const rows = filtering ? sorted.filter((p) => p.name.toLowerCase().includes(q)) : sorted;
-  peopleListEl.innerHTML = rows.length
-    ? rows.map((p, i) => `<button type="button" class="people-option${p.name === activePerson ? " active" : ""}${i === peopleMenuKb ? " kb" : ""}" data-person="${esc(p.name)}" role="option" aria-selected="${p.name === activePerson}"><span class="po-name">${esc(p.name)}</span><span class="po-count">${p.count} 个点位</span></button>`).join("")
-    : `<div class="people-empty">无匹配人物</div>`;
-}
-
-function setPeopleMenuOpen(open) {
-  peopleMenuOpen = open;
-  peopleListEl.hidden = !open;
-  personSearchEl.setAttribute("aria-expanded", open ? "true" : "false");
-  personChevronEl.setAttribute("aria-expanded", open ? "true" : "false");
-  personPickerEl.classList.toggle("open", open);
-  if (open) {
-    peopleMenuKb = -1;
-    renderPeopleMenu();
-    scrollMenuToActive(peopleListEl);
-  }
-}
 
 function renderPeopleControls() {
-  renderPeopleMenu();
+  personPicker.refresh();
   eventsLineCountEl.textContent = String(eventsData.length);
 }
 
 function syncPersonUrl() {
-  const url = new URL(location.href);
-  if (activePerson) url.searchParams.set("person", activePerson);
-  else url.searchParams.delete("person");
-  replaceUrl(url);
+  syncUrlParams({ person: activePerson });
 }
 
 function syncPersonUi() {
@@ -1462,8 +1462,7 @@ function selectPerson(name, { fit = true } = {}) {
   if (name && !peopleByName.has(name)) name = null;
   activePerson = name || null;
   activePersonSites = activePerson ? new Set(peopleByName.get(activePerson).site_ids) : null;
-  personSearchEl.value = activePerson || "";
-  setPeopleMenuOpen(false);
+  personPicker.refresh();
   syncPersonUrl();
   syncPersonUi();
   updateProvinceOptions();
@@ -1479,10 +1478,7 @@ function renderEventLine() {
 }
 
 function scrollActiveEventIntoView() {
-  const row = eventsLineListEl.querySelector(".el-row.active");
-  if (!row) return;
-  const top = row.getBoundingClientRect().top - eventsLineListEl.getBoundingClientRect().top + eventsLineListEl.scrollTop;
-  eventsLineListEl.scrollTop = Math.max(0, top - (eventsLineListEl.clientHeight - row.offsetHeight) / 2);
+  scrollIntoCenter(eventsLineListEl, eventsLineListEl.querySelector(".el-row.active"));
 }
 
 function openEventById(evId, { fit = true } = {}) {
@@ -1498,87 +1494,21 @@ function openEventById(evId, { fit = true } = {}) {
   if (fit) fitToVisible();
 }
 
-// 下拉按钮 mousedown 不让输入框失焦，避免 input 的 change 抢在 click 前回退输入值
-personPickerEl.addEventListener("mousedown", (e) => {
-  if (e.target.closest("button")) e.preventDefault();
+// 人物下拉：与省份 / 类别同一套选择器（无原生 select，状态源为 activePerson）
+const personPicker = setupPicker({
+  root: personPickerEl,
+  input: personSearchEl,
+  clear: personResetEl,
+  chevron: personChevronEl,
+  menu: peopleListEl,
+  emptyText: "无匹配人物",
+  itemAttr: "person",
+  rows: () => peopleData.slice()
+    .sort((a, b) => a.name.localeCompare(b.name, "zh"))
+    .map((p) => ({ value: p.name, name: p.name, count: p.count })),
+  getValue: () => activePerson || "",
+  onChoose: (v) => selectPerson(v || null),
 });
-personSearchEl.addEventListener("change", () => {
-  const value = personSearchEl.value.trim();
-  if (!value) {
-    if (activePerson) selectPerson(null);
-    return;
-  }
-  if (peopleByName.has(value)) {
-    if (value !== activePerson) selectPerson(value);
-    else setPeopleMenuOpen(false);
-  } else {
-    personSearchEl.value = activePerson || "";
-  }
-});
-function focusPeopleInput() {
-  personSearchEl.focus();
-  if (activePerson && personSearchEl.value === activePerson) personSearchEl.select();
-}
-personSearchEl.addEventListener("focus", () => {
-  if (!peopleMenuOpen) setPeopleMenuOpen(true);
-  if (activePerson && personSearchEl.value === activePerson) personSearchEl.select();
-});
-personSearchEl.addEventListener("mousedown", () => { peopleMenuAtDown = peopleMenuOpen; });
-personSearchEl.addEventListener("click", () => {
-  const wasOpen = peopleMenuAtDown;
-  peopleMenuAtDown = false;
-  if (wasOpen) {
-    setPeopleMenuOpen(false);
-    personSearchEl.blur();
-    return;
-  }
-  if (!peopleMenuOpen) setPeopleMenuOpen(true);
-  if (activePerson && personSearchEl.value === activePerson) personSearchEl.select();
-});
-personSearchEl.addEventListener("input", () => {
-  if (!peopleMenuOpen) setPeopleMenuOpen(true);
-  else {
-    peopleMenuKb = -1;
-    renderPeopleMenu();
-  }
-});
-personChevronEl.addEventListener("click", () => {
-  const open = !peopleMenuOpen;
-  setPeopleMenuOpen(open);
-  if (open) focusPeopleInput();
-  else personSearchEl.blur();
-});
-peopleListEl.addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-person]");
-  if (btn) { selectPerson(btn.dataset.person); personSearchEl.blur(); }
-});
-personSearchEl.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    if (!peopleMenuOpen) setPeopleMenuOpen(true);
-    const opts = [...peopleListEl.querySelectorAll(".people-option")];
-    if (!opts.length) return;
-    peopleMenuKb = (peopleMenuKb + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
-    renderPeopleMenu();
-    const kb = peopleListEl.querySelector(".people-option.kb");
-    if (kb) kb.scrollIntoView({ block: "nearest" });
-    return;
-  }
-  if (e.key === "Escape") {
-    setPeopleMenuOpen(false);
-    personSearchEl.blur();
-    return;
-  }
-  if (e.key !== "Enter") return;
-  e.preventDefault();
-  const kb = peopleListEl.querySelector(".people-option.kb");
-  if (peopleMenuOpen && kb) selectPerson(kb.dataset.person);
-  else personSearchEl.dispatchEvent(new Event("change"));
-});
-document.addEventListener("click", (e) => {
-  if (peopleMenuOpen && !personPickerEl.contains(e.target)) setPeopleMenuOpen(false);
-});
-personResetEl.addEventListener("click", () => { selectPerson(null); personSearchEl.blur(); });
 eventsLineListEl.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-event-open]");
   if (!btn) return;
@@ -1598,7 +1528,7 @@ document.addEventListener("click", (e) => {
   }
   const clusterItem = e.target.closest(".cluster-item[data-id]");
   if (clusterItem) {
-    const item = allFeatures.find((it) => it.feature.properties.id === clusterItem.dataset.id);
+    const item = itemById.get(clusterItem.dataset.id);
     if (item) {
       setActiveList(item.feature.properties.id);
       applyActivePin();
@@ -1639,7 +1569,9 @@ document.addEventListener("click", (e) => {
         if (!f.geometry || f.geometry.type !== "Point") return;
         const layer = makeMarker(f);
         const themeLayer = isTomb ? makeThemeMarker(f) : null;
-        allFeatures.push({ feature: f, layer, themeLayer, isTomb });
+        const item = { feature: f, layer, themeLayer, isTomb };
+        allFeatures.push(item);
+        itemById.set(f.properties.id, item);
       });
     });
 
@@ -1687,16 +1619,14 @@ document.addEventListener("click", (e) => {
     updateFactionChips();
     const wantSite = params.get("site");
     const sitePicked = !!(history.state && history.state.sitePicked);
-    const deepLink = !!(wantSite && !sitePicked && allFeatures.some((it) => it.feature.properties.id === wantSite));
+    const deepLink = !!(wantSite && !sitePicked && itemById.has(wantSite));
     // 深链直达时跳过初始 fitBounds，避免与 flyTo 抢 moveend 导致弹窗居中失效
     setThemeMode(location.hash === "#tombs", { fit: !deepLink });
     if (deepLink) {
       focusSiteById(wantSite);
     } else if (wantSite) {
       // 手动点开过的点位刷新后不再自动展开，并清掉地址栏里的 ?site=
-      const url = new URL(location.href);
-      url.searchParams.delete("site");
-      replaceUrl(url);
+      syncUrlParams({ site: null });
     }
     loading.classList.add("hidden");
   } catch (err) {

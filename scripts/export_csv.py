@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from schema_common import DATA_STEMS, ROOT
 
 COLUMNS = [
     "id", "name", "aliases", "category", "tier", "province", "city", "county",
@@ -44,7 +44,7 @@ def export(src: Path, dst: Path) -> int:
 
 
 def main() -> int:
-    for stem in ("sites", "tombs"):
+    for stem in DATA_STEMS:
         count = export(ROOT / "data" / f"{stem}.geojson", ROOT / "data" / f"{stem}.csv")
         print(f"{stem}.csv: {count} 行")
     return 0

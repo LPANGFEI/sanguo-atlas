@@ -93,14 +93,31 @@ try {
   };
   await send("Page.enable");
   await send("Runtime.enable");
+  // 页内 helper：跨导航常驻，供各 ev 片段复用（参数读取 / 原生 select 触发 / 盒尺寸 / 玻璃 token 判定）
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `window.__T = {
+      param: (name) => new URLSearchParams(location.search).get(name),
+      meta: () => document.getElementById("list-meta").textContent,
+      setSelect: (id, value) => { const el = document.getElementById(id); el.value = value; el.dispatchEvent(new Event("change", { bubbles: true })); return el; },
+      size: (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; },
+      glassBg: (cs) => /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor),
+      glassStyle: (cs) => window.__T.glassBg(cs) && (cs.backdropFilter || cs.webkitBackdropFilter || "").includes("blur(24px)"),
+      glass: (el) => el ? window.__T.glassStyle(getComputedStyle(el)) : null,
+      listCount: () => document.querySelectorAll("#site-list li[data-id]").length,
+    };`,
+  });
+  const setMotion = (value) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+  const setMobile = (width, height) => width
+    ? send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true })
+    : send("Emulation.clearDeviceMetricsOverride");
   // 默认按「减少动态」跑，地图跳转为同步瞬移，既有断言时序保持确定；A4 动效用例内临时切回 no-preference
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setMotion("reduce");
 
   const waitReady = async () => {
     for (let i = 0; i < 80; i++) {
       await sleep(200);
       try {
-        const ready = await ev(`(() => { const l = document.getElementById("loading"); return !!(l && l.classList.contains("hidden") && (document.querySelectorAll("#site-list li[data-id]").length > 0 || document.querySelector("#site-list li.list-empty"))); })()`);
+        const ready = await ev(`(() => { const l = document.getElementById("loading"); return !!(l && l.classList.contains("hidden") && (__T.listCount() > 0 || document.querySelector("#site-list li.list-empty"))); })()`);
         if (ready) return;
       } catch {}
     }
@@ -116,7 +133,7 @@ try {
   const s1 = await ev(`(() => {
     const el = document.getElementById("province-filter");
     const opts = [...el.options].map(o => [o.value, o.textContent]);
-    return { opts, value: el.value, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length, stats: document.getElementById("stats").textContent };
+    return { opts, value: el.value, meta: __T.meta(), li: __T.listCount(), stats: document.getElementById("stats").textContent };
   })()`);
   check(`options count = 1+${provinceNames.size}`, s1.opts.length === provinceNames.size + 1, String(s1.opts.length));
   check("first option 全部省份", s1.opts[0][0] === "" && s1.opts[0][1] === "全部省份", s1.opts[0][1]);
@@ -138,15 +155,13 @@ try {
 
   // 2. select 河南省
   const s2 = await ev(`(() => {
-    const el = document.getElementById("province-filter");
-    el.value = "河南省";
-    el.dispatchEvent(new Event("change", { bubbles: true }));
+    __T.setSelect("province-filter", "河南省");
     const vis = allFeatures.filter(it => it.layer._visible);
     const b = map.getBounds();
     return {
-      param: new URLSearchParams(location.search).get("province"),
-      meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      param: __T.param("province"),
+      meta: __T.meta(),
+      li: __T.listCount(),
       visible: vis.length,
       allInProvince: vis.every(it => it.feature.properties.province === "河南省"),
       provinceTotal: allFeatures.filter(it => it.feature.properties.province === "河南省").length,
@@ -174,12 +189,12 @@ try {
     const btns = [...document.querySelectorAll("#tier-filter button")];
     const core = btns.find(b => b.dataset.tier === "1");
     core.click();
-    const meta = document.getElementById("list-meta").textContent;
-    const li = document.querySelectorAll("#site-list li[data-id]").length;
+    const meta = __T.meta();
+    const li = __T.listCount();
     const vis = allFeatures.filter(it => it.layer._visible);
     const state = { pressed: core.getAttribute("aria-pressed"), active: core.classList.contains("active"), allT1: vis.every(it => (Number(it.feature.properties.tier) || 2) === 1) };
     btns.find(b => b.dataset.tier === "all").click();
-    return { meta, li, state, restored: document.getElementById("list-meta").textContent, pinsAll: document.querySelectorAll(".site-icon .site-pin").length, pressedAll: btns.find(b => b.dataset.tier === "all").getAttribute("aria-pressed") };
+    return { meta, li, state, restored: __T.meta(), pinsAll: document.querySelectorAll(".site-icon .site-pin").length, pressedAll: btns.find(b => b.dataset.tier === "all").getAttribute("aria-pressed") };
   })()`);
   check("tier 核心 only keeps 河南 prefix & /total", s3.state.pressed === "true" && s3.state.active && s3.state.allT1 && s3.meta === `河南省 · 显示 ${henanTier1} / ${henanTotal} 个点位` && s3.li === henanTier1 && henanTier1 > 0 && henanTier1 < henanTotal, `${s3.meta} li=${s3.li}`);
   check("tier 全部 restores both tiers & all pins", s3.restored === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位` && s3.pinsAll === henanTotal && s3.pressedAll === "true", `${s3.restored} pins=${s3.pinsAll}`);
@@ -188,12 +203,12 @@ try {
   await send("Page.reload");
   await sleep(500);
   await waitReady();
-  const s4 = await ev(`({ value: document.getElementById("province-filter").value, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  const s4 = await ev(`({ value: document.getElementById("province-filter").value, meta: __T.meta(), li: __T.listCount() })`);
   check("reload keeps 河南", s4.value === "河南省" && s4.meta.startsWith("河南省 · ") && s4.li === henanTotal, `${s4.value} | ${s4.meta} | ${s4.li}`);
 
   // 5. invalid province
   await nav(BASE + "?province=" + encodeURIComponent("火星省"));
-  const s5 = await ev(`({ value: document.getElementById("province-filter").value, meta: document.getElementById("list-meta").textContent, param: new URLSearchParams(location.search).get("province"), li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  const s5 = await ev(`({ value: document.getElementById("province-filter").value, meta: __T.meta(), param: __T.param("province"), li: __T.listCount() })`);
   check("invalid province falls back", s5.value === "" && s5.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && s5.li === TOTAL, `${s5.value}|${s5.meta}|li=${s5.li}`);
   check("invalid param stripped from URL", s5.param === null, String(s5.param));
 
@@ -227,8 +242,8 @@ try {
     return {
       theme: document.body.classList.contains("theme-tombs"),
       value: document.getElementById("province-filter").value,
-      meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      meta: __T.meta(),
+      li: __T.listCount(),
       tombInProvince: tombs.length,
       chips, expChips: { all: String(tombs.length), wei: String(fc.wei), shu: String(fc.shu), wu: String(fc.wu), other: String(fc.other) },
       themeMeta: document.getElementById("theme-meta").textContent, expMeta,
@@ -246,14 +261,13 @@ try {
 
   // 7. switch province while in #tombs → 四川
   const s7 = await ev(`(() => {
-    const el = document.getElementById("province-filter");
-    el.value = "四川省"; el.dispatchEvent(new Event("change", { bubbles: true }));
+    __T.setSelect("province-filter", "四川省");
     const tombs = allFeatures.filter(it => it.isTomb && it.feature.properties.province === "四川省");
     const fc = { wei: 0, shu: 0, wu: 0, other: 0 };
     tombs.forEach(it => { fc[factionOf(it.feature.properties)] += 1; });
     return {
-      hash: location.hash, param: new URLSearchParams(location.search).get("province"),
-      meta: document.getElementById("list-meta").textContent, theme: document.body.classList.contains("theme-tombs"),
+      hash: location.hash, param: __T.param("province"),
+      meta: __T.meta(), theme: document.body.classList.contains("theme-tombs"),
       themeMeta: document.getElementById("theme-meta").textContent,
       expMetaPrefix: "四川省 · " + tombs.length + " 座",
       stats: document.getElementById("stats").textContent,
@@ -267,8 +281,7 @@ try {
 
   // 8. back to all provinces in #tombs → national counts restored, labels stay tomb-scoped
   const s8 = await ev(`(() => {
-    const el = document.getElementById("province-filter");
-    el.value = ""; el.dispatchEvent(new Event("change", { bubbles: true }));
+    const el = __T.setSelect("province-filter", "");
     const tombs = allFeatures.filter(it => it.isTomb);
     const tombTotal = tombs.length;
     const fc = { wei: 0, shu: 0, wu: 0, other: 0 };
@@ -284,8 +297,8 @@ try {
     document.querySelectorAll("#faction-filter button").forEach(btn => { chips[btn.dataset.faction] = btn.querySelector("b").textContent; });
     const hn = [...el.options].find(o => o.value === "河南省");
     return {
-      param: new URLSearchParams(location.search).get("province"),
-      meta: document.getElementById("list-meta").textContent, tombTotal,
+      param: __T.param("province"),
+      meta: __T.meta(), tombTotal,
       themeMeta: document.getElementById("theme-meta").textContent,
       expThemeMeta: tombTotal + " 座 · 核心 " + (tiers[1] || 0) + " · 区域核心 " + (tiers[2] || 0),
       stats: document.getElementById("stats").textContent,
@@ -313,7 +326,7 @@ try {
       res({
         theme: document.body.classList.contains("theme-tombs"),
         value: el.value,
-        meta: document.getElementById("list-meta").textContent,
+        meta: __T.meta(),
         sichuanLabel: sichuan && sichuan.textContent,
         stats: document.getElementById("stats").textContent,
       });
@@ -327,12 +340,11 @@ try {
   // 10. replaceState no history growth; multiple switches
   await nav(BASE);
   const s10 = await ev(`(() => {
-    const el = document.getElementById("province-filter");
     const h0 = history.length;
-    el.value = "河南省"; el.dispatchEvent(new Event("change", { bubbles: true }));
-    const meta1 = document.getElementById("list-meta").textContent;
-    el.value = "湖北省"; el.dispatchEvent(new Event("change", { bubbles: true }));
-    const meta2 = document.getElementById("list-meta").textContent;
+    __T.setSelect("province-filter", "河南省");
+    const meta1 = __T.meta();
+    __T.setSelect("province-filter", "湖北省");
+    const meta2 = __T.meta();
     return { meta1, meta2, hist: [h0, history.length] };
   })()`);
   check(`河南 meta ${henanTotal}`, s10.meta1 === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位`, s10.meta1);
@@ -357,8 +369,8 @@ try {
       ticks: document.querySelectorAll("#timeline-ticks .timeline-tick").length,
       label: document.getElementById("year-label").textContent,
       resetHidden: document.getElementById("year-reset").hidden,
-      meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      meta: __T.meta(),
+      li: __T.listCount(),
       eventsHidden: document.getElementById("timeline-events").hidden,
     };
   })()`);
@@ -372,11 +384,11 @@ try {
   const t2 = await ev(`(() => {
     const vis = allFeatures.filter(it => it.layer._visible);
     return {
-      param: new URLSearchParams(location.search).get("year"),
+      param: __T.param("year"),
       label: document.getElementById("year-label").textContent,
       sliderVal: document.getElementById("year-slider").value,
-      meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      meta: __T.meta(),
+      li: __T.listCount(),
       visible: vis.length,
       allIn: vis.every(it => { const p = it.feature.properties; return p.year_start != null && p.year_start <= 208 && 208 <= p.year_end; }),
       evBtns: document.querySelectorAll("#timeline-events .tl-event-btn").length,
@@ -411,9 +423,9 @@ try {
     const tick = document.querySelector('#timeline-ticks .timeline-tick[data-year="228"]');
     tick.click();
     return {
-      param: new URLSearchParams(location.search).get("year"),
+      param: __T.param("year"),
       label: document.getElementById("year-label").textContent,
-      meta: document.getElementById("list-meta").textContent,
+      meta: __T.meta(),
       evNames: [...document.querySelectorAll("#timeline-events .tl-event-name")].map(e => e.textContent),
     };
   })()`);
@@ -425,12 +437,12 @@ try {
   const t5 = await ev(`(() => {
     const vis = allFeatures.filter(it => it.layer._visible);
     return {
-      meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      meta: __T.meta(),
+      li: __T.listCount(),
       visible: vis.length,
       allIn: vis.every(it => it.feature.properties.province === "河南省"),
       prov: document.getElementById("province-filter").value,
-      year: new URLSearchParams(location.search).get("year"),
+      year: __T.param("year"),
     };
   })()`);
   check("province+year stack (河南 208)", t5.prov === "河南省" && t5.year === "208" && t5.meta === `公元 208 年 · 河南省 · 显示 ${exp208hn} / ${henanTotal} 个点位` && t5.li === exp208hn && t5.visible === exp208hn && t5.allIn, `${t5.meta}|li=${t5.li}`);
@@ -449,31 +461,31 @@ try {
     return {
       empty: empty ? empty.textContent : null,
       btn: btn ? btn.textContent.trim() : null,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
-      meta: document.getElementById("list-meta").textContent,
+      li: __T.listCount(),
+      meta: __T.meta(),
     };
   })()`);
   check("empty year shows 该年无点位 + clear button", t6.empty.includes("该年无点位") && t6.btn === "清除筛选" && t6.li === 0 && t6.meta.includes("显示 0 / "), `${zeroCase.prov} ${zeroCase.y} | ${t6.meta}`);
 
   // 11.7 无效 year 回退 + 重载保留 + 滑杆 input 同步 URL（不增长历史）+ 清除
   await nav(BASE + "?year=999");
-  const t7 = await ev(`({ param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent })`);
+  const t7 = await ev(`({ param: __T.param("year"), label: document.getElementById("year-label").textContent, meta: __T.meta() })`);
   check("invalid year falls back & stripped", t7.param === null && t7.label === "全部年代" && t7.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${t7.param}|${t7.label}`);
 
   await nav(BASE + "?year=208");
   await send("Page.reload");
   await sleep(400);
   await waitReady();
-  const t8a = await ev(`({ label: document.getElementById("year-label").textContent, param: new URLSearchParams(location.search).get("year"), meta: document.getElementById("list-meta").textContent })`);
+  const t8a = await ev(`({ label: document.getElementById("year-label").textContent, param: __T.param("year"), meta: __T.meta() })`);
   check("reload keeps year=208", t8a.label === "公元 208 年" && t8a.param === "208" && t8a.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位`, `${t8a.label}|${t8a.meta}`);
   const t8 = await ev(`(async () => {
     const h0 = history.length;
     const s = document.getElementById("year-slider");
     s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
     await new Promise(r => setTimeout(r, 90));
-    const after = { param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent, hist: [h0, history.length] };
+    const after = { param: __T.param("year"), label: document.getElementById("year-label").textContent, meta: __T.meta(), hist: [h0, history.length] };
     document.getElementById("year-reset").click();
-    return { after, reset: { param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent } };
+    return { after, reset: { param: __T.param("year"), label: document.getElementById("year-label").textContent, meta: __T.meta() } };
   })()`);
   const exp220 = yearCount(220);
   check("slider input -> year 220 meta & url, no history growth", t8.after.param === "220" && t8.after.label === "公元 220 年" && t8.after.meta === `公元 220 年 · 显示 ${exp220} / ${TOTAL} 个点位` && t8.after.hist[0] === t8.after.hist[1], `${t8.after.param}|${t8.after.label}|${t8.after.hist.join("->")}`);
@@ -541,7 +553,7 @@ try {
     inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
     const allCount = menu.querySelectorAll(".people-option").length;
     [...menu.querySelectorAll(".people-option")].find(b => b.dataset.person === "诸葛亮").click();
-    const sel = { param: new URLSearchParams(location.search).get("person"), val: inp.value, label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden, menuHidden: menu.hidden, chevExpanded: chev.getAttribute("aria-expanded"), clearHidden: clear.hidden };
+    const sel = { param: __T.param("person"), val: inp.value, label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden, menuHidden: menu.hidden, chevExpanded: chev.getAttribute("aria-expanded"), clearHidden: clear.hidden };
     const ar = inp.getBoundingClientRect();
     const cr = clear.getBoundingClientRect();
     const vr = chev.getBoundingClientRect();
@@ -550,7 +562,7 @@ try {
     inp.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     const kbName = menu.querySelector(".people-option.kb .po-name")?.textContent || "";
     inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    const kbSel = { param: new URLSearchParams(location.search).get("person"), val: inp.value, menuHidden: menu.hidden, kbName };
+    const kbSel = { param: __T.param("person"), val: inp.value, menuHidden: menu.hidden, kbName };
     return { opened, filtered, allCount, sel, geom, kbSel };
   })()`);
   const zglCountP = peopleByName.get("诸葛亮").count;
@@ -595,9 +607,9 @@ try {
       provClearDisplay: getComputedStyle(document.getElementById("province-clear")).display,
     };
     s.value = "武侯"; s.dispatchEvent(new Event("input", { bubbles: true }));
-    const typed = { clearDisplay: getComputedStyle(sc).display, li: document.querySelectorAll("#site-list li[data-id]").length };
+    const typed = { clearDisplay: getComputedStyle(sc).display, li: __T.listCount() };
     sc.click();
-    const cleared = { val: s.value, li: document.querySelectorAll("#site-list li[data-id]").length, clearDisplay: getComputedStyle(sc).display };
+    const cleared = { val: s.value, li: __T.listCount(), clearDisplay: getComputedStyle(sc).display };
     return { before, typed, cleared };
   })()`);
   check("search & province/category pickers equal height (32px), pickers stacked one per row, native selects hidden", q1d.before.type === "text" && q1d.before.heights.every((x) => x === q1d.before.heights[0]) && q1d.before.heights[0] === 32 && q1d.before.stacked && q1d.before.nativeHidden, JSON.stringify(q1d.before));
@@ -619,7 +631,7 @@ try {
     disp.value = "河"; disp.dispatchEvent(new Event("input", { bubbles: true }));
     const filtered = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
     [...menu.querySelectorAll(".people-option")].find(b => b.querySelector(".po-name").textContent === "河南省").click();
-    const picked = { selVal: sel.value, dispVal: disp.value, menuHidden: menu.hidden, clearDisplay: getComputedStyle(clear).display, param: new URLSearchParams(location.search).get("province"), meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length };
+    const picked = { selVal: sel.value, dispVal: disp.value, menuHidden: menu.hidden, clearDisplay: getComputedStyle(clear).display, param: __T.param("province"), meta: __T.meta(), li: __T.listCount() };
     chev.click();
     const activeRow = menu.querySelector(".people-option.active .po-name")?.textContent || null;
     const ar = menu.querySelector(".people-option.active")?.getBoundingClientRect();
@@ -627,7 +639,7 @@ try {
     const activeInView = !!ar && ar.top >= mr2.top - 1 && ar.bottom <= mr2.bottom + 1;
     disp.value = ""; disp.dispatchEvent(new Event("input", { bubbles: true }));
     clear.click();
-    const cleared = { selVal: sel.value, dispVal: disp.value, clearDisplay: getComputedStyle(clear).display, param: new URLSearchParams(location.search).get("province"), meta: document.getElementById("list-meta").textContent };
+    const cleared = { selVal: sel.value, dispVal: disp.value, clearDisplay: getComputedStyle(clear).display, param: __T.param("province"), meta: __T.meta() };
     document.getElementById("category-chevron").click();
     const catNames = [...document.getElementById("category-list").querySelectorAll(".people-option .po-name")].map(e => e.textContent);
     const catRest = catNames.slice(1);
@@ -715,9 +727,9 @@ try {
     const first = rows[0];
     const names = rows.map(r => r.querySelector(".item-name").textContent);
     return {
-      param: new URLSearchParams(location.search).get("person"),
+      param: __T.param("person"),
       label: document.getElementById("person-label").textContent,
-      meta: document.getElementById("list-meta").textContent,
+      meta: __T.meta(),
       li: rows.length,
       visible: vis.length,
       allIn: vis.every(it => want.has(it.feature.properties.id)),
@@ -738,11 +750,11 @@ try {
     const want = new Set(${JSON.stringify(guanyu.site_ids)});
     const vis = allFeatures.filter(it => it.layer._visible);
     return {
-      meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      meta: __T.meta(),
+      li: __T.listCount(),
       visible: vis.length,
       allIn: vis.every(it => { const p = it.feature.properties; return want.has(p.id) && p.year_start != null && p.year_start <= 208 && 208 <= p.year_end; }),
-      param: new URLSearchParams(location.search).get("person"),
+      param: __T.param("person"),
     };
   })()`);
   check("person+year stack (关羽 208)", q3.param === "关羽" && q3.meta === `公元 208 年 · 关羽 · 显示 ${gy208} / ${gyCount} 个点位` && q3.li === gy208 && q3.visible === gy208 && q3.allIn, `${q3.meta}|li=${q3.li}`);
@@ -753,7 +765,7 @@ try {
     const want = new Set(${JSON.stringify(guanyu.site_ids)});
     const vis = allFeatures.filter(it => it.layer._visible);
     return {
-      meta: document.getElementById("list-meta").textContent,
+      meta: __T.meta(),
       visible: vis.length,
       allIn: vis.every(it => want.has(it.feature.properties.id) && it.feature.properties.province === "河南省"),
       prov: document.getElementById("province-filter").value,
@@ -769,8 +781,8 @@ try {
     const rows = [...document.querySelectorAll("#site-list li[data-id]")];
     const names = rows.map(r => r.querySelector(".item-name").textContent);
     const on = {
-      param: new URLSearchParams(location.search).get("person"),
-      meta: document.getElementById("list-meta").textContent,
+      param: __T.param("person"),
+      meta: __T.meta(),
       ids: rows.map(li => li.dataset.id),
       alphabetical: names.every((n, i) => i === 0 || String(names[i - 1]).localeCompare(String(n), "zh") <= 0),
       label: document.getElementById("person-label").textContent,
@@ -781,8 +793,8 @@ try {
     const rows2 = [...document.querySelectorAll("#site-list li[data-id]")];
     const names2 = rows2.map(r => r.querySelector(".item-name").textContent);
     const off = {
-      param: new URLSearchParams(location.search).get("person"),
-      meta: document.getElementById("list-meta").textContent,
+      param: __T.param("person"),
+      meta: __T.meta(),
       li: rows2.length,
       alphabetical: names2.every((n, i) => i === 0 || String(names2[i - 1]).localeCompare(String(n), "zh") <= 0),
       label: document.getElementById("person-label").textContent,
@@ -800,11 +812,11 @@ try {
   const q6 = await ev(`(() => {
     const inp = document.getElementById("person-search");
     inp.value = "刘备"; inp.dispatchEvent(new Event("change", { bubbles: true }));
-    const on = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent };
+    const on = { param: __T.param("person"), meta: __T.meta() };
     inp.value = "不存在的人"; inp.dispatchEvent(new Event("change", { bubbles: true }));
-    const bad = { param: new URLSearchParams(location.search).get("person"), val: inp.value };
+    const bad = { param: __T.param("person"), val: inp.value };
     document.getElementById("person-reset").click();
-    const cleared = { param: new URLSearchParams(location.search).get("person"), meta: document.getElementById("list-meta").textContent, label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden };
+    const cleared = { param: __T.param("person"), meta: __T.meta(), label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden };
     return { on, bad, cleared };
   })()`);
   const lbCount = peopleByName.get("刘备").count;
@@ -835,10 +847,10 @@ try {
     rows.find(r => r.dataset.eventOpen === "chibi-zhizhan").click();
     return {
       before, first,
-      year: new URLSearchParams(location.search).get("year"),
-      event: new URLSearchParams(location.search).get("event"),
+      year: __T.param("year"),
+      event: __T.param("event"),
       label: document.getElementById("year-label").textContent,
-      meta: document.getElementById("list-meta").textContent,
+      meta: __T.meta(),
       open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
       detail: !!document.querySelector("#timeline-events .tl-detail"),
       tlShown: getComputedStyle(tlPanel).display !== "none",
@@ -880,7 +892,7 @@ try {
     const s = document.getElementById("year-slider");
     s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
     await new Promise(r => setTimeout(r, 90));
-    return { cap: document.getElementById("events-capsule-value").textContent, eventParam: new URLSearchParams(location.search).get("event"), yearParam: new URLSearchParams(location.search).get("year"), tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none" };
+    return { cap: document.getElementById("events-capsule-value").textContent, eventParam: __T.param("event"), yearParam: __T.param("year"), tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none" };
   })()`);
   check("year change clears active event & reverts events capsule", q7c.cap === `${eventsData.length} 条` && q7c.eventParam === null && q7c.yearParam === "220" && q7c.tlOpen, JSON.stringify(q7c));
 
@@ -896,7 +908,7 @@ try {
       tlCapsule: document.getElementById("timeline-toggle").innerText,
       evCapsule: document.getElementById("events-capsule-value").textContent,
       label: document.getElementById("year-label").textContent,
-      eventParam: new URLSearchParams(location.search).get("event"),
+      eventParam: __T.param("event"),
       activeEventId, timelineYear,
     };
     document.getElementById("events-capsule").click();
@@ -931,11 +943,11 @@ try {
         cap: document.getElementById("events-capsule-value").textContent,
         hidden: clr.hidden,
         activeEventId,
-        eventParam: new URLSearchParams(location.search).get("event"),
-        yearParam: new URLSearchParams(location.search).get("year"),
+        eventParam: __T.param("event"),
+        yearParam: __T.param("year"),
         label: document.getElementById("year-label").textContent,
         tlCapsule: document.getElementById("timeline-toggle").innerText,
-        meta: document.getElementById("list-meta").textContent,
+        meta: __T.meta(),
         activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
         evOpen: getComputedStyle(document.getElementById("events-panel")).display !== "none",
       },
@@ -955,7 +967,7 @@ try {
       activeEventId,
       activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
       evOpen: getComputedStyle(document.getElementById("events-panel")).display !== "none",
-      yearParam: new URLSearchParams(location.search).get("year"),
+      yearParam: __T.param("year"),
       label: document.getElementById("year-label").textContent,
     };
   })()`);
@@ -964,10 +976,10 @@ try {
   // 12.8 ?event= 直达 + 无效 event 剔除
   await nav(BASE + "?event=chibi-zhizhan");
   const q8 = await ev(`({
-    year: new URLSearchParams(location.search).get("year"),
-    event: new URLSearchParams(location.search).get("event"),
+    year: __T.param("year"),
+    event: __T.param("event"),
     label: document.getElementById("year-label").textContent,
-    meta: document.getElementById("list-meta").textContent,
+    meta: __T.meta(),
     open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
     detail: !!document.querySelector("#timeline-events .tl-detail"),
     tlShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
@@ -976,7 +988,7 @@ try {
   })`);
   check("?event=chibi-zhizhan direct load", q8.event === "chibi-zhizhan" && q8.year === "208" && q8.label === "公元 208 年" && q8.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q8.open === "chibi-zhizhan" && q8.detail === true && q8.tlShown && !q8.evShown && q8.evCapsule === "赤壁之战", `${q8.event}|${q8.year}|${q8.open}|${q8.evCapsule}`);
   await nav(BASE + "?year=220&event=nope");
-  const q8b = await ev(`({ year: new URLSearchParams(location.search).get("year"), event: new URLSearchParams(location.search).get("event"), label: document.getElementById("year-label").textContent, evCapsule: document.getElementById("events-capsule-value").textContent })`);
+  const q8b = await ev(`({ year: __T.param("year"), event: __T.param("event"), label: document.getElementById("year-label").textContent, evCapsule: document.getElementById("events-capsule-value").textContent })`);
   check("invalid event stripped, year kept", q8b.event === null && q8b.year === "220" && q8b.label === "公元 220 年" && q8b.evCapsule === `${eventsData.length} 条`, `${q8b.event}|${q8b.year}|${q8b.label}|${q8b.evCapsule}`);
 
   // 12.9 弹窗 related_events 词：同名/别名可点直达事件；未归并词保持纯文本
@@ -990,8 +1002,8 @@ try {
     if (target) target.click();
     return {
       links,
-      year: new URLSearchParams(location.search).get("year"),
-      event: new URLSearchParams(location.search).get("event"),
+      year: __T.param("year"),
+      event: __T.param("event"),
       open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
       detail: !!document.querySelector("#timeline-events .tl-detail"),
     };
@@ -1010,18 +1022,18 @@ try {
 
   // 12.10 无效 person 回退 + 重载保留 person=关羽
   await nav(BASE + "?person=" + encodeURIComponent("火星人"));
-  const q10 = await ev(`({ param: new URLSearchParams(location.search).get("person"), label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden, meta: document.getElementById("list-meta").textContent })`);
+  const q10 = await ev(`({ param: __T.param("person"), label: document.getElementById("person-label").textContent, labelHidden: document.getElementById("person-label").hidden, meta: __T.meta() })`);
   check("invalid person falls back & stripped", q10.param === null && q10.labelHidden === true && q10.label === "" && q10.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, `${q10.param}|${q10.label}`);
   await nav(BASE + "?person=" + encodeURIComponent("关羽"));
   await send("Page.reload");
   await sleep(400);
   await waitReady();
-  const q10b = await ev(`({ param: new URLSearchParams(location.search).get("person"), label: document.getElementById("person-label").textContent, meta: document.getElementById("list-meta").textContent, li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  const q10b = await ev(`({ param: __T.param("person"), label: document.getElementById("person-label").textContent, meta: __T.meta(), li: __T.listCount() })`);
   check("reload keeps person=关羽", q10b.param === "关羽" && q10b.label === `关羽 · ${gyCount} 个点位` && q10b.meta === `关羽 · 显示 ${gyCount} / ${gyCount} 个点位` && q10b.li === gyCount, `${q10b.param}|${q10b.meta}`);
 
   // 12.11 人物 + 空年份 → 「该年无点位」（孔子 4 条全在窗外）
   await nav(BASE + "?person=" + encodeURIComponent("孔子") + "&year=208");
-  const q11 = await ev(`({ meta: document.getElementById("list-meta").textContent, empty: document.querySelector("#site-list li.list-empty")?.textContent || null, btn: !!document.querySelector("#site-list li.list-empty button[data-reset-filters]"), li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  const q11 = await ev(`({ meta: __T.meta(), empty: document.querySelector("#site-list li.list-empty")?.textContent || null, btn: !!document.querySelector("#site-list li.list-empty button[data-reset-filters]"), li: __T.listCount() })`);
   check("person+year empty shows 该年无点位", q11.meta === `公元 208 年 · 孔子 · 显示 0 / ${kongzi.count} 个点位` && q11.empty.includes("该年无点位") && q11.btn && q11.li === 0, `${q11.meta}|${q11.empty}`);
 
   // ---------- 媒体层（v0.3 批 ⑧-2） ----------
@@ -1085,7 +1097,7 @@ try {
   })()`);
   check("no-media popup has no media block", x3.open && x3.figs === 0 && x3.list === 0, JSON.stringify(x3));
   await nav(BASE + "?site=nope");
-  const x4 = await ev(`({ popup: document.querySelectorAll(".leaflet-popup .popup").length, li: document.querySelectorAll("#site-list li[data-id]").length, siteParam: new URLSearchParams(location.search).get("site") })`);
+  const x4 = await ev(`({ popup: document.querySelectorAll(".leaflet-popup .popup").length, li: __T.listCount(), siteParam: __T.param("site") })`);
   check("invalid ?site= ignored & stripped", x4.popup === 0 && x4.li === TOTAL && x4.siteParam === null, `popup=${x4.popup}|li=${x4.li}|site=${x4.siteParam}`);
 
   // ---------- 布局与交互（底部时间轴 / 侧栏收起与拖宽 / 碑丛列表卡 / 弹窗放大） ----------
@@ -1352,17 +1364,17 @@ try {
     s.value = "zzzzzz"; s.dispatchEvent(new Event("input", { bubbles: true }));
     const empty = document.querySelector("#site-list li.list-empty");
     const btn = empty ? empty.querySelector("button[data-reset-filters]") : null;
-    const before = { text: empty ? empty.textContent : null, btn: btn ? btn.textContent.trim() : null, li: document.querySelectorAll("#site-list li[data-id]").length };
+    const before = { text: empty ? empty.textContent : null, btn: btn ? btn.textContent.trim() : null, li: __T.listCount() };
     if (btn) btn.click();
     const after = {
       search: s.value,
       province: document.getElementById("province-filter").value,
       provinceDisplay: document.getElementById("province-display").value,
-      year: new URLSearchParams(location.search).get("year"),
-      provinceParam: new URLSearchParams(location.search).get("province"),
+      year: __T.param("year"),
+      provinceParam: __T.param("province"),
       label: document.getElementById("year-label").textContent,
-      meta: document.getElementById("list-meta").textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      meta: __T.meta(),
+      li: __T.listCount(),
       empty: document.querySelectorAll("#site-list li.list-empty").length,
     };
     return { before, after };
@@ -1382,7 +1394,7 @@ try {
   check("A3 plain search zero hits shows empty state (was blank list)", !!a3b.text && a3b.text.includes("无匹配点位") && a3b.btn, JSON.stringify(a3b));
 
   // 15.6 A4 动效：no-preference 下点位定位走 flyTo（非瞬移，到位后开弹窗），站点标记 hover 放大有过渡
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await setMotion("no-preference");
   const hoverPos = await ev(`(() => {
     for (const pin of document.querySelectorAll(".site-icon .site-pin")) {
       const r = pin.getBoundingClientRect();
@@ -1457,7 +1469,7 @@ try {
 
   // 15.7 A4b 减少动态偏好下保持瞬移（reduce 为测试默认档，验证即时同步定位）
   // 注意 Leaflet 淡出动画在移除弹窗 DOM 前有 200ms 延迟，同步瞬间旧弹窗仍留在 DOM，需等淡出后再核对可见弹窗。
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setMotion("reduce");
   const a4b = await ev(`(async () => {
     const list = document.getElementById("site-list");
     const rows = [...list.querySelectorAll("li[data-id]")];
@@ -1513,7 +1525,7 @@ try {
       hidden: btn.hidden,
       pressedAll: document.querySelector('#tier-filter button[data-tier="all"]').getAttribute("aria-pressed"),
       meta: meta.textContent,
-      li: document.querySelectorAll("#site-list li[data-id]").length,
+      li: __T.listCount(),
     };
     return { initial, shown, after };
   })()`);
@@ -1530,7 +1542,7 @@ try {
     const rows = [...list.querySelectorAll("li[data-id]")];
     const id0 = rows[0].dataset.id;
     rows[0].click();
-    const url1 = new URLSearchParams(location.search).get("site");
+    const url1 = __T.param("site");
     const pop = document.querySelector(".leaflet-popup .popup");
     const copyBtn = pop ? pop.querySelector(".popup-copy-link[data-copy-link]") : null;
     const label0 = copyBtn ? copyBtn.textContent.trim() : null;
@@ -1542,10 +1554,10 @@ try {
     const label1 = copyBtn ? copyBtn.textContent.trim() : null;
     const otherId = rows[rows.length - 1].dataset.id;
     allFeatures.find(it => it.feature.properties.id === otherId).layer.openPopup();
-    const url2 = new URLSearchParams(location.search).get("site");
+    const url2 = __T.param("site");
     location.hash = "#tombs";
     await new Promise(r => setTimeout(r, 320));
-    const siteAfterTheme = new URLSearchParams(location.search).get("site");
+    const siteAfterTheme = __T.param("site");
     return { id0, url1, otherId, url2, label0, label1, copied, expect, siteAfterTheme, theme: document.body.classList.contains("theme-tombs") };
   })()`);
   check("B2 selection writes ?site= (list click & map popup) and copy-link copies the deep link", b2.url1 === b2.id0 && b2.url2 === b2.otherId && b2.label0 === "复制链接" && b2.label1 === "已复制" && b2.copied === b2.expect && b2.copied.includes("site=" + b2.id0), JSON.stringify(b2));
@@ -1562,20 +1574,20 @@ try {
       s.value = y;
       s.dispatchEvent(new Event("input", { bubbles: true }));
     }
-    const syncState = { year: timelineYear, param: new URLSearchParams(location.search).get("year"), calls };
+    const syncState = { year: timelineYear, param: __T.param("year"), calls };
     await new Promise(r => setTimeout(r, 110));
-    const afterFrame = { calls, year: timelineYear, param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent };
+    const afterFrame = { calls, year: timelineYear, param: __T.param("year"), label: document.getElementById("year-label").textContent };
     s.value = "225";
     s.dispatchEvent(new Event("input", { bubbles: true }));
     s.dispatchEvent(new Event("change", { bubbles: true }));
-    const afterChange = { calls, year: timelineYear, param: new URLSearchParams(location.search).get("year") };
+    const afterChange = { calls, year: timelineYear, param: __T.param("year") };
     window.applyFilter = orig;
     return { syncState, afterFrame, afterChange };
   })()`);
   check("B4 slider input coalesces to one apply per frame; change flushes synchronously", b4.syncState.year === null && b4.syncState.param === null && b4.syncState.calls === 0 && b4.afterFrame.calls === 1 && b4.afterFrame.year === 220 && b4.afterFrame.param === "220" && b4.afterFrame.label === "公元 220 年" && b4.afterChange.calls === 2 && b4.afterChange.year === 225 && b4.afterChange.param === "225", JSON.stringify(b4));
 
   // 16.4 B5 下拉菜单与底部面板进入过渡（no-preference 生效；关闭保持即时）
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await setMotion("no-preference");
   await nav(BASE);
   const b5 = await ev(`(() => {
     const chev = document.getElementById("person-chevron");
@@ -1594,14 +1606,14 @@ try {
   })()`);
   const durOk = (d) => { const v = parseFloat(d); return v >= 0.1 && v <= 0.25; };
   check("B5 dropdown & bottom panel animate in (160-180ms) while close stays instant", b5.menuAnim.shown && b5.menuAnim.name === "menu-in" && durOk(b5.menuAnim.dur) && b5.panelAnim.shown && b5.panelAnim.name === "panel-in" && durOk(b5.panelAnim.dur) && b5.closed, JSON.stringify(b5));
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setMotion("reduce");
 
   // 16.5 B3 移动端触控热区（390×844 视口）
-  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await setMobile(390, 844);
   await nav(BASE + "?year=208");
   await sleep(150);
   const m3 = await ev(`(() => {
-    const h = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    const h = __T.size;
     const cap = h("#timeline-toggle");
     const close = h("#timeline-close");
     const reset = h("#year-reset");
@@ -1619,16 +1631,15 @@ try {
   check("B3 mobile (390px) touch targets: tick>=16, close>=32, reset/capsule/tl-site>=32, rows>=36", m3.vw === 390 && !!m3.tick && Math.min(m3.tick.w, m3.tick.h) >= 16 && !!m3.close && m3.close.w >= 32 && m3.close.h >= 32 && !!m3.reset && m3.reset.h >= 32 && !!m3.cap && m3.cap.h >= 32 && !!m3.tlSite && m3.tlSite.h >= 32 && !!m3.evBtn && m3.evBtn.h >= 36 && !!m3.elRow && m3.elRow.h >= 36 && !!m3.opt && m3.opt.h >= 36, JSON.stringify(m3));
 
   // 16.6 统一玻璃材质与层级：侧栏默认无右缘细线、图例/菜单/时间轴/事件线/弹窗同款玻璃（.45 + blur24）、时间轴压在侧栏之上、弹层统一 panel-in
-  await send("Emulation.clearDeviceMetricsOverride");
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await setMobile();
+  await setMotion("no-preference");
   await nav(BASE);
   await sleep(250);
   const g1 = await ev(`(() => {
     const line = getComputedStyle(document.getElementById("sidebar-resizer"), "::after").backgroundColor;
-    const glass = (cs) => /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor) && (cs.backdropFilter || "").includes("blur(24px)");
     const lg = getComputedStyle(document.getElementById("legend"));
     const menu = getComputedStyle(document.getElementById("people-list"));
-    return { line, legend: glass(lg), menu: glass(menu) };
+    return { line, legend: __T.glassStyle(lg), menu: __T.glassStyle(menu) };
   })()`);
   check("unified glass: sidebar edge line hidden & legend/menu use 0.45 + blur24", (g1.line === "rgba(0, 0, 0, 0)" || g1.line === "transparent") && g1.legend && g1.menu, JSON.stringify(g1));
   await nav(BASE + "?year=208");
@@ -1638,17 +1649,17 @@ try {
     const r = p.getBoundingClientRect();
     const top = document.elementFromPoint(250, Math.round(r.top + r.height / 2));
     const cs = getComputedStyle(p);
-    return { z: Number(getComputedStyle(document.getElementById("timeline")).zIndex), sidebarZ: Number(getComputedStyle(document.getElementById("sidebar")).zIndex), above: !!(top && top.closest("#timeline-panel")), bg: /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor), blur: (cs.backdropFilter || "").includes("blur(24px)"), anim: cs.animationName === "panel-in" };
+    return { z: Number(getComputedStyle(document.getElementById("timeline")).zIndex), sidebarZ: Number(getComputedStyle(document.getElementById("sidebar")).zIndex), above: !!(top && top.closest("#timeline-panel")), glass: __T.glassStyle(cs), anim: cs.animationName === "panel-in" };
   })()`);
-  check("timeline panel sits above sidebar & uses unified glass + panel-in", g2.z > g2.sidebarZ && g2.above && g2.bg && g2.blur && g2.anim, JSON.stringify(g2));
+  check("timeline panel sits above sidebar & uses unified glass + panel-in", g2.z > g2.sidebarZ && g2.above && g2.glass && g2.anim, JSON.stringify(g2));
   await ev(`document.getElementById("events-capsule").click(); true`);
   await sleep(300);
   const g2b = await ev(`(() => {
     const p = document.getElementById("events-panel");
     const cs = getComputedStyle(p);
-    return { shown: cs.display !== "none", bg: /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor), blur: (cs.backdropFilter || "").includes("blur(24px)"), anim: cs.animationName === "panel-in", inner: /rgba\\(255, 255, 255, 0\\.5\\)/.test(getComputedStyle(document.querySelector(".events-line-list")).backgroundColor) };
+    return { shown: cs.display !== "none", glass: __T.glassStyle(cs), anim: cs.animationName === "panel-in", inner: /rgba\\(255, 255, 255, 0\\.5\\)/.test(getComputedStyle(document.querySelector(".events-line-list")).backgroundColor) };
   })()`);
-  check("events panel uses unified glass + panel-in (inner list lighter translucent)", g2b.shown && g2b.bg && g2b.blur && g2b.anim && g2b.inner, JSON.stringify(g2b));
+  check("events panel uses unified glass + panel-in (inner list lighter translucent)", g2b.shown && g2b.glass && g2b.anim && g2b.inner, JSON.stringify(g2b));
   await nav(BASE + "?site=sc-zigong-huanhougong");
   await sleep(1200);
   const g3 = await ev(`(() => {
@@ -1656,10 +1667,10 @@ try {
     if (!w) return { missing: true };
     const cs = getComputedStyle(w);
     const tip = getComputedStyle(document.querySelector(".leaflet-popup-tip"));
-    return { bg: /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor), blur: (cs.backdropFilter || "").includes("blur(24px)"), anim: cs.animationName === "panel-in", tip: /rgba\\([^)]*0\\.45\\)/.test(tip.backgroundColor) };
+    return { glass: __T.glassStyle(cs), anim: cs.animationName === "panel-in", tip: __T.glassBg(tip) };
   })()`);
-  check("popup card uses unified glass + panel-in (tip matches)", g3.bg && g3.blur && g3.anim && g3.tip, JSON.stringify(g3));
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  check("popup card uses unified glass + panel-in (tip matches)", g3.glass && g3.anim && g3.tip, JSON.stringify(g3));
+  await setMotion("reduce");
 
   // ---------- 17. 交互打磨批③（悬停联动高亮 / 复位视野 / 列表键盘遍历 / 搜索与读屏无障碍 / 弹窗无障碍 / 移动端补漏热区） ----------
   // 17.1 悬停联动高亮：省份下拉选项 hover → 该省可见点位强调 + 其余淡化；离开清空；列表项 hover → 单点强调
@@ -1755,10 +1766,10 @@ try {
       vt0: slider.getAttribute("aria-valuetext"),
     };
     s.value = "武侯"; s.dispatchEvent(new Event("input", { bubbles: true }));
-    out.typed = { li: document.querySelectorAll("#site-list li[data-id]").length, clearHidden: document.getElementById("search-clear").hidden };
+    out.typed = { li: __T.listCount(), clearHidden: document.getElementById("search-clear").hidden };
     s.focus();
     s.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    out.afterEsc = { val: s.value, li: document.querySelectorAll("#site-list li[data-id]").length, focused: document.activeElement === s, clearHidden: document.getElementById("search-clear").hidden };
+    out.afterEsc = { val: s.value, li: __T.listCount(), focused: document.activeElement === s, clearHidden: document.getElementById("search-clear").hidden };
     document.querySelector('#timeline-ticks .timeline-tick[data-year="208"]').click();
     out.vt1 = slider.getAttribute("aria-valuetext");
     document.getElementById("year-reset").click();
@@ -1768,20 +1779,20 @@ try {
   check("17.5 search attrs + Esc clears & keeps focus; list-meta role=status; slider aria-valuetext follows year", a11.attrs.ac === "off" && a11.attrs.sp === "false" && a11.attrs.ek === "search" && a11.role === "status" && a11.vt0 === "全部年代" && a11.typed.li > 0 && a11.typed.li < TOTAL && !a11.typed.clearHidden && a11.afterEsc.val === "" && a11.afterEsc.li === TOTAL && a11.afterEsc.focused && a11.afterEsc.clearHidden && a11.vt1 === "公元 208 年" && a11.vt2 === "全部年代", JSON.stringify(a11));
 
   // 17.6 移动端补漏热区：弹窗关闭钮 / 复制链接 / 空态清除筛选 / 复位视野（390×844）
-  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await setMobile(390, 844);
   await nav(BASE + "?site=sc-chengdu-wuhouci");
   await sleep(250);
   const m4 = await ev(`(() => {
-    const h = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    const h = __T.size;
     return { vw: window.innerWidth, close: h(".leaflet-popup-close-button"), copy: h(".popup-copy-link"), resetView: h(".leaflet-control-reset-view button") };
   })()`);
   await nav(BASE + "?province=" + encodeURIComponent(zeroCase.prov) + "&year=" + zeroCase.y);
   const m4b = await ev(`(() => { const el = document.querySelector("#site-list li.list-empty .list-empty-reset"); const r = el ? el.getBoundingClientRect() : null; return r ? { w: Math.round(r.width), h: Math.round(r.height) } : null; })()`);
-  await send("Emulation.clearDeviceMetricsOverride");
+  await setMobile();
   check("17.6 mobile extra touch targets: popup close>=32, copy link>=30, empty reset>=32, reset-view>=32", m4.vw === 390 && !!m4.close && m4.close.w >= 32 && m4.close.h >= 32 && !!m4.copy && m4.copy.h >= 30 && !!m4.resetView && m4.resetView.w >= 32 && m4.resetView.h >= 32 && !!m4b && m4b.h >= 32, JSON.stringify({ ...m4, emptyReset: m4b }));
 
   // 16.7 刷新不自动重开上次手动点开的点位（history.state.sitePicked 标记 + 清理 ?site=）；新开深链仍直达并整体居中
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setMotion("reduce");
   await nav(BASE);
   await sleep(200);
   const u1 = await ev(`(() => {
@@ -1806,15 +1817,15 @@ try {
   check("fresh deep link ?site= still opens popup centered in map viewport", u3.open && Math.abs(u3.dx) <= 3 && Math.abs(u3.dy) <= 3, JSON.stringify(u3));
 
   // 16.8 选择省份只定位到省级视野（fitBounds maxZoom 7），小直辖市不放大到街级
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setMotion("reduce");
   await nav(BASE + "?province=" + encodeURIComponent("北京市"));
   await sleep(150);
-  const pz1 = await ev(`(() => { const b = map.getBounds(); return { zoom: map.getZoom(), shown: document.querySelectorAll("#site-list li[data-id]").length, inView: allFeatures.filter(it => it.layer._visible).every(it => b.contains([it.feature.properties.lat, it.feature.properties.lng])) }; })()`);
+  const pz1 = await ev(`(() => { const b = map.getBounds(); return { zoom: map.getZoom(), shown: __T.listCount(), inView: allFeatures.filter(it => it.layer._visible).every(it => b.contains([it.feature.properties.lat, it.feature.properties.lng])) }; })()`);
   await nav(BASE);
   await sleep(150);
-  await ev(`(() => { const sel = document.getElementById("province-filter"); sel.value = "浙江省"; sel.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
+  await ev(`!!__T.setSelect("province-filter", "浙江省")`);
   await sleep(200);
-  const pz2 = await ev(`(() => ({ zoom: map.getZoom(), shown: document.querySelectorAll("#site-list li[data-id]").length }))()`);
+  const pz2 = await ev(`(() => ({ zoom: map.getZoom(), shown: __T.listCount() }))()`);
   check("province selection fits province view with maxZoom 7 (no street-level zoom)", pz1.shown >= 1 && pz1.zoom >= 5 && pz1.zoom <= 7 && pz1.inView && pz2.shown > 0 && pz2.zoom <= 7, JSON.stringify({ pz1, pz2 }));
 
   // ---------- 18. 交互打磨批④：全站毛玻璃（顶栏浮层玻璃 + 地图延伸至顶栏下方 + 地图控件玻璃化） ----------
@@ -1832,7 +1843,7 @@ try {
     const layers = document.querySelector(".leaflet-control-layers").getBoundingClientRect();
     const rootVar = getComputedStyle(document.documentElement).getPropertyValue("--topbar-h").trim();
     return {
-      pos: cs.position, bg: cs.backgroundColor, blur: cs.backdropFilter || cs.webkitBackdropFilter || "", z: Number(cs.zIndex),
+      pos: cs.position, glass: __T.glassStyle(cs), z: Number(cs.zIndex),
       vh: window.innerHeight,
       mapTop: Math.round(mr.top), layoutH: Math.round(lr.height), mapH: Math.round(mr.height),
       overlap: tb.bottom > mr.top + 10,
@@ -1841,10 +1852,10 @@ try {
       rootVar,
     };
   })()`);
-  check("18.1 topbar is glass overlay above full-height map (map starts y=0, sidebar & leaflet controls offset below topbar)", g5.pos === "absolute" && /rgba\([^)]*0\.45\)/.test(g5.bg) && g5.blur.includes("blur(24px)") && g5.z > 1500 && g5.mapTop === 0 && g5.layoutH === g5.vh && g5.mapH === g5.vh && g5.overlap && Math.abs(g5.sidebarTop - g5.tbBottom) <= 1 && parseInt(g5.rootVar) >= g5.tbH - 1 && parseInt(g5.rootVar) <= g5.tbH + 1 && g5.zoomTop >= g5.tbBottom - 1 && g5.resetTop >= g5.tbBottom - 1 && g5.layersTop >= g5.tbBottom - 1, JSON.stringify(g5));
+  check("18.1 topbar is glass overlay above full-height map (map starts y=0, sidebar & leaflet controls offset below topbar)", g5.pos === "absolute" && g5.glass && g5.z > 1500 && g5.mapTop === 0 && g5.layoutH === g5.vh && g5.mapH === g5.vh && g5.overlap && Math.abs(g5.sidebarTop - g5.tbBottom) <= 1 && parseInt(g5.rootVar) >= g5.tbH - 1 && parseInt(g5.rootVar) <= g5.tbH + 1 && g5.zoomTop >= g5.tbBottom - 1 && g5.resetTop >= g5.tbBottom - 1 && g5.layersTop >= g5.tbBottom - 1, JSON.stringify(g5));
 
   const g6 = await ev(`(() => {
-    const glass = (el) => { if (!el) return null; const cs = getComputedStyle(el); return /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor) && (cs.backdropFilter || "").includes("blur(24px)"); };
+    const glass = __T.glass;
     return {
       zoom: glass(document.querySelector(".leaflet-control-zoom-in")),
       zoomOut: glass(document.querySelector(".leaflet-control-zoom-out")),
@@ -1855,7 +1866,7 @@ try {
   })()`);
   check("18.2 map controls (zoom / reset / layers / attribution) share unified glass", g6.zoom && g6.zoomOut && g6.reset && g6.layers && g6.attribution, JSON.stringify(g6));
 
-  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await setMobile(390, 844);
   await nav(BASE);
   await sleep(150);
   const g7 = await ev(`(() => {
@@ -1867,10 +1878,10 @@ try {
     const layers = document.querySelector(".leaflet-control-layers").getBoundingClientRect();
     const rootVar = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h"));
     const cs = getComputedStyle(tbEl);
-    return { tbH: Math.round(tb.height), rootVar, tbBottom: Math.round(tb.bottom), mapTop: Math.round(mr.top), layoutH: Math.round(lr.height), vh: window.innerHeight, zoomTop: Math.round(zoom.top), layersTop: Math.round(layers.top), bg: cs.backgroundColor, blur: cs.backdropFilter || "" };
+    return { tbH: Math.round(tb.height), rootVar, tbBottom: Math.round(tb.bottom), mapTop: Math.round(mr.top), layoutH: Math.round(lr.height), vh: window.innerHeight, zoomTop: Math.round(zoom.top), layersTop: Math.round(layers.top), glass: __T.glassStyle(cs) };
   })()`);
-  await send("Emulation.clearDeviceMetricsOverride");
-  check("18.3 mobile: topbar glass wraps taller, map starts y=0 & controls sit below floating topbar", g7.mapTop === 0 && g7.layoutH === g7.vh && g7.tbH > 60 && Math.abs(g7.rootVar - g7.tbH) <= 1 && g7.zoomTop >= g7.tbBottom - 1 && g7.layersTop >= g7.tbBottom - 1 && /rgba\([^)]*0\.45\)/.test(g7.bg) && g7.blur.includes("blur(24px)"), JSON.stringify(g7));
+  await setMobile();
+  check("18.3 mobile: topbar glass wraps taller, map starts y=0 & controls sit below floating topbar", g7.mapTop === 0 && g7.layoutH === g7.vh && g7.tbH > 60 && Math.abs(g7.rootVar - g7.tbH) <= 1 && g7.zoomTop >= g7.tbBottom - 1 && g7.layersTop >= g7.tbBottom - 1 && g7.glass, JSON.stringify(g7));
 
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);

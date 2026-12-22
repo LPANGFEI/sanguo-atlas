@@ -78,10 +78,13 @@ sanguo-atlas/
 ├── site/                     # 在线舆图（Leaflet，部署到 GitHub Pages）；site/media/ 为入仓图片（docs/09 §2）
 ├── scripts/
 │   ├── validate_geojson.py   # 数据校验器（标准库，无依赖；门槛 + 看板二合一）
+│   ├── schema_common.py      # 脚本共享常量与小工具（校验器 / 预检 / 候选账本 / 导出 / 人物线共用）
+│   ├── ledger_audit.py       # 候选账本校验共用逻辑（校验器与 candidates.py verify 同口径）
 │   ├── export_csv.py         # 全量 CSV 导出（sites.csv / tombs.csv）
 │   ├── gen_people.py         # 人物线索引生成（related_people → data/people.json）
 │   ├── precheck.py           # 入库前人工核实预检（docs/02 §八 机读子集，只读）
 │   ├── candidates.py         # 候选账本工具（list / verify / set；写操作默认 dry-run）
+│   ├── static.mjs            # 共享静态文件服务与站点数据清单（preview.mjs / visual/mirror.mjs 共用）
 │   ├── preview.mjs           # 本地预览：同步 data/ → site/data/ 并起 127.0.0.1:8000（npm start）
 │   ├── pre-push              # 推送前数据校验入口
 │   ├── archive/              # 一次性历史脚本存档（不纳入校验与 CI）

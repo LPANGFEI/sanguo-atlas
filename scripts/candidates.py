@@ -28,25 +28,21 @@ import json
 import sys
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent.parent
 _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
-from validate_geojson import (  # noqa: E402
-    ACTIVE_CANDIDATE_STATUSES,
-    CANDIDATE_STATUSES,
-)
+from ledger_audit import audit_ledgers  # noqa: E402
+from schema_common import CANDIDATE_STATUSES, DATA_FILES, ROOT  # noqa: E402
 
-CANDIDATE_DIR = _ROOT / "data" / "candidates"
-FORMAL_FILES = ("sites.geojson", "tombs.geojson")
+CANDIDATE_DIR = ROOT / "data" / "candidates"
 STATUS_ORDER = ("待核实", "已入库", "放弃")
 
 
 def load_formal() -> dict[str, dict]:
     formal: dict[str, dict] = {}
-    for filename in FORMAL_FILES:
-        path = _ROOT / "data" / filename
+    for filename in DATA_FILES:
+        path = ROOT / "data" / filename
         data = json.loads(path.read_text(encoding="utf-8"))
         for feature in data.get("features", []):
             props = feature.get("properties") or {}
@@ -129,101 +125,37 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 def cmd_verify(args: argparse.Namespace) -> int:
     formal = load_formal()
-    ledgers = load_ledgers()
+    ledgers_raw = load_ledgers()
     issues: list[str] = []
-    name_entries: dict[str, list[tuple[str, str]]] = {}
-    linked: dict[str, str] = {}
-    counts = {status: 0 for status in STATUS_ORDER}
-    total_rows = 0
-    missing_note = 0
-    duplicate_site_ids: set[str] = set()
-
-    for province, (_path, data) in ledgers.items():
-        rows = data.get("candidates")
+    ledgers: list[tuple[str, str, list]] = []
+    for province, (path, data) in ledgers_raw.items():
+        rows = data.get("candidates") if isinstance(data, dict) else None
         if not isinstance(rows, list):
             issues.append(f"{province}: 账本缺少 candidates 数组")
             continue
-        seen: set[str] = set()
-        for index, row in enumerate(rows):
-            if not isinstance(row, dict):
-                issues.append(f"{province}[{index}]: 应为对象")
-                continue
-            total_rows += 1
-            name = row.get("name")
-            where = f"{province}[{index}] {name}"
-            if not isinstance(name, str) or not name.strip():
-                issues.append(f"{province}[{index}]: 缺少 name")
-            elif name in seen:
-                issues.append(f"{where}: 同文件重名")
-            else:
-                seen.add(name)
-            status = row.get("status")
-            if status not in CANDIDATE_STATUSES:
-                issues.append(f"{where}: status “{status}” 不在枚举内")
-                continue
-            counts[status] += 1
-            if isinstance(name, str) and name.strip():
-                name_entries.setdefault(name, []).append((province, status))
-
-            tier_hint = row.get("tier_hint")
-            if tier_hint is not None and (
-                isinstance(tier_hint, bool)
-                or not isinstance(tier_hint, int)
-                or tier_hint not in (1, 2, 3)
-            ):
-                issues.append(f"{where}: tier_hint {tier_hint!r} 应为 1/2/3")
-
-            if status == "已入库":
-                site_id = row.get("site_id")
-                if not isinstance(site_id, str) or not site_id.strip():
-                    issues.append(f"{where}: 已入库缺 site_id")
-                elif site_id not in formal:
-                    issues.append(f"{where}: site_id “{site_id}” 悬空（正式数据中不存在）")
-                else:
-                    if site_id in linked:
-                        duplicate_site_ids.add(site_id)
-                        issues.append(f"{where}: site_id “{site_id}” 重复回链（另见 {linked[site_id]}）")
-                    else:
-                        linked[site_id] = f"{province}/{name}"
-                    formal_tier = formal[site_id]["tier"]
-                    if tier_hint is None:
-                        issues.append(f"{where}: 已入库缺 tier_hint（对应条目 tier={formal_tier}）")
-                    elif tier_hint != formal_tier:
-                        issues.append(
-                            f"{where}: tier_hint={tier_hint} 与正式条目 “{site_id}” tier={formal_tier} 不一致"
-                        )
-                if not str(row.get("note") or "").strip():
-                    missing_note += 1
-
-    cross_active: list[str] = []
-    abandoned_homonyms: list[str] = []
-    for name, entries in sorted(name_entries.items()):
-        provinces_all = {province for province, _status in entries}
-        if len(provinces_all) < 2:
-            continue
-        active_provinces = sorted(
-            {province for province, status in entries if status in ACTIVE_CANDIDATE_STATUSES}
-        )
-        detail = "、".join(f"{province}·{status}" for province, status in entries)
-        if len(active_provinces) >= 2:
-            cross_active.append(f"跨账本同名活跃候选「{name}」：{detail}")
-        else:
-            abandoned_homonyms.append(f"「{name}」（{detail}）")
-    issues.extend(cross_active)
-
-    unlinked = sorted(
-        sid for sid in formal if sid not in linked and not sid.startswith("example-")
+        ledgers.append((province, str(path.relative_to(ROOT)), rows))
+    audit = audit_ledgers(
+        ledgers, formal, candidate_dir_label=str(CANDIDATE_DIR.relative_to(ROOT))
     )
-    for sid in unlinked:
-        issues.append(f"{sid}: 正式数据条目无候选池回链")
 
+    counts = audit.candidate_counter
     print("候选账本只读校验（verify）")
-    print(f"  账本文件：{len(ledgers)} 个｜候选 {total_rows} 条" + "（" + f"待核实 {counts['待核实']} / 已入库 {counts['已入库']} / 放弃 {counts['放弃']}" + "）")
-    print(f"  site_id 回链：{len(linked)}/{len(formal)}（重复 {len(duplicate_site_ids)} 见问题清单）｜正式数据无回链 {len(unlinked)}")
-    print(f"  已入库缺 note：{missing_note} 条（历史存量统计，仅提示不阻断）")
-    print(f"  跨账本同名活跃候选：{len(cross_active)} 条｜放弃留档同名对（不阻断）：{len(abandoned_homonyms)} 条")
-    for item in abandoned_homonyms:
+    print(
+        f"  账本文件：{len(ledgers_raw)} 个｜候选 {audit.total_rows} 条（待核实 {counts.get('待核实', 0)}"
+        f" / 已入库 {counts.get('已入库', 0)} / 放弃 {counts.get('放弃', 0)}）"
+    )
+    print(
+        f"  site_id 回链：{len(audit.linked_ids)}/{len(formal)}"
+        f"（重复 {len(audit.duplicate_links)} 见问题清单）｜正式数据无回链 {len(audit.unlinked_ids)}"
+    )
+    print(f"  已入库缺 note：{audit.missing_note} 条（历史存量统计，仅提示不阻断）")
+    print(
+        f"  跨账本同名活跃候选：{len(audit.cross_active)} 条｜放弃留档同名对（不阻断）："
+        f"{len(audit.abandoned_homonyms)} 条"
+    )
+    for item in audit.abandoned_homonyms:
         print(f"    · {item}")
+    issues.extend(f"{issue.where}: {issue.message}" for issue in audit.issues)
     if issues:
         print(f"\n发现问题 {len(issues)} 条：")
         for item in issues:
@@ -317,7 +249,7 @@ def cmd_set(args: argparse.Namespace) -> int:
         row[key] = new
     text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     ledger_path.write_bytes(text.replace("\n", eol).encode("utf-8"))
-    print(f"已写入 {ledger_path.relative_to(_ROOT)}")
+    print(f"已写入 {ledger_path.relative_to(ROOT)}")
     return 0
 
 

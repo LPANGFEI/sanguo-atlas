@@ -2,10 +2,10 @@
 // 本地预览真实站点：把 data/ 同步进 site/data/ 后起静态服务（Leaflet CDN 与在线瓦片需联网）。
 // 用法：node scripts/preview.mjs [--port 8000] [--open]（等价 npm start）
 import http from "node:http";
-import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { copyDataFiles, serveStatic } from "./static.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
@@ -30,52 +30,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   process.exit(1);
 }
 
-// 与 .github/workflows/pages.yml 打包步骤保持一致：geojson 全量 + 三份索引 JSON
-const EXTRA_DATA = new Set(["events.json", "people.json", "event_aliases.json"]);
-function syncData() {
-  fs.mkdirSync(DATA_OUT, { recursive: true });
-  const files = fs.readdirSync(DATA).filter((n) => n.endsWith(".geojson") || EXTRA_DATA.has(n));
-  for (const f of files) fs.copyFileSync(path.join(DATA, f), path.join(DATA_OUT, f));
-  return files.length;
-}
-
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".geojson": "application/json; charset=utf-8",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-};
-
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, "http://127.0.0.1");
-  let pathname;
-  try {
-    pathname = decodeURIComponent(url.pathname);
-  } catch {
-    res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
-    res.end("400");
-    return;
-  }
-  const rel = pathname === "/" ? "/index.html" : pathname;
-  const p = path.join(SITE, rel);
-  if (!p.startsWith(SITE + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) {
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-    res.end("404");
-    return;
-  }
-  res.writeHead(200, {
-    "content-type": TYPES[path.extname(p).toLowerCase()] || "application/octet-stream",
-    "cache-control": "no-store",
-  });
-  fs.createReadStream(p).pipe(res);
-});
+const server = http.createServer((req, res) => serveStatic(SITE, req, res, { cacheControl: "no-store" }));
 
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") console.error(`[preview] 端口 ${port} 已被占用，可用 --port <端口> 换一个`);
@@ -83,7 +38,7 @@ server.on("error", (err) => {
   process.exit(1);
 });
 
-const synced = syncData();
+const synced = copyDataFiles(DATA, DATA_OUT);
 server.listen(port, "127.0.0.1", () => {
   const url = `http://127.0.0.1:${port}/index.html`;
   console.log(`[preview] 已同步 ${synced} 个数据文件到 site/data/（不入库）`);

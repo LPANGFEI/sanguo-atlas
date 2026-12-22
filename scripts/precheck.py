@@ -30,20 +30,22 @@ import re
 import sys
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent.parent
 _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
-from validate_geojson import (  # noqa: E402
+from schema_common import (  # noqa: E402
     COORD_STATUSES,
+    DATA_FILES,
     MEDIA_LICENSE_PREFIXES,
-    QUALIFYING_HONOR_KEYWORDS,
-    QUOTE_MARK_PATTERN,
+    ROOT,
     TIER1_EVIDENCE_LEVELS,
+    TIMELINE_KEYS,
+    has_quote_mark,
+    is_int,
+    qualifying_honors,
 )
 
-DATA_FILES = ("sites.geojson", "tombs.geojson")
 AB_LEVELS = set(TIER1_EVIDENCE_LEVELS)
 
 WGS84_SOURCE_PATTERN = re.compile(
@@ -78,25 +80,6 @@ def has_wgs84_source(data_sources: object) -> bool:
     return False
 
 
-def qualifying_honors(honors: object) -> list[str]:
-    if not isinstance(honors, list):
-        return []
-    return [
-        h
-        for h in honors
-        if isinstance(h, str) and any(k in h for k in QUALIFYING_HONOR_KEYWORDS)
-    ]
-
-
-def has_quote_mark(sources: object) -> bool:
-    return isinstance(sources, list) and any(
-        isinstance(item, dict)
-        and isinstance(item.get("note"), str)
-        and QUOTE_MARK_PATTERN.search(item["note"])
-        for item in sources
-    )
-
-
 def analyze(props: dict) -> dict:
     coord_status = props.get("coord_status")
     coord_text = coord_status if isinstance(coord_status, str) and coord_status else "<缺失>"
@@ -112,22 +95,17 @@ def analyze(props: dict) -> dict:
     disputes = props.get("disputes")
     has_timely = bool(props.get("opening_hours")) or bool(props.get("ticket"))
     updated_at = props.get("updated_at")
-    timeline_keys = ("year_start", "year_end", "year_basis")
-    timeline_migrated = any(k in props for k in timeline_keys)
+    timeline_migrated = any(k in props for k in TIMELINE_KEYS)
     timeline_bad = ""
 
     missing: list[str] = []
     notes: list[str] = []
     if timeline_migrated:
-        ys, ye, yb = (props.get(k) for k in timeline_keys)
-        present_all = all(k in props for k in timeline_keys)
+        ys, ye, yb = (props.get(k) for k in TIMELINE_KEYS)
+        present_all = all(k in props for k in TIMELINE_KEYS)
         basis_ok = isinstance(yb, str) and yb.strip() != ""
         both_null = ys is None and ye is None
-        both_int = (
-            isinstance(ys, int) and not isinstance(ys, bool)
-            and isinstance(ye, int) and not isinstance(ye, bool)
-            and ys <= ye
-        )
+        both_int = is_int(ys) and is_int(ye) and ys <= ye
         if not present_all:
             timeline_bad = "时间轴三件套不完整（year_start/year_end/year_basis，docs/07 §2.1）"
         elif not basis_ok:
@@ -201,7 +179,7 @@ def analyze(props: dict) -> dict:
 def load_entries() -> list[dict]:
     entries: list[dict] = []
     for filename in DATA_FILES:
-        path = _ROOT / "data" / filename
+        path = ROOT / "data" / filename
         data = json.loads(path.read_text(encoding="utf-8"))
         for feature in data.get("features", []):
             props = feature.get("properties") or {}

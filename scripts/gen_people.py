@@ -4,22 +4,16 @@ import json
 import sys
 from collections import defaultdict
 from datetime import date
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-STEMS = ("sites", "tombs")
-
-
-def _is_int(value: object) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool)
+from schema_common import DATA_STEMS, ROOT, is_int
 
 
 def _order_key(item: tuple[str, object, object]) -> tuple:
     sid, year_start, year_end = item
     return (
-        not _is_int(year_start),
-        year_start if _is_int(year_start) else 0,
-        year_end if _is_int(year_end) else 0,
+        not is_int(year_start),
+        year_start if is_int(year_start) else 0,
+        year_end if is_int(year_end) else 0,
         sid,
     )
 
@@ -41,8 +35,8 @@ def build_people(feature_lists: list[list[dict]]) -> list[dict]:
     people = []
     for name, items in buckets.items():
         items.sort(key=_order_key)
-        starts = [ys for _sid, ys, _ye in items if _is_int(ys)]
-        ends = [ye for _sid, _ys, ye in items if _is_int(ye)]
+        starts = [ys for _sid, ys, _ye in items if is_int(ys)]
+        ends = [ye for _sid, _ys, ye in items if is_int(ye)]
         people.append(
             {
                 "name": name,
@@ -58,7 +52,7 @@ def build_people(feature_lists: list[list[dict]]) -> list[dict]:
 
 def main() -> int:
     feature_lists = []
-    for stem in STEMS:
+    for stem in DATA_STEMS:
         path = ROOT / "data" / f"{stem}.geojson"
         data = json.loads(path.read_text(encoding="utf-8"))
         feature_lists.append(data.get("features") or [])
