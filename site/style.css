@@ -14,6 +14,14 @@
   --wu: #3f6b55;
   --other: #6d6253;
   --sidebar-w: 320px;
+  /* 统一玻璃材质 / 抽屉 / 弹层动效 token */
+  --glass-bg: rgba(250, 250, 248, .45);
+  --glass-blur: blur(24px) saturate(1.8);
+  --control-bg: rgba(255, 255, 255, .72);
+  --ease-drawer: cubic-bezier(.22, 1, .36, 1);
+  --dur-drawer: .3s;
+  --dur-panel: .22s;
+  --topbar-h: 60px;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -26,6 +34,7 @@ body {
   background: var(--paper);
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 #sidebar,
@@ -42,14 +51,37 @@ body {
 ::-webkit-scrollbar-thumb { background: #d3d0c7; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #b8b5ab; }
 
+/* ---------- 统一玻璃面板：顶栏 / 侧栏 / 图例 / 时间轴与事件线面板 / 下拉菜单 / 点位弹窗 / 贴边开关 ---------- */
+#topbar,
+#sidebar,
+#legend,
+#theme-legend,
+#loading,
+.timeline-capsule,
+.timeline-panel,
+.events-panel,
+.people-menu,
+.leaflet-popup-content-wrapper,
+.sidebar-toggle,
+.legend-toggle {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
 #topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
   display: flex;
   align-items: baseline;
   gap: 16px;
   padding: 10px 20px;
-  background: var(--paper);
   color: var(--ink);
   border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 12px rgba(0, 0, 0, .05);
   flex-wrap: wrap;
 }
 #topbar h1 { font-size: 22px; letter-spacing: 2px; }
@@ -105,23 +137,32 @@ body {
   position: relative;
 }
 
-/* ---------- 侧栏 ---------- */
+/* ---------- 侧栏（浮层半透明卡片，地图占满整页居中） ---------- */
 #sidebar {
+  position: absolute;
+  left: 0;
+  top: var(--topbar-h, 60px);
+  bottom: 0;
+  z-index: 1100;
   width: var(--sidebar-w, 320px);
   min-width: 0;
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--paper);
+  box-shadow: 2px 0 18px rgba(0, 0, 0, .06);
+  transition: transform var(--dur-drawer) var(--ease-drawer), opacity .24s ease, visibility 0s linear 0s;
 }
 #sidebar-resizer {
-  flex: 0 0 5px;
-  position: relative;
-  z-index: 500;
+  position: absolute;
+  top: var(--topbar-h, 60px);
+  bottom: 0;
+  left: var(--sidebar-w, 320px);
+  width: 5px;
+  z-index: 1150;
   cursor: col-resize;
   touch-action: none;
+  transition: left var(--dur-drawer) var(--ease-drawer), visibility 0s linear 0s;
 }
 #sidebar-resizer::after {
   content: "";
@@ -130,7 +171,7 @@ body {
   bottom: 0;
   left: 2px;
   width: 1px;
-  background: var(--line);
+  background: transparent;
   transition: background .12s, width .12s;
 }
 #sidebar-resizer:hover::after,
@@ -142,14 +183,30 @@ body.resizing-sidebar #sidebar-resizer::after {
 }
 #sidebar-resizer:focus-visible { outline: none; }
 body.resizing-sidebar { cursor: col-resize; user-select: none; }
-body.sidebar-collapsed #sidebar,
-body.sidebar-collapsed #sidebar-resizer { display: none; }
+body.sidebar-collapsed #sidebar {
+  transform: translateX(-100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform var(--dur-drawer) var(--ease-drawer), opacity .24s ease, visibility 0s linear var(--dur-drawer);
+}
+body.sidebar-collapsed #sidebar-resizer {
+  left: 0;
+  visibility: hidden;
+  transition: left var(--dur-drawer) var(--ease-drawer), visibility 0s linear var(--dur-drawer);
+}
+/* 缩放控件跟随侧栏右缘（原布局下地图起点位置），收起时回到左缘 */
+#map .leaflet-left {
+  left: calc(var(--sidebar-w, 320px) + 5px);
+  transition: left var(--dur-drawer) var(--ease-drawer);
+}
+body.sidebar-collapsed #map .leaflet-left { left: 0; }
+#map .leaflet-top { top: var(--topbar-h, 60px); }
 .sidebar-toggle {
   position: absolute;
   top: 50%;
   left: calc(var(--sidebar-w, 320px) + 5px);
   transform: translateY(-50%);
-  z-index: 800;
+  z-index: 1200;
   width: 18px;
   height: 46px;
   display: flex;
@@ -159,13 +216,13 @@ body.sidebar-collapsed #sidebar-resizer { display: none; }
   border: 1px solid var(--line);
   border-left: none;
   border-radius: 0 4px 4px 0;
-  background: rgba(255, 255, 255, .94);
   color: var(--ink-soft);
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+  transition: left var(--dur-drawer) var(--ease-drawer), bottom var(--dur-drawer) var(--ease-drawer), color .15s ease, border-color .15s ease, background .15s ease;
 }
-.sidebar-toggle svg { transition: transform .15s ease; }
-.sidebar-toggle:hover { color: var(--accent); border-color: var(--accent); background: #fff; }
+.sidebar-toggle svg { transition: transform .2s var(--ease-drawer); }
+.sidebar-toggle:hover { color: var(--accent); border-color: var(--accent); background: rgba(255, 255, 255, .88); }
 .sidebar-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body.sidebar-collapsed .sidebar-toggle { left: 0; }
 body.sidebar-collapsed .sidebar-toggle svg { transform: rotate(180deg); }
@@ -191,7 +248,7 @@ body.theme-tombs .leaflet-tile-pane {
   gap: 12px;
   padding: 16px 14px 12px;
   border-bottom: 1px solid var(--line);
-  background: var(--paper);
+  background: transparent;
 }
 .theme-seal {
   width: 44px;
@@ -237,7 +294,7 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 5px 0;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: #fff;
+  background: var(--control-bg);
   color: var(--ink-soft);
   font: inherit;
   font-size: 12px;
@@ -266,7 +323,7 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 6px 32px 6px 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--control-bg);
   font: inherit;
   font-size: 13px;
   transition: border-color .12s, box-shadow .12s;
@@ -287,7 +344,7 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 5px 0;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--control-bg);
   color: var(--ink-soft);
   font: inherit;
   font-size: 12px;
@@ -339,13 +396,35 @@ body.theme-tombs .leaflet-tile-pane {
   pointer-events: none;
 }
 
+.list-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--line);
+}
 .list-meta {
-  padding: 7px 14px;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
   font-size: 12px;
   color: var(--ink-soft);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
 }
+.list-meta-reset {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--control-bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.list-meta-reset:hover { border-color: var(--accent); }
+.list-meta-reset[hidden] { display: none; }
 
 #site-list {
   flex: 1;
@@ -371,13 +450,13 @@ body.theme-tombs .leaflet-tile-pane {
   gap: 7px;
   padding: 9px 10px 5px 14px;
   border-bottom: 1px solid var(--paper-dark);
-  background: var(--paper);
+  background: transparent;
   color: var(--ink-soft);
   font-size: 12px;
   letter-spacing: 2px;
   cursor: default;
 }
-#site-list li.list-group-head:hover { background: var(--paper); }
+#site-list li.list-group-head:hover { background: transparent; }
 .list-group-head .group-bar { width: 3px; height: 13px; border-radius: 2px; }
 .list-group-head.wei .group-bar { background: var(--wei); }
 .list-group-head.shu .group-bar { background: var(--shu); }
@@ -403,42 +482,134 @@ body.theme-tombs .leaflet-tile-pane {
 .approx-tag { font-size: 11px; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: 3px; padding: 0 4px; white-space: nowrap; }
 
 /* ---------- 地图 ---------- */
-#map-wrap { flex: 1; position: relative; min-width: 0; }
+#map-wrap { flex: 1; position: relative; min-width: 0; overflow: hidden; }
 #map { position: absolute; inset: 0; background: var(--paper-dark); }
 
+.leaflet-control-reset-view { clear: both; }
+.leaflet-control-reset-view button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.leaflet-touch .leaflet-control-reset-view button { width: 30px; height: 30px; }
+.leaflet-control-reset-view button:hover { color: var(--accent); background: rgba(255, 255, 255, .88); }
+.leaflet-control-reset-view button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* 地图控件统一毛玻璃：缩放 / 图层选择 / 版权条 */
+.leaflet-bar {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+  background: transparent;
+}
+.leaflet-touch .leaflet-bar { border: 1px solid var(--line); }
+.leaflet-bar a {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ink-soft);
+  border-bottom-color: var(--line);
+}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus { background: rgba(255, 255, 255, .88); color: var(--ink); }
+.leaflet-control-layers {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+}
+.leaflet-control-layers-toggle { background-color: transparent; }
+.leaflet-container .leaflet-control-attribution,
+.leaflet-control-attribution {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ink-soft);
+}
+.leaflet-control-attribution a { color: var(--ink-soft); }
+
 #legend {
+  --legend-w: 220px;
   position: absolute;
   right: 12px;
   bottom: 24px;
   z-index: 500;
-  background: rgba(255, 255, 255, .94);
+  width: var(--legend-w);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 10px 12px;
   font-size: 12px;
   line-height: 1.9;
-  max-width: 220px;
+  transition: transform var(--dur-drawer) var(--ease-drawer);
 }
 #legend .legend-title { font-weight: 700; margin-bottom: 2px; }
 #legend .dot { margin-right: 5px; }
 .legend-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--ink-soft); line-height: 1.5; }
 
 #theme-legend {
+  --legend-w: 240px;
   display: none;
   position: absolute;
   right: 12px;
   bottom: 24px;
   z-index: 500;
-  max-width: 240px;
+  width: var(--legend-w);
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: rgba(255, 255, 255, .95);
   font-size: 12px;
   line-height: 1.9;
+  transition: transform var(--dur-drawer) var(--ease-drawer);
 }
 #theme-legend .legend-title { font-weight: 700; margin-bottom: 2px; }
 #theme-legend .legend-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--ink-soft); line-height: 1.5; }
+/* 抽屉式收起：整块向右滑出视口，贴边箭头留在右缘（同侧栏收起） */
+.legend-title,
+.legend-body-wrap { transition: opacity var(--dur-panel) ease, visibility 0s linear 0s; }
+#legend.collapsed,
+#theme-legend.collapsed { transform: translateX(calc(var(--legend-w) + 12px)); }
+#legend.collapsed > .legend-title,
+#legend.collapsed > .legend-body-wrap,
+#theme-legend.collapsed > .legend-title,
+#theme-legend.collapsed > .legend-body-wrap {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-panel) ease, visibility 0s linear var(--dur-drawer);
+}
+.legend-toggle {
+  position: absolute;
+  top: 50%;
+  left: -18px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+}
+.legend-toggle svg { transition: transform .2s var(--ease-drawer); }
+.legend-toggle:hover { color: var(--accent); border-color: var(--accent); background: rgba(255, 255, 255, .88); }
+#legend.collapsed .legend-toggle svg,
+#theme-legend.collapsed .legend-toggle svg { transform: rotate(180deg); }
 .faction-dot {
   display: inline-block;
   width: 9px;
@@ -459,7 +630,14 @@ body.theme-tombs .leaflet-tile-pane {
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   box-sizing: border-box;
+  transition: transform .15s ease;
 }
+.site-icon:hover .site-pin { transform: scale(1.15); }
+.site-pin.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.leaflet-marker-icon { transition: opacity .15s ease; }
+#map.province-hovering .leaflet-marker-icon:not(.prov-hover) { opacity: .22; }
+.leaflet-marker-icon.prov-hover .site-pin,
+.leaflet-marker-icon.list-hover .site-pin { transform: scale(1.4); outline: 2px solid var(--accent); outline-offset: 2px; }
 .site-pin.t1 { width: 20px; height: 20px; background: var(--t1); }
 .site-pin.t2 { width: 14px; height: 14px; background: var(--t2); }
 .site-pin.t1::after {
@@ -523,6 +701,8 @@ body.theme-tombs .leaflet-tile-pane {
 }
 .tomb-icon:hover .tomb-pin { transform: translateY(-2px); }
 .tomb-pin.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.leaflet-marker-icon.prov-hover .tomb-pin,
+.leaflet-marker-icon.list-hover .tomb-pin { transform: translateY(-2px) scale(1.18); outline: 2px solid var(--accent); outline-offset: 2px; }
 .tomb-pin.approx { background: var(--paper); color: var(--pin); border-style: dashed; border-color: var(--pin); box-shadow: none; text-shadow: none; }
 .tomb-pin.major.approx { border-color: var(--accent); box-shadow: none; }
 
@@ -565,7 +745,6 @@ body.theme-tombs .leaflet-tile-pane {
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
   z-index: 600;
-  background: var(--surface);
   border: 1px solid var(--line);
   padding: 12px 20px;
   border-radius: 2px;
@@ -576,14 +755,15 @@ body.theme-tombs .leaflet-tile-pane {
 /* ---------- 弹窗 ---------- */
 .leaflet-popup-content { margin: 16px 5px 16px 18px; }
 .leaflet-popup-content-wrapper {
-  background: var(--surface);
   color: var(--ink);
   border-radius: 2px;
   border: 1px solid var(--line);
   border-left: 2px solid var(--accent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  transform-origin: bottom center;
+  animation: panel-in var(--dur-panel) var(--ease-drawer);
 }
-.leaflet-popup-tip { background: var(--surface); }
+.leaflet-popup-tip { background: var(--glass-bg); }
 
 .popup {
   width: 440px;
@@ -614,6 +794,18 @@ body.theme-tombs .leaflet-tile-pane {
 .popup .claim .evidence { color: var(--ink-soft); font-size: 12px; }
 .popup .popup-feedback { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; font-size: 12px; }
 .popup .popup-feedback a { color: var(--accent); }
+.popup .popup-feedback-sep { color: var(--ink-soft); }
+.popup-copy-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+.popup-copy-link:hover { text-decoration: underline; }
+.popup-copy-link.copied { color: var(--wu); text-decoration: none; }
 .popup .popup-media-list { margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
 .popup .popup-media-fig { margin: 0; }
 .popup .popup-media {
@@ -662,7 +854,7 @@ body.theme-tombs .leaflet-tile-pane {
   left: 50%;
   bottom: 10px;
   transform: translateX(-50%);
-  z-index: 750;
+  z-index: 1300;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -682,7 +874,6 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 7px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, .96);
   box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
   color: var(--ink);
   font: inherit;
@@ -695,7 +886,7 @@ body.theme-tombs .leaflet-tile-pane {
 .capsule-value { min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timeline.active .capsule-value,
 .timeline.event-active .capsule-events .capsule-value { color: var(--accent); font-weight: 700; }
-.capsule-chevron { flex: none; color: var(--ink-soft); font-size: 11px; transition: transform .15s ease; }
+.capsule-chevron { flex: none; color: var(--ink-soft); font-size: 11px; transition: transform .2s var(--ease-drawer); }
 .timeline.open .capsule-chevron,
 .timeline.events-open .capsule-events .capsule-chevron { transform: rotate(180deg); }
 .timeline-panel,
@@ -705,13 +896,21 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 12px 16px 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--surface);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .12);
 }
 .timeline-panel { width: min(1080px, calc(100vw - 24px)); }
 .events-panel { width: min(600px, calc(100vw - 24px)); }
 .timeline.open .timeline-panel,
-.timeline.events-open .events-panel { display: flex; flex-direction: column; gap: 8px; }
+.timeline.events-open .events-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: panel-in var(--dur-panel) var(--ease-drawer);
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
 .timeline-panel-head { display: flex; align-items: baseline; gap: 8px; }
 .timeline-head-actions { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 6px; }
 .events-panel-count { font-size: 12px; color: var(--ink-soft); }
@@ -728,7 +927,7 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: #fff;
+  background: var(--control-bg);
   color: var(--ink-soft);
   font: inherit;
   font-size: 11px;
@@ -836,7 +1035,7 @@ body.theme-tombs .leaflet-tile-pane {
 .timeline-events {
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, .5);
   overflow-y: auto;
   max-height: 30vh;
 }
@@ -847,7 +1046,7 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 5px 12px;
   font-size: 12px;
   color: var(--ink-soft);
-  background: var(--paper-dark);
+  background: rgba(244, 243, 239, .9);
   border-bottom: 1px solid var(--line);
 }
 .tl-event + .tl-event { border-top: 1px dashed var(--line); }
@@ -916,7 +1115,7 @@ body.theme-tombs .leaflet-tile-pane {
   padding: 6px 52px 6px 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--control-bg);
   font: inherit;
   font-size: 13px;
   transition: border-color .12s, box-shadow .12s;
@@ -962,10 +1161,14 @@ body.theme-tombs .leaflet-tile-pane {
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
 }
 .people-menu[hidden] { display: none; }
+.people-menu:not([hidden]) { animation: menu-in var(--dur-panel) var(--ease-drawer); }
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
 .people-option {
   display: flex;
   align-items: baseline;
@@ -995,7 +1198,7 @@ body.theme-tombs .leaflet-tile-pane {
   align-content: start;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, .5);
   max-height: min(40vh, 360px);
   overflow-y: auto;
 }
@@ -1034,8 +1237,19 @@ body.theme-tombs .leaflet-tile-pane {
 }
 .popup-event-link:hover { text-decoration: underline; }
 
-#site-list li.list-empty { cursor: default; color: var(--ink-soft); font-size: 13px; text-align: center; padding: 18px 14px; }
+#site-list li.list-empty { cursor: default; color: var(--ink-soft); font-size: 13px; text-align: center; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 #site-list li.list-empty:hover { background: transparent; }
+.list-empty-reset {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--control-bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.list-empty-reset:hover { border-color: var(--accent); }
 
 .timeline-tick:focus-visible,
 .timeline-reset:focus-visible,
@@ -1049,6 +1263,10 @@ body.theme-tombs .leaflet-tile-pane {
 .person-chevron:focus-visible,
 .el-row:focus-visible,
 .popup-event-link:focus-visible,
+.legend-toggle:focus-visible,
+.list-empty-reset:focus-visible,
+.list-meta-reset:focus-visible,
+.popup-copy-link:focus-visible,
 #person-search:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1057,7 +1275,29 @@ body.theme-tombs .leaflet-tile-pane {
 /* ---------- 移动端 ---------- */
 @media (max-width: 760px) {
   #layout { flex-direction: column-reverse; }
-  #sidebar { width: 100%; height: 36vh; border-top: 1px solid var(--line); }
+  #sidebar {
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    z-index: auto;
+    width: 100%;
+    height: 36vh;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    transition: margin-bottom .3s cubic-bezier(.22, 1, .36, 1), opacity .24s ease, visibility 0s linear 0s;
+  }
+  body.sidebar-collapsed #sidebar {
+    transform: none;
+    margin-bottom: -36vh;
+    opacity: 0;
+    visibility: hidden;
+    transition: margin-bottom .3s cubic-bezier(.22, 1, .36, 1), opacity .24s ease, visibility 0s linear .3s;
+  }
+  #map .leaflet-left { left: 0; }
   #sidebar-resizer { display: none; }
   .sidebar-toggle {
     top: auto;
@@ -1069,7 +1309,7 @@ body.theme-tombs .leaflet-tile-pane {
     transform: none;
     border: 1px solid var(--line);
     border-radius: 50%;
-    background: rgba(255, 255, 255, .95);
+    background: var(--glass-bg);
   }
   body.theme-tombs .sidebar-toggle { bottom: calc(46vh + 26px); }
   body.sidebar-collapsed .sidebar-toggle { left: auto; right: 10px; bottom: 30px; }
@@ -1079,6 +1319,7 @@ body.theme-tombs .leaflet-tile-pane {
   .topbar-foot { display: none; }
   .view-switch { order: 5; flex-basis: 100%; justify-content: center; }
   body.theme-tombs #sidebar { height: 46vh; }
+  body.theme-tombs.sidebar-collapsed #sidebar { margin-bottom: -46vh; }
   .theme-intro { padding: 12px 14px 10px; }
   .theme-seal { width: 38px; height: 42px; font-size: 22px; }
   .theme-copy h2 { font-size: 21px; }
@@ -1105,7 +1346,7 @@ body.theme-tombs .leaflet-tile-pane {
   /* 底部胶囊条让出右侧 42px 给侧栏开关：整体左移 22px，面板用等量 margin 仍居中视口 */
   .timeline { left: calc(50% - 22px); bottom: 22px; max-width: calc(100% - 60px); gap: 6px; }
   .timeline-bar { gap: 3px; }
-  .timeline-capsule { padding: 6px 7px; gap: 3px; font-size: 12px; }
+  .timeline-capsule { padding: 8px 10px; gap: 3px; font-size: 12px; }
   .capsule-label { letter-spacing: 0; }
   .capsule-value { font-size: 11px; }
   #timeline-toggle { flex: none; }
@@ -1121,7 +1362,7 @@ body.theme-tombs .leaflet-tile-pane {
   }
   .timeline-year { font-size: 16px; }
   .timeline-ticks { height: 18px; margin: 0 10px; }
-  .timeline-tick { top: 9px; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+  .timeline-tick { top: 9px; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
   .timeline-tick::before { width: 6px; height: 6px; }
   .timeline-decade { display: none; }
   .timeline-events { max-height: 22vh; }
@@ -1130,9 +1371,27 @@ body.theme-tombs .leaflet-tile-pane {
   .people-menu { max-height: 180px; }
   .events-line-list { grid-template-columns: 1fr; max-height: 22vh; }
   .el-row:nth-child(odd) { border-right: none; }
+  /* 移动端触控热区放大（目标 ≥32–36px） */
+  .timeline-reset { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; font-size: 12px; }
+  .timeline-close { width: 32px; height: 32px; font-size: 20px; }
+  .tl-event-btn { padding: 10px 12px; }
+  .tl-site { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; }
+  .el-row { padding: 10px; }
+  .people-option { padding: 10px 8px; }
+  .list-empty-reset { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 12px; }
+  .popup-copy-link { padding: 6px 0; }
+  .leaflet-container a.leaflet-popup-close-button { width: 32px; height: 32px; font-size: 20px; line-height: 32px; }
+  .leaflet-touch .leaflet-control-reset-view button,
+  .leaflet-control-reset-view button { width: 32px; height: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tomb-pin,
-  .tomb-cluster { transition: none; }
+  .tomb-cluster,
+  .site-pin,
+  .leaflet-marker-icon { transition: none; }
+  .people-menu:not([hidden]),
+  .timeline.open .timeline-panel,
+  .timeline.events-open .events-panel,
+  .leaflet-popup-content-wrapper { animation: none; }
 }

@@ -10,6 +10,7 @@ const YEAR_MAX = 280;
 
 const TIER_NAMES = { 1: "核心", 2: "区域核心" };
 const POPUP_OPTS = { maxWidth: 500 };
+const SITE_POPUP_OPTS = { maxWidth: 500, autoPan: false };
 
 const FACTION_BY_PERSON = {
   曹操: "wei", 曹丕: "wei", 曹植: "wei", 曹休: "wei", 曹腾: "wei", 曹嵩: "wei",
@@ -26,8 +27,12 @@ const FACTION_NAMES = { wei: "魏", shu: "蜀", wu: "吴", other: "其他" };
 
 const map = L.map("map", { zoomControl: true, minZoom: 4 }).setView([34.5, 110.5], 5);
 
-// 默认底图走 OSM 德版（主站 tile.openstreetmap.org 在部分网络不可达）
+// 默认底图走 OSM 德版（主站 tile.openstreetmap.org 在部分网络不可达）；OSM 日版作备用
 const osm = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+});
+const osmJp = L.tileLayer("https://tile.openstreetmap.jp/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 });
@@ -36,7 +41,28 @@ const light = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/
   attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, DeLorme, NAVTEQ',
 });
 osm.addTo(map);
-L.control.layers({ "OpenStreetMap": osm, "浅色底图": light }, null, { position: "topright" }).addTo(map);
+L.control.layers({ "OpenStreetMap 德版": osm, "OpenStreetMap 日版": osmJp, "浅色底图": light }, null, { position: "topright" }).addTo(map);
+
+const resetViewControl = L.control({ position: "topleft" });
+resetViewControl.onAdd = () => {
+  const div = L.DomUtil.create("div", "leaflet-bar leaflet-control-reset-view");
+  const btn = L.DomUtil.create("button", "", div);
+  btn.type = "button";
+  btn.title = "复位视野";
+  btn.setAttribute("aria-label", "复位视野");
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  L.DomEvent.disableClickPropagation(div);
+  L.DomEvent.on(btn, "click", () => fitToVisible());
+  return div;
+};
+resetViewControl.addTo(map);
+
+// 动效统一入口：尊重减少动态偏好；容器尺寸为 0 时禁用 flyTo（Leaflet 会抛 Invalid LatLng）
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+function canAnimate() {
+  const size = map.getSize();
+  return !reducedMotion.matches && size.x > 0 && size.y > 0;
+}
 
 // ---------- 工具 ----------
 function esc(s) {
@@ -174,14 +200,54 @@ function popupHtml(f) {
     <div class="facts">${facts}</div>
     ${sources}
     ${disputes}
-    <div class="popup-feedback"><a href="${issueUrl(p)}" target="_blank" rel="noopener">发现错误或要补充来源？点此纠错 ↗</a></div>
+    <div class="popup-feedback"><button type="button" class="popup-copy-link" data-copy-link="${esc(p.id)}" aria-live="polite">复制链接</button><span class="popup-feedback-sep"> · </span><a href="${issueUrl(p)}" target="_blank" rel="noopener">发现错误或要补充来源？点此纠错 ↗</a></div>
   </div>`;
 }
 
 function issueUrl(p) {
   const base = "https://github.com/LPANGFEI/sanguo-atlas/issues/new";
-  const title = "【纠错】" + (p.name || "");
+  const title = "【纠错】" + (p.name || "") + (p.id ? `（${p.id}）` : "");
   return `${base}?template=correction.yml&title=${encodeURIComponent(title)}`;
+}
+
+function shareUrlFor(id) {
+  const url = new URL(location.href);
+  url.searchParams.set("site", id);
+  return url.toString();
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+async function handleCopyLink(btn) {
+  const ok = await copyText(shareUrlFor(btn.dataset.copyLink));
+  btn.textContent = ok ? "已复制" : "复制失败";
+  btn.classList.toggle("copied", ok);
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer = setTimeout(() => {
+    btn.textContent = "复制链接";
+    btn.classList.remove("copied");
+  }, 1500);
 }
 
 // ---------- 数据加载与渲染 ----------
@@ -219,6 +285,7 @@ function renderMarkers() {
   allFeatures.forEach(({ feature, layer }) => {
     if (layer._visible) markers.addLayer(layer);
   });
+  applyActivePin();
 }
 
 // 重绘统一延后一拍：popupclose 回调里同步 clearLayers 会让 Leaflet 在标记半移除状态下报错
@@ -315,11 +382,41 @@ function clusterIcon(items) {
 }
 
 function applyActivePin() {
-  document.querySelectorAll(".tomb-pin.active").forEach((el) => el.classList.remove("active"));
+  document.querySelectorAll(".tomb-pin.active, .site-pin.active").forEach((el) => el.classList.remove("active"));
   if (!activeId) return;
   const item = allFeatures.find((it) => it.feature.properties.id === activeId);
-  const el = item?.themeLayer?.getElement()?.querySelector(".tomb-pin");
-  if (el) el.classList.add("active");
+  const themeEl = item?.themeLayer?.getElement()?.querySelector(".tomb-pin");
+  if (themeEl) themeEl.classList.add("active");
+  const siteEl = item?.layer?.getElement()?.querySelector(".site-pin");
+  if (siteEl) siteEl.classList.add("active");
+}
+
+function clearMapHover() {
+  map.getContainer().classList.remove("province-hovering");
+  document.querySelectorAll(".leaflet-marker-icon.prov-hover, .leaflet-marker-icon.list-hover").forEach((el) => {
+    el.classList.remove("prov-hover", "list-hover");
+  });
+}
+
+function hoverProvinceOnMap(name) {
+  clearMapHover();
+  if (!name) return;
+  map.getContainer().classList.add("province-hovering");
+  allFeatures.forEach((item) => {
+    if (!item.layer._visible) return;
+    if (item.feature.properties.province !== name) return;
+    const el = themeMode ? item.themeLayer?.getElement() : item.layer.getElement();
+    if (el) el.classList.add("prov-hover");
+  });
+}
+
+function hoverItemOnMap(id) {
+  document.querySelectorAll(".leaflet-marker-icon.list-hover").forEach((el) => el.classList.remove("list-hover"));
+  if (!id) return;
+  const item = allFeatures.find((it) => it.feature.properties.id === id);
+  if (!item) return;
+  const el = themeMode ? item.themeLayer?.getElement() : item.layer.getElement();
+  if (el) el.classList.add("list-hover");
 }
 
 function makeMarker(f) {
@@ -339,7 +436,7 @@ function makeMarker(f) {
     title: p.name,
     alt: p.name,
     keyboard: true,
-  }).bindPopup(popupHtml(f), POPUP_OPTS);
+  }).bindPopup(popupHtml(f), SITE_POPUP_OPTS);
 }
 
 function makeThemeMarker(f) {
@@ -362,12 +459,13 @@ function makeThemeMarker(f) {
     title: p.name,
     alt: p.name,
     keyboard: true,
-  }).bindPopup(popupHtml(f), POPUP_OPTS);
+  }).bindPopup(popupHtml(f), SITE_POPUP_OPTS);
 }
 
 // ---------- 侧栏 ----------
 const listEl = document.getElementById("site-list");
 const metaEl = document.getElementById("list-meta");
+const listResetEl = document.getElementById("list-reset");
 const searchEl = document.getElementById("search");
 const searchClearEl = document.getElementById("search-clear");
 const categoryEl = document.getElementById("category-filter");
@@ -416,9 +514,16 @@ function matches(item, { tier, category, province, q }) {
   return true;
 }
 
+function hasActiveFilters() {
+  return !!(searchEl.value.trim() || provinceEl.value || categoryEl.value || tierFilter !== "all"
+    || (themeMode && factionFilter !== "all") || activePerson || timelineYear !== null);
+}
+
 function applyFilter() {
   const filters = currentFilters();
   searchClearEl.hidden = !searchEl.value;
+  listResetEl.hidden = !hasActiveFilters();
+  clearMapHover();
   let shown = 0;
   allFeatures.forEach((item) => {
     item.layer._visible = matches(item, filters);
@@ -459,7 +564,7 @@ function listItemHtml({ feature }) {
     : `${[p.province, p.city].filter(Boolean).join(" · ")}${p.related_people ? " · " + p.related_people.join("、") : ""}`;
   const subHtml = `${esc(sub)}${isApprox(p) ? ` <span class="approx-tag">示意点</span>` : ""}`;
   return `
-    <li data-id="${esc(p.id)}" tabindex="0" role="button" class="${p.id === activeId ? "active" : ""}">
+    <li data-id="${esc(p.id)}" tabindex="-1" role="button" class="${p.id === activeId ? "active" : ""}">
       <div class="item-head">
         ${dot}
         <span class="item-name">${esc(p.name)}</span>
@@ -469,11 +574,19 @@ function listItemHtml({ feature }) {
     </li>`;
 }
 
+function emptyStateHtml(filters) {
+  let text = "无匹配点位";
+  if (!filters.q) {
+    if (timelineYear !== null) text = "该年无点位";
+    else if (activePerson) text = "该人物无点位";
+  }
+  return `<li class="list-empty"><span class="list-empty-text">${text}</span><button type="button" class="list-empty-reset" data-reset-filters>清除筛选</button></li>`;
+}
+
 function renderList(filters) {
   const items = allFeatures.filter((item) => item.layer._visible);
-  if (!items.length && (timelineYear !== null || activePerson)) {
-    const emptyText = timelineYear !== null ? "该年无点位" : "该人物无点位";
-    listEl.innerHTML = `<li class="list-empty" role="presentation">${emptyText}</li>`;
+  if (!items.length) {
+    listEl.innerHTML = emptyStateHtml(filters);
     return;
   }
 
@@ -499,51 +612,129 @@ function renderList(filters) {
       </li>
       ${groups.get(f).map(listItemHtml).join("")}
     `).join("");
+    syncListTabStop();
     return;
   }
 
   // 全域舆图：点位一律按名称字母序（中文用 zh 拼音排序），不随级别或人物线改变
   items.sort((a, b) => String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh"));
   listEl.innerHTML = items.map(listItemHtml).join("");
+  syncListTabStop();
+}
+
+// 漫游式 tab 停靠：整个列表只留一个可 Tab 进入的条目（选中项优先，否则第一行），其余靠 ↑↓/Home/End 移动
+function syncListTabStop() {
+  const rows = [...listEl.querySelectorAll("li[data-id]")];
+  const chosen = rows.find((li) => li.classList.contains("active")) || rows[0] || null;
+  rows.forEach((li) => { li.tabIndex = li === chosen ? 0 : -1; });
+}
+
+function setActiveList(id) {
+  activeId = id;
+  syncSiteUrl();
+  let target = null;
+  listEl.querySelectorAll("li[data-id]").forEach((li) => {
+    const on = li.dataset.id === id;
+    li.classList.toggle("active", on);
+    if (on) target = li;
+  });
+  syncListTabStop();
+  if (target) target.scrollIntoView({ block: "nearest" });
+}
+
+// 弹窗打开后把「弹窗 + 点位」整体居中：按弹窗实际外框与视口中心的偏移平移地图
+function centerMapForPopup({ animate = false, duration = 0.25 } = {}) {
+  const popupEl = map.getContainer().querySelector(".leaflet-popup");
+  if (!popupEl) return;
+  const mr = map.getContainer().getBoundingClientRect();
+  const pr = popupEl.getBoundingClientRect();
+  const dx = (mr.left + mr.right) / 2 - (pr.left + pr.right) / 2;
+  const dy = (mr.top + mr.bottom) / 2 - (pr.top + pr.bottom) / 2;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+  const zoom = map.getZoom();
+  const cw = map.project(map.getCenter(), zoom);
+  const target = map.unproject(L.point(cw.x - dx, cw.y - dy), zoom);
+  map.panTo(target, { animate, duration });
 }
 
 function focusOn(item) {
   const p = item.feature.properties;
   const targetZoom = themeMode ? Math.max(map.getZoom(), 12) : Math.max(map.getZoom(), 8);
+  const reveal = () => {
+    if (themeMode) renderThemeMarkers();
+    const layer = themeMode ? item.themeLayer : item.layer;
+    if (layer) layer.openPopup();
+    applyActivePin();
+  };
   map.closePopup();
-  map.setView([p.lat, p.lng], targetZoom, { animate: false });
-  if (themeMode) renderThemeMarkers();
-  const layer = themeMode ? item.themeLayer : item.layer;
-  if (layer) layer.openPopup();
-  applyActivePin();
+  const already = map.getZoom() === targetZoom && map.getCenter().distanceTo([p.lat, p.lng]) < 1;
+  if (!already && canAnimate()) {
+    map.once("moveend", reveal);
+    map.flyTo([p.lat, p.lng], targetZoom, { duration: 0.6 });
+  } else {
+    map.setView([p.lat, p.lng], targetZoom, { animate: false });
+    reveal();
+  }
 }
 
 listEl.addEventListener("click", (e) => {
+  if (e.target.closest("button[data-reset-filters]")) {
+    resetAllFilters();
+    return;
+  }
   const li = e.target.closest("li[data-id]");
   if (!li) return;
   const item = allFeatures.find((it) => it.feature.properties.id === li.dataset.id);
   if (!item) return;
-  activeId = li.dataset.id;
+  setActiveList(li.dataset.id);
+  applyActivePin();
   focusOn(item);
-  renderList(currentFilters());
 });
 
 listEl.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" && e.key !== " ") return;
   const li = e.target.closest("li[data-id]");
   if (!li) return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    li.click();
+    return;
+  }
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
   e.preventDefault();
-  li.click();
+  const rows = [...listEl.querySelectorAll("li[data-id]")];
+  const i = rows.indexOf(li);
+  if (i < 0) return;
+  let next = i;
+  if (e.key === "ArrowDown") next = Math.min(rows.length - 1, i + 1);
+  else if (e.key === "ArrowUp") next = Math.max(0, i - 1);
+  else if (e.key === "Home") next = 0;
+  else if (e.key === "End") next = rows.length - 1;
+  const target = rows[next];
+  if (!target) return;
+  rows.forEach((row) => { row.tabIndex = row === target ? 0 : -1; });
+  target.focus();
 });
+listEl.addEventListener("mouseover", (e) => {
+  const li = e.target.closest("li[data-id]");
+  if (!li || li.contains(e.relatedTarget)) return;
+  hoverItemOnMap(li.dataset.id);
+});
+listEl.addEventListener("mouseout", (e) => {
+  const li = e.target.closest("li[data-id]");
+  if (!li || li.contains(e.relatedTarget)) return;
+  hoverItemOnMap(null);
+});
+listResetEl.addEventListener("click", () => resetAllFilters());
 
 map.on("popupopen", (e) => {
   popupOpen = true;
   if (activePanel) setActivePanel(null);
-  const item = allFeatures.find((it) => it.layer === e.layer || it.themeLayer === e.layer);
+  const item = allFeatures.find((it) => it.layer.getPopup() === e.popup || it.themeLayer?.getPopup() === e.popup);
   if (item) {
-    activeId = item.feature.properties.id;
-    renderList(currentFilters());
+    setActiveList(item.feature.properties.id);
     applyActivePin();
+    const p = item.feature.properties;
+    centerMapForPopup({ animate: canAnimate() });
   }
 });
 
@@ -552,14 +743,34 @@ map.on("popupclose", () => {
   if (themeMode) scheduleThemeRender();
 });
 
+// 写地址栏时保留 history.state（?site= 手动选中标记靠它跨刷新区分，见启动段）
+function replaceUrl(url, extraState = null) {
+  const prev = history.state && typeof history.state === "object" ? history.state : {};
+  history.replaceState(extraState ? { ...prev, ...extraState } : prev, "", url);
+}
+
 function syncProvinceUrl() {
   const url = new URL(location.href);
   if (provinceEl.value) url.searchParams.set("province", provinceEl.value);
   else url.searchParams.delete("province");
-  history.replaceState(null, "", url);
+  replaceUrl(url);
+}
+
+function syncSiteUrl() {
+  const url = new URL(location.href);
+  if (activeId) url.searchParams.set("site", activeId);
+  else url.searchParams.delete("site");
+  replaceUrl(url, activeId ? { sitePicked: true } : null);
 }
 
 searchEl.addEventListener("input", applyFilter);
+searchEl.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !searchEl.value) return;
+  e.preventDefault();
+  searchEl.value = "";
+  applyFilter();
+  searchEl.focus();
+});
 searchClearEl.addEventListener("click", () => {
   searchEl.value = "";
   applyFilter();
@@ -668,19 +879,21 @@ function updateProvinceOptions() {
   provincePicker.refresh();
 }
 
-function fitToVisible() {
+// 视野复位到可见点位：省份 / 人物 / 年份等筛选后最多到省级视野（maxZoom 7），不放大到单个市街
+function fitToVisible({ maxZoom = 7 } = {}) {
   const visible = allFeatures.filter((it) => it.layer._visible);
   if (!visible.length) return;
   const bounds = L.latLngBounds(visible.map((it) => [it.feature.properties.lat, it.feature.properties.lng]));
   if (bounds.isValid()) {
     map.invalidateSize();
-    map.fitBounds(bounds, { padding: themeMode ? [36, 36] : [24, 24], animate: false });
+    map.fitBounds(bounds, { padding: themeMode ? [36, 36] : [24, 24], maxZoom, animate: canAnimate(), duration: 0.5 });
   }
 }
 
 function setThemeMode(on, { fit = true } = {}) {
   themeMode = on;
   activeId = null;
+  syncSiteUrl();
   map.closePopup();
   document.body.classList.toggle("theme-tombs", on);
   updateProvinceOptions();
@@ -713,6 +926,16 @@ window.addEventListener("hashchange", () => {
   if (on !== themeMode) setThemeMode(on);
 });
 
+// 顶栏浮层：高度写入 CSS 变量，侧栏与地图控件据此让位（地图本体延伸至顶栏下方）
+const topbarEl = document.getElementById("topbar");
+function syncTopbarHeight() {
+  const h = Math.round(topbarEl.getBoundingClientRect().height);
+  document.documentElement.style.setProperty("--topbar-h", `${h}px`);
+}
+syncTopbarHeight();
+window.addEventListener("resize", syncTopbarHeight);
+if (window.ResizeObserver) new ResizeObserver(syncTopbarHeight).observe(topbarEl);
+
 // ---------- 侧栏宽度 / 收起 ----------
 const sidebarEl = document.getElementById("sidebar");
 const sidebarResizerEl = document.getElementById("sidebar-resizer");
@@ -744,7 +967,6 @@ function setSidebarCollapsed(collapsed, { persist = true } = {}) {
   sidebarToggleEl.title = label;
   sidebarToggleEl.setAttribute("aria-label", label);
   if (persist) storeLocal(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
-  map.invalidateSize();
 }
 
 let sidebarDrag = null;
@@ -793,8 +1015,31 @@ sidebarToggleEl.addEventListener("click", () => {
   } catch {}
 })();
 
+// ---------- 右下角图例收起 / 展开 ----------
+const LEGEND_COLLAPSED_KEY = "sanguo-atlas:legend-collapsed";
+const legendEls = ["legend", "theme-legend"].map((id) => document.getElementById(id));
+function setLegendCollapsed(collapsed, { persist = true } = {}) {
+  for (const el of legendEls) {
+    el.classList.toggle("collapsed", collapsed);
+    const btn = el.querySelector(".legend-toggle");
+    btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    const label = collapsed ? "展开图例" : "收起图例";
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+  }
+  if (persist) storeLocal(LEGEND_COLLAPSED_KEY, collapsed ? "1" : "0");
+}
+for (const el of legendEls) {
+  el.querySelector(".legend-toggle").addEventListener("click", () => {
+    setLegendCollapsed(!el.classList.contains("collapsed"));
+  });
+}
+try {
+  if (localStorage.getItem(LEGEND_COLLAPSED_KEY) === "1") setLegendCollapsed(true, { persist: false });
+} catch {}
+
 // ---------- 省份 / 类别下拉（可见层同人物线，隐藏原生 select 作状态源） ----------
-function setupPicker({ root, select, input, clear, chevron, menu, emptyText }) {
+function setupPicker({ root, select, input, clear, chevron, menu, emptyText, onOptionHover }) {
   const state = { open: false, kb: -1 };
   const rows = () => [...select.options].map((o, i) => {
     const m = /\((\d+)\)\s*$/.exec(o.textContent);
@@ -818,6 +1063,7 @@ function setupPicker({ root, select, input, clear, chevron, menu, emptyText }) {
     root.classList.toggle("open", open);
     input.setAttribute("aria-expanded", open ? "true" : "false");
     chevron.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) onOptionHover?.(null);
     if (open) { state.kb = -1; renderMenu(); scrollMenuToActive(menu); }
   };
   const choose = (v) => {
@@ -839,7 +1085,7 @@ function setupPicker({ root, select, input, clear, chevron, menu, emptyText }) {
     if (!state.open) setOpen(true);
     if (select.value && input.value === select.value) input.select();
   });
-  input.addEventListener("input", () => { if (!state.open) setOpen(true); else { state.kb = -1; renderMenu(); } });
+  input.addEventListener("input", () => { if (!state.open) setOpen(true); else { state.kb = -1; renderMenu(); onOptionHover?.(null); } });
   input.addEventListener("change", () => {
     const v = input.value.trim();
     if (!v) { if (select.value) choose(""); return; }
@@ -858,6 +1104,13 @@ function setupPicker({ root, select, input, clear, chevron, menu, emptyText }) {
     const btn = e.target.closest("button[data-value]");
     if (btn) { choose(btn.dataset.value); input.blur(); }
   });
+  if (onOptionHover) {
+    menu.addEventListener("mouseover", (e) => {
+      const btn = e.target.closest("button[data-value]");
+      if (btn) onOptionHover(btn.dataset.value || null);
+    });
+    menu.addEventListener("mouseleave", () => onOptionHover(null));
+  }
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -890,6 +1143,7 @@ const provincePicker = setupPicker({
   chevron: document.getElementById("province-chevron"),
   menu: document.getElementById("province-list"),
   emptyText: "无匹配省份",
+  onOptionHover: (value) => hoverProvinceOnMap(value),
 });
 const categoryPicker = setupPicker({
   root: document.getElementById("category-picker"),
@@ -1019,6 +1273,7 @@ function syncTimelineState() {
   });
   if (timelineYear !== null) sliderEl.value = String(timelineYear);
   else sliderEl.value = String(YEAR_MIN);
+  sliderEl.setAttribute("aria-valuetext", timelineYear === null ? "全部年代" : `公元 ${timelineYear} 年`);
   syncEventsCapsule();
   renderYearEvents();
 }
@@ -1029,10 +1284,11 @@ function syncYearUrl() {
   else url.searchParams.delete("year");
   if (activeEventId) url.searchParams.set("event", activeEventId);
   else url.searchParams.delete("event");
-  history.replaceState(null, "", url);
+  replaceUrl(url);
 }
 
 function setTimelineYear(year, { fit = false } = {}) {
+  pendingSliderYear = null;
   timelineYear = year;
   activeEventId = null;
   syncTimelineState();
@@ -1049,21 +1305,75 @@ function focusSiteById(sid) {
     focusOn(item);
   } else {
     const p = item.feature.properties;
+    const zoom = Math.max(map.getZoom(), 8);
+    const open = () => {
+      map.openPopup(popupHtml(item.feature), [p.lat, p.lng], SITE_POPUP_OPTS);
+      centerMapForPopup({ animate: canAnimate() });
+      applyActivePin();
+    };
     map.closePopup();
-    map.setView([p.lat, p.lng], Math.max(map.getZoom(), 8), { animate: false });
-    map.openPopup(popupHtml(item.feature), [p.lat, p.lng], POPUP_OPTS);
+    if (canAnimate()) {
+      map.once("moveend", open);
+      map.flyTo([p.lat, p.lng], zoom, { duration: 0.6 });
+    } else {
+      map.setView([p.lat, p.lng], zoom, { animate: false });
+      open();
+    }
   }
-  renderList(currentFilters());
+  setActiveList(sid);
 }
 
-sliderEl.addEventListener("input", () => {
-  timelineYear = Number(sliderEl.value);
+function resetAllFilters() {
+  searchEl.value = "";
+  provinceEl.value = "";
+  categoryEl.value = "";
+  tierFilter = "all";
+  factionFilter = "all";
+  activePerson = null;
+  activePersonSites = null;
+  timelineYear = null;
+  activeEventId = null;
+  personSearchEl.value = "";
+  setPeopleMenuOpen(false);
+  map.closePopup();
+  updateTierButtons();
+  updateFactionChips();
+  syncPersonUi();
+  syncProvinceUrl();
+  syncPersonUrl();
+  syncYearUrl();
+  syncTimelineState();
+  updateProvinceOptions();
+  categoryPicker.refresh();
+  applyFilter();
+  fitToVisible();
+}
+
+// 拖动滑杆合帧：同一帧内多次 input 只按最新年份应用一次，松手（change）先冲刷再适配视野
+let sliderRaf = 0;
+let pendingSliderYear = null;
+function flushSliderYear() {
+  if (sliderRaf) {
+    cancelAnimationFrame(sliderRaf);
+    sliderRaf = 0;
+  }
+  if (pendingSliderYear === null) return;
+  const year = pendingSliderYear;
+  pendingSliderYear = null;
+  timelineYear = year;
   activeEventId = null;
   syncTimelineState();
   syncYearUrl();
   applyFilter();
+}
+sliderEl.addEventListener("input", () => {
+  pendingSliderYear = Number(sliderEl.value);
+  if (!sliderRaf) sliderRaf = requestAnimationFrame(flushSliderYear);
 });
-sliderEl.addEventListener("change", () => fitToVisible());
+sliderEl.addEventListener("change", () => {
+  flushSliderYear();
+  fitToVisible();
+});
 yearResetEl.addEventListener("click", () => setTimelineYear(null, { fit: true }));
 ticksEl.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-year]");
@@ -1131,7 +1441,7 @@ function syncPersonUrl() {
   const url = new URL(location.href);
   if (activePerson) url.searchParams.set("person", activePerson);
   else url.searchParams.delete("person");
-  history.replaceState(null, "", url);
+  replaceUrl(url);
 }
 
 function syncPersonUi() {
@@ -1276,6 +1586,11 @@ eventsLineListEl.addEventListener("click", (e) => {
   else openEventById(btn.dataset.eventOpen);
 });
 document.addEventListener("click", (e) => {
+  const copyBtn = e.target.closest(".popup-copy-link[data-copy-link]");
+  if (copyBtn) {
+    handleCopyLink(copyBtn);
+    return;
+  }
   const link = e.target.closest(".popup-event-link[data-event-link]");
   if (link) {
     openEventById(link.dataset.eventLink);
@@ -1285,9 +1600,9 @@ document.addEventListener("click", (e) => {
   if (clusterItem) {
     const item = allFeatures.find((it) => it.feature.properties.id === clusterItem.dataset.id);
     if (item) {
-      activeId = item.feature.properties.id;
+      setActiveList(item.feature.properties.id);
+      applyActivePin();
       focusOn(item);
-      renderList(currentFilters());
     }
   }
 });
@@ -1370,10 +1685,18 @@ document.addEventListener("click", (e) => {
 
     renderThemeMeta();
     updateFactionChips();
-    setThemeMode(location.hash === "#tombs", { fit: true });
     const wantSite = params.get("site");
-    if (wantSite && allFeatures.some((it) => it.feature.properties.id === wantSite)) {
+    const sitePicked = !!(history.state && history.state.sitePicked);
+    const deepLink = !!(wantSite && !sitePicked && allFeatures.some((it) => it.feature.properties.id === wantSite));
+    // 深链直达时跳过初始 fitBounds，避免与 flyTo 抢 moveend 导致弹窗居中失效
+    setThemeMode(location.hash === "#tombs", { fit: !deepLink });
+    if (deepLink) {
       focusSiteById(wantSite);
+    } else if (wantSite) {
+      // 手动点开过的点位刷新后不再自动展开，并清掉地址栏里的 ?site=
+      const url = new URL(location.href);
+      url.searchParams.delete("site");
+      replaceUrl(url);
     }
     loading.classList.add("hidden");
   } catch (err) {

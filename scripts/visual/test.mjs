@@ -12,7 +12,7 @@ if (!CHROME) {
   console.error("[test] 找不到 Chrome/Edge，可设环境变量 CHROME_BIN");
   process.exit(1);
 }
-const CDP_PORT = 9341;
+const CDP_PORT = Number(process.env.SANGUO_CDP_PORT) || 9341;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 function check(name, cond, detail = "") {
@@ -93,6 +93,8 @@ try {
   };
   await send("Page.enable");
   await send("Runtime.enable");
+  // 默认按「减少动态」跑，地图跳转为同步瞬移，既有断言时序保持确定；A4 动效用例内临时切回 no-preference
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 
   const waitReady = async () => {
     for (let i = 0; i < 80; i++) {
@@ -149,6 +151,7 @@ try {
       allInProvince: vis.every(it => it.feature.properties.province === "河南省"),
       provinceTotal: allFeatures.filter(it => it.feature.properties.province === "河南省").length,
       bounds: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()],
+      zoom: map.getZoom(),
       markersOnMap: markers.getLayers().length,
     };
   })()`);
@@ -159,10 +162,10 @@ try {
   check(`visible = ${henanTotal} all 河南`, s2.visible === henanTotal && s2.allInProvince, String(s2.visible));
   check(`markers on map = ${henanTotal}`, s2.markersOnMap === henanTotal, String(s2.markersOnMap));
   check(
-    "map fitted to 河南",
-    s2.bounds[0] > 28 && s2.bounds[0] < 33 && s2.bounds[2] > 35 && s2.bounds[2] < 40 &&
-      s2.bounds[1] > 105 && s2.bounds[1] < 112 && s2.bounds[3] > 115 && s2.bounds[3] < 120,
-    s2.bounds.map((n) => n.toFixed(2)).join(",")
+    "map fitted to 河南 (province-level, maxZoom 7)",
+    s2.zoom >= 5 && s2.zoom <= 7 && s2.bounds[0] < 32.5 && s2.bounds[2] > 35.5 && s2.bounds[1] < 111.5 && s2.bounds[3] > 115 &&
+      s2.bounds[0] > 25 && s2.bounds[2] < 43 && s2.bounds[1] > 100 && s2.bounds[3] < 127,
+    `${s2.zoom}|` + s2.bounds.map((n) => n.toFixed(2)).join(",")
   );
 
   // 3. 分级三态分段：只看核心 / 回到全部
@@ -442,13 +445,15 @@ try {
   await nav(BASE + "?province=" + encodeURIComponent(zeroCase.prov) + "&year=" + zeroCase.y);
   const t6 = await ev(`(() => {
     const empty = document.querySelector("#site-list li.list-empty");
+    const btn = empty ? empty.querySelector("button[data-reset-filters]") : null;
     return {
       empty: empty ? empty.textContent : null,
+      btn: btn ? btn.textContent.trim() : null,
       li: document.querySelectorAll("#site-list li[data-id]").length,
       meta: document.getElementById("list-meta").textContent,
     };
   })()`);
-  check("empty year shows 该年无点位", t6.empty === "该年无点位" && t6.li === 0 && t6.meta.includes("显示 0 / "), `${zeroCase.prov} ${zeroCase.y} | ${t6.meta}`);
+  check("empty year shows 该年无点位 + clear button", t6.empty.includes("该年无点位") && t6.btn === "清除筛选" && t6.li === 0 && t6.meta.includes("显示 0 / "), `${zeroCase.prov} ${zeroCase.y} | ${t6.meta}`);
 
   // 11.7 无效 year 回退 + 重载保留 + 滑杆 input 同步 URL（不增长历史）+ 清除
   await nav(BASE + "?year=999");
@@ -461,10 +466,11 @@ try {
   await waitReady();
   const t8a = await ev(`({ label: document.getElementById("year-label").textContent, param: new URLSearchParams(location.search).get("year"), meta: document.getElementById("list-meta").textContent })`);
   check("reload keeps year=208", t8a.label === "公元 208 年" && t8a.param === "208" && t8a.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位`, `${t8a.label}|${t8a.meta}`);
-  const t8 = await ev(`(() => {
+  const t8 = await ev(`(async () => {
     const h0 = history.length;
     const s = document.getElementById("year-slider");
     s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 90));
     const after = { param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent, hist: [h0, history.length] };
     document.getElementById("year-reset").click();
     return { after, reset: { param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent, meta: document.getElementById("list-meta").textContent } };
@@ -869,10 +875,11 @@ try {
   check("events capsule toggle closes events panel", !q7b.closed.evOpen && q7b.closed.expanded === "false", JSON.stringify(q7b.closed));
 
   // 12.7c 换年清掉选中事件：事件线胶囊回「N 条」
-  const q7c = await ev(`(() => {
+  const q7c = await ev(`(async () => {
     document.getElementById("timeline-toggle").click();
     const s = document.getElementById("year-slider");
     s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 90));
     return { cap: document.getElementById("events-capsule-value").textContent, eventParam: new URLSearchParams(location.search).get("event"), yearParam: new URLSearchParams(location.search).get("year"), tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none" };
   })()`);
   check("year change clears active event & reverts events capsule", q7c.cap === `${eventsData.length} 条` && q7c.eventParam === null && q7c.yearParam === "220" && q7c.tlOpen, JSON.stringify(q7c));
@@ -1014,8 +1021,8 @@ try {
 
   // 12.11 人物 + 空年份 → 「该年无点位」（孔子 4 条全在窗外）
   await nav(BASE + "?person=" + encodeURIComponent("孔子") + "&year=208");
-  const q11 = await ev(`({ meta: document.getElementById("list-meta").textContent, empty: document.querySelector("#site-list li.list-empty")?.textContent || null, li: document.querySelectorAll("#site-list li[data-id]").length })`);
-  check("person+year empty shows 该年无点位", q11.meta === `公元 208 年 · 孔子 · 显示 0 / ${kongzi.count} 个点位` && q11.empty === "该年无点位" && q11.li === 0, `${q11.meta}|${q11.empty}`);
+  const q11 = await ev(`({ meta: document.getElementById("list-meta").textContent, empty: document.querySelector("#site-list li.list-empty")?.textContent || null, btn: !!document.querySelector("#site-list li.list-empty button[data-reset-filters]"), li: document.querySelectorAll("#site-list li[data-id]").length })`);
+  check("person+year empty shows 该年无点位", q11.meta === `公元 208 年 · 孔子 · 显示 0 / ${kongzi.count} 个点位` && q11.empty.includes("该年无点位") && q11.btn && q11.li === 0, `${q11.meta}|${q11.empty}`);
 
   // ---------- 媒体层（v0.3 批 ⑧-2） ----------
   const mediaEntries = allData.filter((f) => Array.isArray(f.properties.media) && f.properties.media.length);
@@ -1078,8 +1085,8 @@ try {
   })()`);
   check("no-media popup has no media block", x3.open && x3.figs === 0 && x3.list === 0, JSON.stringify(x3));
   await nav(BASE + "?site=nope");
-  const x4 = await ev(`({ popup: document.querySelectorAll(".leaflet-popup .popup").length, li: document.querySelectorAll("#site-list li[data-id]").length })`);
-  check("invalid ?site= ignored", x4.popup === 0 && x4.li === TOTAL, `popup=${x4.popup}|li=${x4.li}`);
+  const x4 = await ev(`({ popup: document.querySelectorAll(".leaflet-popup .popup").length, li: document.querySelectorAll("#site-list li[data-id]").length, siteParam: new URLSearchParams(location.search).get("site") })`);
+  check("invalid ?site= ignored & stripped", x4.popup === 0 && x4.li === TOTAL && x4.siteParam === null, `popup=${x4.popup}|li=${x4.li}|site=${x4.siteParam}`);
 
   // ---------- 布局与交互（底部时间轴 / 侧栏收起与拖宽 / 碑丛列表卡 / 弹窗放大） ----------
   // 14.1 时间轴为地图内悬浮胶囊（默认收起面板，点胶囊展开/收起，不占布局高度）；展开后测刻度
@@ -1161,27 +1168,39 @@ try {
   const y2 = await ev(`(() => { const p = document.querySelector(".leaflet-popup .popup"); return p ? Math.round(p.getBoundingClientRect().width) : 0; })()`);
   check("popup enlarged (width 420-460)", y2 >= 420 && y2 <= 460, String(y2));
 
-  // 14.3 侧栏收起/展开 + 拖宽（键盘） + 双击复位
-  const y3 = await ev(`(() => {
+  // 14.3 侧栏浮层半透明 + 收起/展开 + 拖宽（键盘） + 双击复位
+  const y3 = await ev(`(async () => {
     const sb = document.getElementById("sidebar");
     const rz = document.getElementById("sidebar-resizer");
     const tg = document.getElementById("sidebar-toggle");
+    const layout = document.getElementById("layout");
     const w0 = Math.round(sb.getBoundingClientRect().width);
     const mapW0 = Math.round(document.getElementById("map-wrap").getBoundingClientRect().width);
+    const layoutW0 = Math.round(layout.getBoundingClientRect().width);
+    const csb = getComputedStyle(sb);
+    const m = csb.backgroundColor.match(/rgba?\\(([^)]+)\\)/);
+    const rgba = m ? m[1].split(",").map(Number) : [0, 0, 0, 1];
+    const bgAlpha = rgba.length === 4 ? rgba[3] : 1;
+    const overlay = csb.position === "absolute";
+    const blur = (csb.backdropFilter || csb.webkitBackdropFilter || "").includes("blur");
+    const anim = csb.transitionProperty.includes("transform") && parseFloat(csb.transitionDuration) > 0;
     tg.click();
-    const collapsed = { cls: document.body.classList.contains("sidebar-collapsed"), w: Math.round(sb.getBoundingClientRect().width), mapW: Math.round(document.getElementById("map-wrap").getBoundingClientRect().width), label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded") };
+    await new Promise(r => setTimeout(r, 450));
+    const collapsed = { cls: document.body.classList.contains("sidebar-collapsed"), offLeft: sb.getBoundingClientRect().right <= 0.5, visHidden: getComputedStyle(sb).visibility === "hidden", mapW: Math.round(document.getElementById("map-wrap").getBoundingClientRect().width), label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded"), tgLeft: Math.round(tg.getBoundingClientRect().left) };
     tg.click();
-    const expanded = { cls: document.body.classList.contains("sidebar-collapsed"), w: Math.round(sb.getBoundingClientRect().width), label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded") };
+    await new Promise(r => setTimeout(r, 450));
+    const expanded = { cls: document.body.classList.contains("sidebar-collapsed"), w: Math.round(sb.getBoundingClientRect().width), mapW: Math.round(document.getElementById("map-wrap").getBoundingClientRect().width), vis: getComputedStyle(sb).visibility, label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded") };
     rz.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     const afterRight = { w: Math.round(sb.getBoundingClientRect().width), stored: localStorage.getItem("sanguo-atlas:sidebar-width") };
     rz.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     const afterReset = Math.round(sb.getBoundingClientRect().width);
     localStorage.removeItem("sanguo-atlas:sidebar-width");
     localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
-    return { w0, mapW0, collapsed, expanded, afterRight, afterReset };
+    return { w0, mapW0, layoutW0, overlay, bgAlpha, blur, anim, collapsed, expanded, afterRight, afterReset };
   })()`);
-  check("sidebar collapse hides it & widens map", y3.collapsed.cls && y3.collapsed.w === 0 && y3.collapsed.mapW >= y3.mapW0 + y3.w0 && y3.collapsed.label === "展开侧栏" && y3.collapsed.expandedAttr === "false", JSON.stringify(y3.collapsed));
-  check("sidebar expand restores width & label", !y3.expanded.cls && y3.expanded.w === y3.w0 && y3.expanded.label === "收起侧栏" && y3.expanded.expandedAttr === "true", JSON.stringify(y3.expanded));
+  check("sidebar translucent overlay & map fills full layout width", y3.overlay && y3.bgAlpha < 1 && y3.blur && y3.mapW0 === y3.layoutW0, JSON.stringify({ overlay: y3.overlay, bgAlpha: y3.bgAlpha, blur: y3.blur, mapW0: y3.mapW0, layoutW0: y3.layoutW0 }));
+  check("sidebar collapse slides out without map reflow (animated)", y3.anim && y3.collapsed.cls && y3.collapsed.offLeft && y3.collapsed.visHidden && y3.collapsed.mapW === y3.mapW0 && y3.collapsed.label === "展开侧栏" && y3.collapsed.expandedAttr === "false" && Math.abs(y3.collapsed.tgLeft) <= 1, JSON.stringify({ anim: y3.anim, collapsed: y3.collapsed }));
+  check("sidebar expand restores width & label", !y3.expanded.cls && y3.expanded.w === y3.w0 && y3.expanded.mapW === y3.mapW0 && y3.expanded.vis === "visible" && y3.expanded.label === "收起侧栏" && y3.expanded.expandedAttr === "true", JSON.stringify(y3.expanded));
   check("sidebar resizer ArrowRight +16 & dblclick reset 320", y3.afterRight.w === y3.w0 + 16 && y3.afterRight.stored === String(y3.w0 + 16) && y3.afterReset === 320, `${y3.afterRight.w}|${y3.afterRight.stored}|${y3.afterReset}`);
 
   // 14.4 名人墓碑丛：数字点 → 列表卡 → 点墓主开详情卡；详情卡开着时点碑丛不再报错
@@ -1225,6 +1244,633 @@ try {
   check("cluster click opens list popup (title & member count)", y4.startClusters > 0 && y4.clusterPopup && y4.clusterTitle === `此处 ${y4.label} 座墓` && y4.items.length === Number(y4.label), `${y4.clusterTitle}|items=${y4.items.length}|label=${y4.label}`);
   check("cluster member click zooms in & opens detail popup", !!y4.detail && y4.items.includes(y4.detail) && y4.detailZoom >= 12 && y4.clusterPopupGone, `${y4.detail}|zoom=${y4.detailZoom}`);
   check("popup-open then cluster-click: no error & no duplicate clusters", y4.errs.length === 0 && y4.clustersAfter === y4.startClusters, JSON.stringify({ errs: y4.errs, after: y4.clustersAfter, start: y4.startClusters }));
+
+  // 14.5 右下角图例折叠/展开（名人墓 #theme-legend 与全域 #legend 共用收起态，状态持久化）
+  const y5t = await ev(`(async () => {
+    const lg = document.getElementById("theme-legend");
+    const tg = lg.querySelector(".legend-toggle");
+    const body = lg.querySelector(".legend-body");
+    const shown0 = getComputedStyle(lg).display !== "none";
+    const title0 = lg.querySelector(".legend-title").textContent;
+    tg.click();
+    await new Promise(r => setTimeout(r, 400));
+    const c = { cls: lg.classList.contains("collapsed"), bodyHidden: getComputedStyle(body).visibility === "hidden", offRight: lg.getBoundingClientRect().left >= window.innerWidth - 1, shared: document.getElementById("legend").classList.contains("collapsed"), label: tg.getAttribute("aria-label") };
+    tg.click();
+    await new Promise(r => setTimeout(r, 400));
+    const e = { cls: lg.classList.contains("collapsed"), bodyShown: getComputedStyle(body).visibility === "visible" && lg.getBoundingClientRect().left < window.innerWidth - 100 };
+    localStorage.removeItem("sanguo-atlas:legend-collapsed");
+    return { shown0, title0, c, e };
+  })()`);
+  check("theme legend toggle slides off right & shares state", y5t.shown0 && y5t.title0 === "墓主阵营" && y5t.c.cls && y5t.c.bodyHidden && y5t.c.offRight && y5t.c.shared && y5t.c.label === "展开图例" && !y5t.e.cls && y5t.e.bodyShown, JSON.stringify(y5t));
+  await nav(BASE);
+  await sleep(200);
+  const y5 = await ev(`(async () => {
+    const lg = document.getElementById("legend");
+    const tg = lg.querySelector(".legend-toggle");
+    const body = lg.querySelector(".legend-body");
+    const br0 = tg.getBoundingClientRect();
+    const lr0 = lg.getBoundingClientRect();
+    const title0 = lg.querySelector(".legend-title").textContent;
+    const cs = getComputedStyle(lg);
+    const edge = {
+      flush: Math.abs(br0.right - lr0.left) <= 2,
+      centered: Math.abs((br0.top + br0.bottom) / 2 - (lr0.top + lr0.bottom) / 2) <= 2,
+      tall: br0.height > br0.width * 1.5,
+      anim: cs.transitionProperty.includes("transform") && parseFloat(cs.transitionDuration) > 0,
+    };
+    tg.click();
+    await new Promise(r => setTimeout(r, 400));
+    const br1 = tg.getBoundingClientRect();
+    const lr1 = lg.getBoundingClientRect();
+    const c = { cls: lg.classList.contains("collapsed"), offRight: Math.abs(lr1.left - window.innerWidth) <= 1, tabDocked: Math.abs(br1.right - window.innerWidth) <= 1, bodyHidden: getComputedStyle(body).visibility === "hidden", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
+    tg.click();
+    await new Promise(r => setTimeout(r, 400));
+    const lr2 = lg.getBoundingClientRect();
+    const e = { cls: lg.classList.contains("collapsed"), restored: Math.abs(lr2.left - lr0.left) <= 1 && Math.abs(lr2.width - lr0.width) <= 1, bodyShown: getComputedStyle(body).visibility === "visible", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
+    localStorage.removeItem("sanguo-atlas:legend-collapsed");
+    return { edge, c, e, title0, icon: !!tg.querySelector("svg") };
+  })()`);
+  check("legend toggle styled as edge tab (like sidebar) with drawer slide transition", y5.edge.flush && y5.edge.centered && y5.edge.tall && y5.edge.anim, JSON.stringify(y5.edge));
+  check("legend toggle slides right off-screen, docks tab at right edge & restores", y5.icon && y5.title0 === "分级" && y5.c.cls && y5.c.offRight && y5.c.tabDocked && y5.c.bodyHidden && y5.c.expanded === "false" && y5.c.label === "展开图例" && y5.c.stored === "1" && !y5.e.cls && y5.e.restored && y5.e.bodyShown && y5.e.expanded === "true" && y5.e.label === "收起图例" && y5.e.stored === "0", JSON.stringify(y5));
+
+  // ---------- 15. 交互打磨批①（A 类：列表联动 / 站点标记选中态 / 空态 / 地图动效） ----------
+  await nav(BASE);
+
+  // 15.1 A1 列表点击：只切 active 不重建列表 DOM，弹窗打开，当前项滚入视口
+  const a1 = await ev(`(() => {
+    const list = document.getElementById("site-list");
+    const rows = [...list.querySelectorAll("li[data-id]")];
+    window.__listProbe = rows[0];
+    const target = rows[rows.length - 1];
+    target.click();
+    const active = [...list.querySelectorAll("li[data-id].active")];
+    const lr = list.getBoundingClientRect();
+    const ar = active[0] ? active[0].getBoundingClientRect() : null;
+    return {
+      popup: document.querySelectorAll(".leaflet-popup .popup").length,
+      activeId: active[0]?.dataset.id || null,
+      targetId: target.dataset.id,
+      activeCount: active.length,
+      refConnected: window.__listProbe.isConnected,
+      inView: !!ar && ar.top >= lr.top - 1 && ar.bottom <= lr.bottom + 1,
+    };
+  })()`);
+  check("A1 list click: single active row, popup opens, list DOM not rebuilt, row scrolled into view", a1.popup === 1 && a1.activeId === a1.targetId && a1.activeCount === 1 && a1.refConnected && a1.inView, JSON.stringify(a1));
+
+  // 15.2 A1b 地图直接开弹窗：列表 active 跟随并滚到当前项（不重建），站点标记高亮
+  const a1b = await ev(`(() => {
+    const list = document.getElementById("site-list");
+    const rows = [...list.querySelectorAll("li[data-id]")];
+    const wantId = rows[0].dataset.id;
+    allFeatures.find(it => it.feature.properties.id === wantId).layer.openPopup();
+    const active = [...list.querySelectorAll("li[data-id].active")];
+    const lr = list.getBoundingClientRect();
+    const ar = active[0] ? active[0].getBoundingClientRect() : null;
+    return {
+      activeId: active[0]?.dataset.id || null,
+      expectId: wantId,
+      activeCount: active.length,
+      refConnected: window.__listProbe.isConnected,
+      inView: !!ar && ar.top >= lr.top - 3 && ar.bottom <= lr.bottom + 3,
+      pinActive: document.querySelectorAll(".site-pin.active").length,
+    };
+  })()`);
+  check("A1 map popup: list active row follows & scrolls into view (no rebuild), pin highlighted", a1b.activeId === a1b.expectId && a1b.activeCount === 1 && a1b.refConnected && a1b.inView && a1b.pinActive === 1, JSON.stringify(a1b));
+
+  // 15.3 A2 选中站点标记的朱砂选中环
+  const a2 = await ev(`(() => {
+    const pin = document.querySelector(".site-pin.active");
+    const cs = pin ? getComputedStyle(pin) : null;
+    return { has: !!pin, outlineStyle: cs?.outlineStyle, outlineWidth: cs?.outlineWidth };
+  })()`);
+  check("A2 active site pin shows accent ring", a2.has && a2.outlineStyle === "solid" && parseFloat(a2.outlineWidth) >= 2, JSON.stringify(a2));
+
+  // 15.4 A3 搜索词+年份无结果：「无匹配点位」不再误报「该年无点位」，清除筛选一键复原
+  await nav(BASE + "?province=" + encodeURIComponent("河南省") + "&year=208");
+  const a3 = await ev(`(() => {
+    const s = document.getElementById("search");
+    s.value = "zzzzzz"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    const empty = document.querySelector("#site-list li.list-empty");
+    const btn = empty ? empty.querySelector("button[data-reset-filters]") : null;
+    const before = { text: empty ? empty.textContent : null, btn: btn ? btn.textContent.trim() : null, li: document.querySelectorAll("#site-list li[data-id]").length };
+    if (btn) btn.click();
+    const after = {
+      search: s.value,
+      province: document.getElementById("province-filter").value,
+      provinceDisplay: document.getElementById("province-display").value,
+      year: new URLSearchParams(location.search).get("year"),
+      provinceParam: new URLSearchParams(location.search).get("province"),
+      label: document.getElementById("year-label").textContent,
+      meta: document.getElementById("list-meta").textContent,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+      empty: document.querySelectorAll("#site-list li.list-empty").length,
+    };
+    return { before, after };
+  })()`);
+  check("A3 search+year zero hits says 无匹配点位 with clear button", a3.before.text.includes("无匹配点位") && !a3.before.text.includes("该年无点位") && a3.before.btn === "清除筛选" && a3.before.li === 0, JSON.stringify(a3.before));
+  check("A3 clear-filters resets search/province/year & restores full list", a3.after.search === "" && a3.after.province === "" && a3.after.provinceDisplay === "" && a3.after.year === null && a3.after.provinceParam === null && a3.after.label === "全部年代" && a3.after.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && a3.after.li === TOTAL && a3.after.empty === 0, JSON.stringify(a3.after));
+
+  // 15.5 A3b 纯搜索无结果也出空态（旧版列表空白）
+  const a3b = await ev(`(() => {
+    const s = document.getElementById("search");
+    s.value = "zzzzzz"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    const empty = document.querySelector("#site-list li.list-empty");
+    const out = { text: empty ? empty.textContent : null, btn: !!empty && !!empty.querySelector("button[data-reset-filters]") };
+    s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true }));
+    return out;
+  })()`);
+  check("A3 plain search zero hits shows empty state (was blank list)", !!a3b.text && a3b.text.includes("无匹配点位") && a3b.btn, JSON.stringify(a3b));
+
+  // 15.6 A4 动效：no-preference 下点位定位走 flyTo（非瞬移，到位后开弹窗），站点标记 hover 放大有过渡
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  const hoverPos = await ev(`(() => {
+    for (const pin of document.querySelectorAll(".site-icon .site-pin")) {
+      const r = pin.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const el = document.elementFromPoint(x, y);
+      if (el && el.closest(".site-pin") === pin) return { x, y };
+    }
+    return null;
+  })()`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: hoverPos ? hoverPos.x : 1, y: hoverPos ? hoverPos.y : 1, button: "none" });
+  await sleep(250);
+  const hov = await ev(`(() => {
+    const el = document.elementFromPoint(${hoverPos ? hoverPos.x : 1}, ${hoverPos ? hoverPos.y : 1});
+    const pin = el ? el.closest(".site-pin") : null;
+    const probe = document.querySelector(".site-icon .site-pin");
+    const cs = probe ? getComputedStyle(probe) : null;
+    return {
+      transform: pin ? getComputedStyle(pin).transform : null,
+      transProp: cs?.transitionProperty || "",
+      transDur: cs?.transitionDuration || "0s",
+    };
+  })()`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1, button: "none" });
+  const hovScale = hov.transform && hov.transform !== "none" ? parseFloat((hov.transform.match(/matrix\(([^,]+)/) || [])[1] || "1") : 1;
+  check("A2 site pin hover scales up with transition", !!hoverPos && hovScale > 1.05 && hovScale < 1.3 && hov.transProp.includes("transform") && parseFloat(hov.transDur) > 0, JSON.stringify({ hoverPos, ...hov, hovScale }));
+
+  const a4 = await ev(`(async () => {
+    const list = document.getElementById("site-list");
+    const rows = [...list.querySelectorAll("li[data-id]")];
+    const center = map.getCenter();
+    const items = rows.map(r => ({ r, it: allFeatures.find(x => x.feature.properties.id === r.dataset.id) })).filter(x => x.it);
+    items.sort((a, b) => map.distance([b.it.feature.properties.lat, b.it.feature.properties.lng], center) - map.distance([a.it.feature.properties.lat, a.it.feature.properties.lng], center));
+    const pick = items[0];
+    const p = pick.it.feature.properties;
+    const targetZoom = Math.max(map.getZoom(), 8);
+    const centered = () => {
+      const pop = document.querySelector(".leaflet-popup");
+      if (!pop) return false;
+      const mr = map.getContainer().getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      return Math.abs((pr.left + pr.right) / 2 - (mr.left + mr.right) / 2) <= 3 && Math.abs((pr.top + pr.bottom) / 2 - (mr.top + mr.bottom) / 2) <= 3;
+    };
+    const t0 = performance.now();
+    pick.r.click();
+    const immediate = {
+      popup: document.querySelectorAll(".leaflet-popup .popup").length,
+      far: map.distance(map.getCenter(), [p.lat, p.lng]) > 50000,
+    };
+    let ok = false;
+    const trace = { tPop: -1, tZoom: -1, tCenter: -1 };
+    for (let i = 0; i < 80; i++) {
+      await new Promise(r => setTimeout(r, 50));
+      const t = Math.round(performance.now() - t0);
+      const pop = document.querySelector(".leaflet-popup .popup");
+      if (pop && trace.tPop < 0) trace.tPop = t;
+      if (map.getZoom() === targetZoom && trace.tZoom < 0) trace.tZoom = t;
+      if (pop && centered() && trace.tCenter < 0) trace.tCenter = t;
+      if (pop && centered() && map.getZoom() === targetZoom) { ok = true; break; }
+    }
+    const elapsed = performance.now() - t0;
+    const pop = document.querySelector(".leaflet-popup .popup");
+    return {
+      immediate, ok, elapsed, targetZoom, trace,
+      centered: centered(),
+      finalPopup: !!pop && pop.querySelector("h3")?.textContent === p.name,
+      zoom: map.getZoom(),
+      activeId: list.querySelector("li[data-id].active")?.dataset.id || null,
+      expectId: pick.r.dataset.id,
+    };
+  })()`);
+  check("A4 site focus flies smoothly then opens popup centered with pin", a4.immediate.popup === 0 && a4.immediate.far && a4.ok && a4.centered && a4.finalPopup && a4.zoom === a4.targetZoom && a4.activeId === a4.expectId && a4.elapsed >= 300 && a4.elapsed <= 5000, JSON.stringify(a4));
+
+  // 15.7 A4b 减少动态偏好下保持瞬移（reduce 为测试默认档，验证即时同步定位）
+  // 注意 Leaflet 淡出动画在移除弹窗 DOM 前有 200ms 延迟，同步瞬间旧弹窗仍留在 DOM，需等淡出后再核对可见弹窗。
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const a4b = await ev(`(async () => {
+    const list = document.getElementById("site-list");
+    const rows = [...list.querySelectorAll("li[data-id]")];
+    const other = rows.find(r => r.dataset.id !== activeId);
+    const p = allFeatures.find(x => x.feature.properties.id === other.dataset.id).feature.properties;
+    const targetZoom = Math.max(map.getZoom(), 8);
+    other.click();
+    const c = map.getCenter();
+    const popNow = map._popup ? map._popup.getElement() : null;
+    const mr = map.getContainer().getBoundingClientRect();
+    const pr = popNow ? popNow.getBoundingClientRect() : null;
+    const instant = {
+      centerOk: !!pr && Math.abs((pr.left + pr.right) / 2 - (mr.left + mr.right) / 2) <= 3 && Math.abs((pr.top + pr.bottom) / 2 - (mr.top + mr.bottom) / 2) <= 3,
+      zoomOk: map.getZoom() === targetZoom,
+      mapPopupOk: !!map._popup && map._popup.getElement()?.querySelector("h3")?.textContent === p.name,
+    };
+    await new Promise(r => setTimeout(r, 280));
+    const pops = [...document.querySelectorAll(".leaflet-popup .popup")];
+    const live = pops.filter(el => {
+      const host = el.closest(".leaflet-popup");
+      return host && getComputedStyle(host).opacity !== "0" && getComputedStyle(host).display !== "none";
+    });
+    return {
+      canAnimate: canAnimate(),
+      instant,
+      livePopup: live.length === 1 && live[0].querySelector("h3")?.textContent === p.name,
+      liveCount: live.length,
+      totalPopups: pops.length,
+    };
+  })()`);
+  check("A4 reduced-motion keeps instant focus (popup + composition center + zoom synchronous)", a4b.canAnimate === false && a4b.instant.mapPopupOk && a4b.instant.centerOk && a4b.instant.zoomOk && a4b.livePopup && a4b.totalPopups === 1, JSON.stringify(a4b));
+
+  // ---------- 16. 交互打磨批②（B 类：清除全部筛选入口 / ?site= 回链与复制链接 / 滑杆 rAF / 面板进入过渡 / 移动端触控热区） ----------
+  // 16.1 B1 一键清除全部筛选：默认隐藏，有筛选时出现在计数行右侧，点击复位
+  await nav(BASE);
+  const b1 = await ev(`(() => {
+    const btn = document.getElementById("list-reset");
+    const row = btn.closest(".list-meta-row");
+    const meta = document.getElementById("list-meta");
+    const initial = { hidden: btn.hidden, display: getComputedStyle(btn).display };
+    document.querySelector('#tier-filter button[data-tier="1"]').click();
+    const br = btn.getBoundingClientRect();
+    const rr = row.getBoundingClientRect();
+    const mr = meta.getBoundingClientRect();
+    const shown = {
+      hidden: btn.hidden, label: btn.textContent.trim(),
+      display: getComputedStyle(btn).display !== "none",
+      inRow: br.width > 0 && br.top >= rr.top - 1 && br.bottom <= rr.bottom + 1,
+      rightOfMeta: br.left >= mr.right - 1 && br.right <= rr.right + 1,
+    };
+    btn.click();
+    const after = {
+      hidden: btn.hidden,
+      pressedAll: document.querySelector('#tier-filter button[data-tier="all"]').getAttribute("aria-pressed"),
+      meta: meta.textContent,
+      li: document.querySelectorAll("#site-list li[data-id]").length,
+    };
+    return { initial, shown, after };
+  })()`);
+  check("B1 reset-all button hidden by default; shown at meta row right when filtering; click restores all", b1.initial.hidden === true && b1.initial.display === "none" && b1.shown.hidden === false && b1.shown.label === "清除全部筛选" && b1.shown.display && b1.shown.inRow && b1.shown.rightOfMeta && b1.after.hidden === true && b1.after.pressedAll === "true" && b1.after.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && b1.after.li === TOTAL, JSON.stringify(b1));
+
+  await nav(BASE + "?province=" + encodeURIComponent("河南省") + "&year=208");
+  const b1b = await ev(`({ hidden: document.getElementById("list-reset").hidden, label: document.getElementById("list-reset").textContent.trim() })`);
+  check("B1 reset button visible with URL filters (province+year)", b1b.hidden === false && b1b.label === "清除全部筛选", JSON.stringify(b1b));
+
+  // 16.2 B2 选中点位回写 ?site=、弹窗「复制链接」、切视图清掉 ?site=
+  await nav(BASE);
+  const b2 = await ev(`(async () => {
+    const list = document.getElementById("site-list");
+    const rows = [...list.querySelectorAll("li[data-id]")];
+    const id0 = rows[0].dataset.id;
+    rows[0].click();
+    const url1 = new URLSearchParams(location.search).get("site");
+    const pop = document.querySelector(".leaflet-popup .popup");
+    const copyBtn = pop ? pop.querySelector(".popup-copy-link[data-copy-link]") : null;
+    const label0 = copyBtn ? copyBtn.textContent.trim() : null;
+    let copied = null;
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { copied = t; } }, configurable: true });
+    const expect = location.href;
+    if (copyBtn) copyBtn.click();
+    await new Promise(r => setTimeout(r, 60));
+    const label1 = copyBtn ? copyBtn.textContent.trim() : null;
+    const otherId = rows[rows.length - 1].dataset.id;
+    allFeatures.find(it => it.feature.properties.id === otherId).layer.openPopup();
+    const url2 = new URLSearchParams(location.search).get("site");
+    location.hash = "#tombs";
+    await new Promise(r => setTimeout(r, 320));
+    const siteAfterTheme = new URLSearchParams(location.search).get("site");
+    return { id0, url1, otherId, url2, label0, label1, copied, expect, siteAfterTheme, theme: document.body.classList.contains("theme-tombs") };
+  })()`);
+  check("B2 selection writes ?site= (list click & map popup) and copy-link copies the deep link", b2.url1 === b2.id0 && b2.url2 === b2.otherId && b2.label0 === "复制链接" && b2.label1 === "已复制" && b2.copied === b2.expect && b2.copied.includes("site=" + b2.id0), JSON.stringify(b2));
+  check("B2 switching view clears ?site= (activeId reset)", b2.theme && b2.siteAfterTheme === null, JSON.stringify({ theme: b2.theme, site: b2.siteAfterTheme }));
+
+  // 16.3 B4 年份滑杆 rAF 合帧：同一帧连发只应用一次；change 同步冲刷
+  await nav(BASE);
+  const b4 = await ev(`(async () => {
+    const s = document.getElementById("year-slider");
+    const orig = applyFilter;
+    let calls = 0;
+    window.applyFilter = function (...args) { calls++; return orig.apply(this, args); };
+    for (const y of ["200", "205", "210", "215", "220"]) {
+      s.value = y;
+      s.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    const syncState = { year: timelineYear, param: new URLSearchParams(location.search).get("year"), calls };
+    await new Promise(r => setTimeout(r, 110));
+    const afterFrame = { calls, year: timelineYear, param: new URLSearchParams(location.search).get("year"), label: document.getElementById("year-label").textContent };
+    s.value = "225";
+    s.dispatchEvent(new Event("input", { bubbles: true }));
+    s.dispatchEvent(new Event("change", { bubbles: true }));
+    const afterChange = { calls, year: timelineYear, param: new URLSearchParams(location.search).get("year") };
+    window.applyFilter = orig;
+    return { syncState, afterFrame, afterChange };
+  })()`);
+  check("B4 slider input coalesces to one apply per frame; change flushes synchronously", b4.syncState.year === null && b4.syncState.param === null && b4.syncState.calls === 0 && b4.afterFrame.calls === 1 && b4.afterFrame.year === 220 && b4.afterFrame.param === "220" && b4.afterFrame.label === "公元 220 年" && b4.afterChange.calls === 2 && b4.afterChange.year === 225 && b4.afterChange.param === "225", JSON.stringify(b4));
+
+  // 16.4 B5 下拉菜单与底部面板进入过渡（no-preference 生效；关闭保持即时）
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await nav(BASE);
+  const b5 = await ev(`(() => {
+    const chev = document.getElementById("person-chevron");
+    chev.click();
+    const menu = document.getElementById("people-list");
+    const mcs = getComputedStyle(menu);
+    const menuAnim = { name: mcs.animationName, dur: mcs.animationDuration, shown: !menu.hidden };
+    chev.click();
+    document.getElementById("timeline-toggle").click();
+    const panel = document.getElementById("timeline-panel");
+    const pcs = getComputedStyle(panel);
+    const panelAnim = { name: pcs.animationName, dur: pcs.animationDuration, shown: pcs.display !== "none" };
+    document.getElementById("timeline-toggle").click();
+    const closed = getComputedStyle(panel).display === "none";
+    return { menuAnim, panelAnim, closed };
+  })()`);
+  const durOk = (d) => { const v = parseFloat(d); return v >= 0.1 && v <= 0.25; };
+  check("B5 dropdown & bottom panel animate in (160-180ms) while close stays instant", b5.menuAnim.shown && b5.menuAnim.name === "menu-in" && durOk(b5.menuAnim.dur) && b5.panelAnim.shown && b5.panelAnim.name === "panel-in" && durOk(b5.panelAnim.dur) && b5.closed, JSON.stringify(b5));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+
+  // 16.5 B3 移动端触控热区（390×844 视口）
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await nav(BASE + "?year=208");
+  await sleep(150);
+  const m3 = await ev(`(() => {
+    const h = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    const cap = h("#timeline-toggle");
+    const close = h("#timeline-close");
+    const reset = h("#year-reset");
+    const tick = h(".timeline-tick");
+    const evBtn0 = document.querySelector("#timeline-events .tl-event-btn");
+    if (evBtn0) evBtn0.click();
+    const evBtn = h("#timeline-events .tl-event-btn");
+    const tlSite = h("#timeline-events .tl-site");
+    document.getElementById("events-capsule").click();
+    const elRow = h("#events-line-list .el-row");
+    document.getElementById("person-chevron").click();
+    const opt = h("#people-list .people-option");
+    return { vw: window.innerWidth, cap, close, reset, tick, evBtn, tlSite, elRow, opt };
+  })()`);
+  check("B3 mobile (390px) touch targets: tick>=16, close>=32, reset/capsule/tl-site>=32, rows>=36", m3.vw === 390 && !!m3.tick && Math.min(m3.tick.w, m3.tick.h) >= 16 && !!m3.close && m3.close.w >= 32 && m3.close.h >= 32 && !!m3.reset && m3.reset.h >= 32 && !!m3.cap && m3.cap.h >= 32 && !!m3.tlSite && m3.tlSite.h >= 32 && !!m3.evBtn && m3.evBtn.h >= 36 && !!m3.elRow && m3.elRow.h >= 36 && !!m3.opt && m3.opt.h >= 36, JSON.stringify(m3));
+
+  // 16.6 统一玻璃材质与层级：侧栏默认无右缘细线、图例/菜单/时间轴/事件线/弹窗同款玻璃（.45 + blur24）、时间轴压在侧栏之上、弹层统一 panel-in
+  await send("Emulation.clearDeviceMetricsOverride");
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await nav(BASE);
+  await sleep(250);
+  const g1 = await ev(`(() => {
+    const line = getComputedStyle(document.getElementById("sidebar-resizer"), "::after").backgroundColor;
+    const glass = (cs) => /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor) && (cs.backdropFilter || "").includes("blur(24px)");
+    const lg = getComputedStyle(document.getElementById("legend"));
+    const menu = getComputedStyle(document.getElementById("people-list"));
+    return { line, legend: glass(lg), menu: glass(menu) };
+  })()`);
+  check("unified glass: sidebar edge line hidden & legend/menu use 0.45 + blur24", (g1.line === "rgba(0, 0, 0, 0)" || g1.line === "transparent") && g1.legend && g1.menu, JSON.stringify(g1));
+  await nav(BASE + "?year=208");
+  await sleep(300);
+  const g2 = await ev(`(() => {
+    const p = document.getElementById("timeline-panel");
+    const r = p.getBoundingClientRect();
+    const top = document.elementFromPoint(250, Math.round(r.top + r.height / 2));
+    const cs = getComputedStyle(p);
+    return { z: Number(getComputedStyle(document.getElementById("timeline")).zIndex), sidebarZ: Number(getComputedStyle(document.getElementById("sidebar")).zIndex), above: !!(top && top.closest("#timeline-panel")), bg: /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor), blur: (cs.backdropFilter || "").includes("blur(24px)"), anim: cs.animationName === "panel-in" };
+  })()`);
+  check("timeline panel sits above sidebar & uses unified glass + panel-in", g2.z > g2.sidebarZ && g2.above && g2.bg && g2.blur && g2.anim, JSON.stringify(g2));
+  await ev(`document.getElementById("events-capsule").click(); true`);
+  await sleep(300);
+  const g2b = await ev(`(() => {
+    const p = document.getElementById("events-panel");
+    const cs = getComputedStyle(p);
+    return { shown: cs.display !== "none", bg: /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor), blur: (cs.backdropFilter || "").includes("blur(24px)"), anim: cs.animationName === "panel-in", inner: /rgba\\(255, 255, 255, 0\\.5\\)/.test(getComputedStyle(document.querySelector(".events-line-list")).backgroundColor) };
+  })()`);
+  check("events panel uses unified glass + panel-in (inner list lighter translucent)", g2b.shown && g2b.bg && g2b.blur && g2b.anim && g2b.inner, JSON.stringify(g2b));
+  await nav(BASE + "?site=sc-zigong-huanhougong");
+  await sleep(1200);
+  const g3 = await ev(`(() => {
+    const w = document.querySelector(".leaflet-popup-content-wrapper");
+    if (!w) return { missing: true };
+    const cs = getComputedStyle(w);
+    const tip = getComputedStyle(document.querySelector(".leaflet-popup-tip"));
+    return { bg: /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor), blur: (cs.backdropFilter || "").includes("blur(24px)"), anim: cs.animationName === "panel-in", tip: /rgba\\([^)]*0\\.45\\)/.test(tip.backgroundColor) };
+  })()`);
+  check("popup card uses unified glass + panel-in (tip matches)", g3.bg && g3.blur && g3.anim && g3.tip, JSON.stringify(g3));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+
+  // ---------- 17. 交互打磨批③（悬停联动高亮 / 复位视野 / 列表键盘遍历 / 搜索与读屏无障碍 / 弹窗无障碍 / 移动端补漏热区） ----------
+  // 17.1 悬停联动高亮：省份下拉选项 hover → 该省可见点位强调 + 其余淡化；离开清空；列表项 hover → 单点强调
+  await nav(BASE);
+  const h1 = await ev(`(async () => {
+    const chev = document.getElementById("province-chevron");
+    const menu = document.getElementById("province-list");
+    chev.click();
+    const opt = [...menu.querySelectorAll("button[data-value]")].find(b => b.dataset.value === "河南省");
+    const before = { hovering: map.getContainer().classList.contains("province-hovering"), provCount: document.querySelectorAll(".leaflet-marker-icon.prov-hover").length };
+    if (opt) opt.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 220));
+    const dimEl = document.querySelector(".leaflet-marker-icon.site-icon:not(.prov-hover)");
+    const hiEl = document.querySelector(".leaflet-marker-icon.prov-hover .site-pin");
+    const during = {
+      hovering: map.getContainer().classList.contains("province-hovering"),
+      provCount: document.querySelectorAll(".leaflet-marker-icon.prov-hover").length,
+      expect: allFeatures.filter(it => it.layer._visible && it.feature.properties.province === "河南省").length,
+      dimOpacity: dimEl ? parseFloat(getComputedStyle(dimEl).opacity) : null,
+      hiTransform: hiEl ? getComputedStyle(hiEl).transform : "",
+    };
+    menu.dispatchEvent(new MouseEvent("mouseleave"));
+    const afterLeave = { hovering: map.getContainer().classList.contains("province-hovering"), provCount: document.querySelectorAll(".leaflet-marker-icon.prov-hover").length };
+    const li = document.querySelector("#site-list li[data-id]");
+    li.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    await new Promise(r => setTimeout(r, 60));
+    const listHover = { count: document.querySelectorAll(".leaflet-marker-icon.list-hover").length, id: li.dataset.id };
+    li.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+    const listAfter = document.querySelectorAll(".leaflet-marker-icon.list-hover").length;
+    chev.click();
+    return { before, during, afterLeave, listHover, listAfter };
+  })()`);
+  const hiScale = parseFloat((h1.during.hiTransform.match(/matrix\(([^,]+)/) || [])[1] || "1");
+  check("17.1 hover province option highlights its pins & dims others; leave clears; list hover highlights single pin", !h1.before.hovering && h1.before.provCount === 0 && h1.during.hovering && h1.during.expect > 0 && h1.during.provCount === h1.during.expect && h1.during.dimOpacity !== null && h1.during.dimOpacity < 0.5 && hiScale > 1.2 && !h1.afterLeave.hovering && h1.afterLeave.provCount === 0 && h1.listHover.count === 1 && h1.listAfter === 0, JSON.stringify({ ...h1, hiScale }));
+
+  // 17.2 复位视野控件：位于缩放钮下方左侧，点击后回到可见点位全览
+  const rv = await ev(`(() => {
+    const btn = document.querySelector(".leaflet-control-reset-view button");
+    if (!btn) return { missing: true };
+    const rect = btn.getBoundingClientRect();
+    const zoomRect = document.querySelector(".leaflet-control-zoom").getBoundingClientRect();
+    const zoomBtnRect = document.querySelector(".leaflet-control-zoom-in").getBoundingClientRect();
+    map.setView([40, 100], 10, { animate: false });
+    const before = { zoom: map.getZoom() };
+    btn.click();
+    const b = map.getBounds();
+    return {
+      rect: { w: Math.round(rect.width), h: Math.round(rect.height), belowZoom: rect.top >= zoomRect.bottom - 1, leftAligned: Math.abs(rect.left - zoomBtnRect.left) <= 1 },
+      title: btn.title, aria: btn.getAttribute("aria-label"),
+      before, afterZoom: map.getZoom(), bounds: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()],
+    };
+  })()`);
+  check("17.2 reset-view control sits under zoom control & fits visible points", !rv.missing && rv.rect.w >= 26 && rv.rect.h >= 26 && rv.rect.belowZoom && rv.rect.leftAligned && rv.title === "复位视野" && rv.aria === "复位视野" && rv.before.zoom === 10 && rv.afterZoom < 10 && rv.bounds[0] > 10 && rv.bounds[0] < 30 && rv.bounds[2] > 38 && rv.bounds[2] < 52, JSON.stringify(rv));
+
+  // 17.3 列表键盘遍历：roving tabindex（仅一档 0）、↑↓/Home/End 移动焦点、Enter 选中
+  const k1 = await ev(`(() => {
+    const list = document.getElementById("site-list");
+    const rows = [...list.querySelectorAll("li[data-id]")];
+    const t0 = { tab0: rows.filter(li => li.tabIndex === 0).length, firstTab: rows.findIndex(li => li.tabIndex === 0), total: rows.length };
+    rows[0].focus();
+    const focused0 = document.activeElement === rows[0];
+    rows[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    const down = { eq: document.activeElement === rows[1], tab0: rows.filter(li => li.tabIndex === 0).length };
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    const end = { eq: document.activeElement === rows[rows.length - 1] };
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    const home = { eq: document.activeElement === rows[0] };
+    rows[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+    const upStay = { eq: document.activeElement === rows[0] };
+    rows[0].dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const entered = { popup: document.querySelectorAll(".leaflet-popup .popup").length, active: list.querySelector("li[data-id].active")?.dataset.id || null };
+    document.activeElement.blur();
+    return { t0, focused0, down, end, home, upStay, entered, firstId: rows[0].dataset.id };
+  })()`);
+  check("17.3 list roving tabindex (single tab stop) & arrow/Home/End focus + Enter selects", k1.t0.tab0 === 1 && k1.t0.firstTab === 0 && k1.t0.total === TOTAL && k1.focused0 && k1.down.eq && k1.down.tab0 === 1 && k1.end.eq && k1.home.eq && k1.upStay.eq && k1.entered.popup === 1 && k1.entered.active === k1.firstId, JSON.stringify(k1));
+
+  // 17.4 弹窗无障碍：复制链接按钮 aria-live、纠错链接标题带点位 ID（Issue Form 不能预填正文，改预填标题）
+  const popA = await ev(`(() => {
+    const pop = document.querySelector(".leaflet-popup .popup");
+    const btn = pop ? pop.querySelector(".popup-copy-link") : null;
+    const link = pop ? pop.querySelector(".popup-feedback a") : null;
+    return { live: btn?.getAttribute("aria-live") || null, href: link ? decodeURIComponent(link.getAttribute("href")) : "", activeId: document.querySelector("#site-list li[data-id].active")?.dataset.id || null };
+  })()`);
+  check("17.4 popup copy button aria-live=polite & correction link title carries site id", popA.live === "polite" && popA.href.includes("【纠错】") && !!popA.activeId && popA.href.includes(popA.activeId) && popA.activeId === k1.firstId, JSON.stringify(popA));
+
+  // 17.5 搜索框属性 + Esc 清空还原 + 读屏播报（#list-meta role=status、滑杆 aria-valuetext）
+  const a11 = await ev(`(() => {
+    const s = document.getElementById("search");
+    const slider = document.getElementById("year-slider");
+    const out = {
+      attrs: { ac: s.getAttribute("autocomplete"), sp: s.getAttribute("spellcheck"), ek: s.getAttribute("enterkeyhint") },
+      role: document.getElementById("list-meta").getAttribute("role"),
+      vt0: slider.getAttribute("aria-valuetext"),
+    };
+    s.value = "武侯"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    out.typed = { li: document.querySelectorAll("#site-list li[data-id]").length, clearHidden: document.getElementById("search-clear").hidden };
+    s.focus();
+    s.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    out.afterEsc = { val: s.value, li: document.querySelectorAll("#site-list li[data-id]").length, focused: document.activeElement === s, clearHidden: document.getElementById("search-clear").hidden };
+    document.querySelector('#timeline-ticks .timeline-tick[data-year="208"]').click();
+    out.vt1 = slider.getAttribute("aria-valuetext");
+    document.getElementById("year-reset").click();
+    out.vt2 = slider.getAttribute("aria-valuetext");
+    return out;
+  })()`);
+  check("17.5 search attrs + Esc clears & keeps focus; list-meta role=status; slider aria-valuetext follows year", a11.attrs.ac === "off" && a11.attrs.sp === "false" && a11.attrs.ek === "search" && a11.role === "status" && a11.vt0 === "全部年代" && a11.typed.li > 0 && a11.typed.li < TOTAL && !a11.typed.clearHidden && a11.afterEsc.val === "" && a11.afterEsc.li === TOTAL && a11.afterEsc.focused && a11.afterEsc.clearHidden && a11.vt1 === "公元 208 年" && a11.vt2 === "全部年代", JSON.stringify(a11));
+
+  // 17.6 移动端补漏热区：弹窗关闭钮 / 复制链接 / 空态清除筛选 / 复位视野（390×844）
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await nav(BASE + "?site=sc-chengdu-wuhouci");
+  await sleep(250);
+  const m4 = await ev(`(() => {
+    const h = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    return { vw: window.innerWidth, close: h(".leaflet-popup-close-button"), copy: h(".popup-copy-link"), resetView: h(".leaflet-control-reset-view button") };
+  })()`);
+  await nav(BASE + "?province=" + encodeURIComponent(zeroCase.prov) + "&year=" + zeroCase.y);
+  const m4b = await ev(`(() => { const el = document.querySelector("#site-list li.list-empty .list-empty-reset"); const r = el ? el.getBoundingClientRect() : null; return r ? { w: Math.round(r.width), h: Math.round(r.height) } : null; })()`);
+  await send("Emulation.clearDeviceMetricsOverride");
+  check("17.6 mobile extra touch targets: popup close>=32, copy link>=30, empty reset>=32, reset-view>=32", m4.vw === 390 && !!m4.close && m4.close.w >= 32 && m4.close.h >= 32 && !!m4.copy && m4.copy.h >= 30 && !!m4.resetView && m4.resetView.w >= 32 && m4.resetView.h >= 32 && !!m4b && m4b.h >= 32, JSON.stringify({ ...m4, emptyReset: m4b }));
+
+  // 16.7 刷新不自动重开上次手动点开的点位（history.state.sitePicked 标记 + 清理 ?site=）；新开深链仍直达并整体居中
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await nav(BASE);
+  await sleep(200);
+  const u1 = await ev(`(() => {
+    const row = document.querySelector("#site-list li[data-id]");
+    row.click();
+    return { id: row.dataset.id, search: location.search, picked: !!(history.state && history.state.sitePicked) };
+  })()`);
+  await sleep(600);
+  await send("Page.reload");
+  await waitReady();
+  await sleep(200);
+  const u2 = await ev(`(() => ({ popups: document.querySelectorAll(".leaflet-popup").length, search: location.search, active: document.querySelectorAll("#site-list li.active").length }))()`);
+  check("reload after picking a site does not auto-open popup & cleans ?site=", /site=/.test(u1.search) && u1.picked && u2.popups === 0 && !/site=/.test(u2.search) && u2.active === 0, JSON.stringify({ u1, u2 }));
+  await nav(BASE + "?site=" + encodeURIComponent(u1.id));
+  await sleep(450);
+  const u3 = await ev(`(() => {
+    const pop = document.querySelector(".leaflet-popup");
+    const mr = map.getContainer().getBoundingClientRect();
+    const pr = pop ? pop.getBoundingClientRect() : null;
+    return { open: !!pop, dx: pr ? Math.round((pr.left + pr.right) / 2 - (mr.left + mr.right) / 2) : null, dy: pr ? Math.round((pr.top + pr.bottom) / 2 - (mr.top + mr.bottom) / 2) : null };
+  })()`);
+  check("fresh deep link ?site= still opens popup centered in map viewport", u3.open && Math.abs(u3.dx) <= 3 && Math.abs(u3.dy) <= 3, JSON.stringify(u3));
+
+  // 16.8 选择省份只定位到省级视野（fitBounds maxZoom 7），小直辖市不放大到街级
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await nav(BASE + "?province=" + encodeURIComponent("北京市"));
+  await sleep(150);
+  const pz1 = await ev(`(() => { const b = map.getBounds(); return { zoom: map.getZoom(), shown: document.querySelectorAll("#site-list li[data-id]").length, inView: allFeatures.filter(it => it.layer._visible).every(it => b.contains([it.feature.properties.lat, it.feature.properties.lng])) }; })()`);
+  await nav(BASE);
+  await sleep(150);
+  await ev(`(() => { const sel = document.getElementById("province-filter"); sel.value = "浙江省"; sel.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
+  await sleep(200);
+  const pz2 = await ev(`(() => ({ zoom: map.getZoom(), shown: document.querySelectorAll("#site-list li[data-id]").length }))()`);
+  check("province selection fits province view with maxZoom 7 (no street-level zoom)", pz1.shown >= 1 && pz1.zoom >= 5 && pz1.zoom <= 7 && pz1.inView && pz2.shown > 0 && pz2.zoom <= 7, JSON.stringify({ pz1, pz2 }));
+
+  // ---------- 18. 交互打磨批④：全站毛玻璃（顶栏浮层玻璃 + 地图延伸至顶栏下方 + 地图控件玻璃化） ----------
+  await nav(BASE);
+  await sleep(150);
+  const g5 = await ev(`(() => {
+    const tbEl = document.getElementById("topbar");
+    const cs = getComputedStyle(tbEl);
+    const mr = document.getElementById("map-wrap").getBoundingClientRect();
+    const lr = document.getElementById("layout").getBoundingClientRect();
+    const tb = tbEl.getBoundingClientRect();
+    const sb = document.getElementById("sidebar").getBoundingClientRect();
+    const zoom = document.querySelector(".leaflet-control-zoom").getBoundingClientRect();
+    const resetv = document.querySelector(".leaflet-control-reset-view").getBoundingClientRect();
+    const layers = document.querySelector(".leaflet-control-layers").getBoundingClientRect();
+    const rootVar = getComputedStyle(document.documentElement).getPropertyValue("--topbar-h").trim();
+    return {
+      pos: cs.position, bg: cs.backgroundColor, blur: cs.backdropFilter || cs.webkitBackdropFilter || "", z: Number(cs.zIndex),
+      vh: window.innerHeight,
+      mapTop: Math.round(mr.top), layoutH: Math.round(lr.height), mapH: Math.round(mr.height),
+      overlap: tb.bottom > mr.top + 10,
+      sidebarTop: Math.round(sb.top), tbBottom: Math.round(tb.bottom), tbH: Math.round(tb.height),
+      zoomTop: Math.round(zoom.top), resetTop: Math.round(resetv.top), layersTop: Math.round(layers.top),
+      rootVar,
+    };
+  })()`);
+  check("18.1 topbar is glass overlay above full-height map (map starts y=0, sidebar & leaflet controls offset below topbar)", g5.pos === "absolute" && /rgba\([^)]*0\.45\)/.test(g5.bg) && g5.blur.includes("blur(24px)") && g5.z > 1500 && g5.mapTop === 0 && g5.layoutH === g5.vh && g5.mapH === g5.vh && g5.overlap && Math.abs(g5.sidebarTop - g5.tbBottom) <= 1 && parseInt(g5.rootVar) >= g5.tbH - 1 && parseInt(g5.rootVar) <= g5.tbH + 1 && g5.zoomTop >= g5.tbBottom - 1 && g5.resetTop >= g5.tbBottom - 1 && g5.layersTop >= g5.tbBottom - 1, JSON.stringify(g5));
+
+  const g6 = await ev(`(() => {
+    const glass = (el) => { if (!el) return null; const cs = getComputedStyle(el); return /rgba\\([^)]*0\\.45\\)/.test(cs.backgroundColor) && (cs.backdropFilter || "").includes("blur(24px)"); };
+    return {
+      zoom: glass(document.querySelector(".leaflet-control-zoom-in")),
+      zoomOut: glass(document.querySelector(".leaflet-control-zoom-out")),
+      reset: glass(document.querySelector(".leaflet-control-reset-view button")),
+      layers: glass(document.querySelector(".leaflet-control-layers")),
+      attribution: glass(document.querySelector(".leaflet-control-attribution")),
+    };
+  })()`);
+  check("18.2 map controls (zoom / reset / layers / attribution) share unified glass", g6.zoom && g6.zoomOut && g6.reset && g6.layers && g6.attribution, JSON.stringify(g6));
+
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await nav(BASE);
+  await sleep(150);
+  const g7 = await ev(`(() => {
+    const tbEl = document.getElementById("topbar");
+    const tb = tbEl.getBoundingClientRect();
+    const mr = document.getElementById("map-wrap").getBoundingClientRect();
+    const lr = document.getElementById("layout").getBoundingClientRect();
+    const zoom = document.querySelector(".leaflet-control-zoom").getBoundingClientRect();
+    const layers = document.querySelector(".leaflet-control-layers").getBoundingClientRect();
+    const rootVar = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h"));
+    const cs = getComputedStyle(tbEl);
+    return { tbH: Math.round(tb.height), rootVar, tbBottom: Math.round(tb.bottom), mapTop: Math.round(mr.top), layoutH: Math.round(lr.height), vh: window.innerHeight, zoomTop: Math.round(zoom.top), layersTop: Math.round(layers.top), bg: cs.backgroundColor, blur: cs.backdropFilter || "" };
+  })()`);
+  await send("Emulation.clearDeviceMetricsOverride");
+  check("18.3 mobile: topbar glass wraps taller, map starts y=0 & controls sit below floating topbar", g7.mapTop === 0 && g7.layoutH === g7.vh && g7.tbH > 60 && Math.abs(g7.rootVar - g7.tbH) <= 1 && g7.zoomTop >= g7.tbBottom - 1 && g7.layersTop >= g7.tbBottom - 1 && /rgba\([^)]*0\.45\)/.test(g7.bg) && g7.blur.includes("blur(24px)"), JSON.stringify(g7));
 
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);

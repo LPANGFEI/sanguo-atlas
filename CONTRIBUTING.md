@@ -25,7 +25,7 @@
 
 ## 纠错
 
-发现错漏（尤其门票、开放时间），请通过 Issue 表单提交（`.github/ISSUE_TEMPLATE/correction.yml`，站点弹窗底部与侧栏页脚的「报错 / 纠错」入口直达）：标题前缀为【纠错】+点位名称，手动新建 Issue 时请沿用同一前缀。
+发现错漏（尤其门票、开放时间），请通过 Issue 表单提交（`.github/ISSUE_TEMPLATE/correction.yml`，站点弹窗底部与顶栏右上的「报错 / 纠错」入口直达）：标题前缀为【纠错】+点位名称（站点弹窗生成的链接会附带点位 ID），手动新建 Issue 时请沿用同一前缀。
 
 ## 前端 / 页面改动自检（视觉回归）
 
@@ -37,13 +37,13 @@ node scripts/visual/run.mjs --seed       # 看过 diff 图、确认是有意改�
 node scripts/visual/run.mjs --page home-desktop  # 只跑某一页（页面名见 .visual-check.json，按视口拆为 -desktop / -mobile）
 ```
 
-功能自检（分省筛选 / 主题计数口径 / URL 同步 / `#tombs` 正交 / 地图缩放 / 时间轴年份与事件卡 / 人物线与事件线 / 媒体弹窗 / 悬浮时间轴与侧栏收起拖宽 / 碑丛列表卡 / 分级分段筛选与标记 / 自定义下拉 / 搜索清除 / 顶栏页脚，135 条 CDP 断言）：
+功能自检（分省筛选 / 主题计数口径 / URL 同步 / `#tombs` 正交 / 地图缩放 / 时间轴年份与事件卡 / 人物线与事件线 / 媒体弹窗 / 悬浮时间轴与侧栏收起拖宽 / 碑丛列表卡 / 分级分段筛选与标记 / 自定义下拉 / 搜索清除 / 顶栏页脚 / 图例折叠 / 列表联动与空态 / 地图定位动效 / 清除全部筛选与复制链接 / 滑杆合帧 / 面板进入过渡 / 移动端触控热区 / 统一玻璃与层级 / 刷新不重开与弹窗居中 / 悬停联动高亮与复位视野 / 列表键盘遍历 / 无障碍与移动端补漏 / 省份视野上限 / 顶栏浮层与全站毛玻璃，171 条 CDP 断言）：
 
 ```bash
 node scripts/visual/test.mjs
 ```
 
-- 需要本机装有 Chrome 或 Edge（`test.mjs` 仅此一项；截图回归另需共享脚本 `~/.agents/skills/visual-check/scripts/visual-check.mjs`，可用环境变量 `VISUAL_CHECK_SCRIPT` 指路径）。
+- 需要本机装有 Chrome 或 Edge（`test.mjs` 仅此一项；截图回归另需共享脚本 `~/.agents/skills/visual-check/scripts/visual-check.mjs`，可用环境变量 `VISUAL_CHECK_SCRIPT` 指路径；多会话并行自检可用环境变量 `SANGUO_CDP_PORT` 覆盖调试端口，默认 9341）。
 - `test.mjs` 在 CI 也会运行（`.github/workflows/pages.yml`，Node 22；Linux 下自动探测 Chrome / Chromium 路径），断言失败会阻止部署。
 - 离线镜像的 Leaflet 1.9.4 来自仓库内 `scripts/visual/vendor/`（BSD-2-Clause，随仓库提供），`run.mjs` / `test.mjs` 运行期不再联网从 CDN 下载 Leaflet；站点依赖的外部 Leaflet CDN 与 OSM 瓦片可能不可达，`run.mjs` / `test.mjs` 会先在 `.cache/visual/` 生成离线镜像（本地 Leaflet vendor + 占位瓦片，数据取 `data/` 最新 GeoJSON 与 `events.json` / `people.json` / `event_aliases.json`），不改动仓库内 `site/` 文件。
 - `.cache/visual/` 只放生成物（镜像 / 截图 / 基线），可随时删除重建（下次运行自动生成）。
