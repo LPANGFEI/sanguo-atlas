@@ -2566,7 +2566,7 @@ try {
   })()`);
   check("18.12c desktop cluster counts follow tier filters and restore", d12c.ok && d12c.core.visible < TOTAL && d12c.core.clusters > 0 && d12c.core.sum === d12c.core.visible && d12c.restored, JSON.stringify(d12c));
 
-  // 18.13 底图弱化：瓦片低饱和低对比并轻微淡化，点位层不受影响；名人墓主题再深一档
+  // 18.13 底图轻度弱化：瓦片轻度降饱和并轻微淡化，保留绿意；点位层不受影响；名人墓主题更深一档
   await nav(BASE);
   await sleep(150);
   const b13 = await ev(`(() => {
@@ -2583,7 +2583,7 @@ try {
       pinFilter: pin ? getComputedStyle(pin).filter : "none",
     };
   })()`);
-  check("18.13 basemap tiles washed to low-saturation/low-contrast with light fade, marker layer unaffected", b13.tokens[0] === "grayscale(1) brightness(1.08) contrast(.76)" && b13.tokens[1] === ".72" && b13.filter.includes("grayscale(1)") && b13.filter.includes("brightness(1.08)") && b13.filter.includes("contrast(0.76)") && b13.opacity === "0.72" && b13.markerFilter === "none" && b13.markerOpacity === "1" && b13.pinFilter === "none", JSON.stringify(b13));
+  check("18.13 basemap tiles lightly washed (25% grayscale, light fade), marker layer unaffected", b13.tokens[0] === "grayscale(.25) brightness(1.02) contrast(.92)" && b13.tokens[1] === ".88" && b13.filter.includes("grayscale(0.25)") && b13.filter.includes("brightness(1.02)") && b13.filter.includes("contrast(0.92)") && b13.opacity === "0.88" && b13.markerFilter === "none" && b13.markerOpacity === "1" && b13.pinFilter === "none", JSON.stringify(b13));
 
   await nav(BASE + "#tombs");
   await ev(`__T.waitFor(() => document.body.classList.contains("theme-tombs"), 1200)`);
