@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 本地离线镜像：复制 site/ 与 data/ 到 .cache/visual/mirror，CDN 的 Leaflet 换成本地 vendor
-// （Leaflet 1.9.4 随仓库放在 scripts/visual/vendor/，BSD-2-Clause，运行期不联网下载），
+// （Leaflet 1.9.4 以站点自托管的 site/vendor/ 为唯一正本，BSD-2-Clause，运行期不联网下载），
 // 瓦片换成占位透明图（本机可能访问不到 OSM），保证无头截图确定可复现。
 import http from "node:http";
 import fs from "node:fs";
@@ -11,7 +11,7 @@ import { copyDataFiles, serveStatic } from "../static.mjs";
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const PORT = 8766;
 export const CACHE = path.join(ROOT, ".cache", "visual");
-export const VENDOR = path.join(ROOT, "scripts", "visual", "vendor");
+export const VENDOR = path.join(ROOT, "site", "vendor");
 export const MIRROR = path.join(CACHE, "mirror");
 
 const LEAFLET_VERSION = "1.9.4";
@@ -44,7 +44,7 @@ export async function ensureVendor() {
     const p = path.join(VENDOR, file);
     if (fs.existsSync(p) && fs.statSync(p).size > 0) continue;
     throw new Error(
-      `Leaflet vendor 缺失或为空：${p}（scripts/visual/vendor/ 应随仓库提供 Leaflet ${LEAFLET_VERSION} 的 4 个文件，请从版本库恢复该目录后重试）`
+      `Leaflet vendor 缺失或为空：${p}（site/vendor/ 应随仓库提供 Leaflet ${LEAFLET_VERSION} 的 4 个文件，请从版本库恢复该目录后重试）`
     );
   }
 }
@@ -52,8 +52,9 @@ export async function ensureVendor() {
 export function buildMirror() {
   fs.rmSync(MIRROR, { recursive: true, force: true });
   fs.mkdirSync(MIRROR, { recursive: true });
-  for (const f of ["app.js", "style.css", "index.html"]) {
-    fs.copyFileSync(path.join(ROOT, "site", f), path.join(MIRROR, f));
+  for (const f of ["app.js", "style.css", "index.html", "favicon.svg", "manifest.webmanifest", "og-image.png"]) {
+    const src = path.join(ROOT, "site", f);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(MIRROR, f));
   }
   copyDataFiles(path.join(ROOT, "data"), path.join(MIRROR, "data"));
 

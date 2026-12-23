@@ -15,6 +15,7 @@
 - 时间轴（v0.3，见 `docs/07-时间轴设计.md`）：拖动到公元 184—280 年间任意一年，按点位年代带与 62 条事件年表高亮当年事件与点位（`/?year=208`）
 - 人物线 / 事件线（v0.3 第二项，见 `docs/08-人物线设计.md`）：基于总目 `related_people` / `related_events` 自动生成——数据层（`data/people.json` 88 人、`data/event_aliases.json` 50 词，批 ⑦-1）与前端入口（人物下拉与搜索、人物线视图、统一时间线面板「事件线」tab 62 条浏览、`related_events` 可点直达事件，`/?person=关羽`、`/?event=chibi-zhizhan`，批 ⑦-2）已上线（2026-12-21）
 - 媒体层（v0.3 第三项，见 `docs/09-媒体层设计.md`）：点位弹窗首图与版权行（`credit · license` 链 `source`）、`?site=<id>` 深链；112 条配图入仓 `site/media/`（一级 36/47、二级 76/129，另 64 条无合规图留空；2026-12-21 补图第二轮 批 ⑨-1～⑨-5 深挖完毕：68 条无图点位全部重审，新增 4 图——批 ⑨-1 一级 +2、批 ⑨-2 二级 +1、批 ⑨-4 二级 +1，批 ⑨-3/⑨-5 零命中）
+- 站点交互（2026-12-24 审查全修，见 `docs/06`）：列表排序与省份分组、行程收藏/去过与导出当前列表、搜索高亮与最近搜索、筛选 chip、地图视野 `lat/lng/z` URL 持久化、时间线播放与逐年/逐事件步进、人物线连线节点、图片灯箱与数据口径弹层、历史州郡示意图层、桌面点位聚合与底图灰化淡化、自托管 Leaflet 1.9.4 + SEO/OG 卡、列表 160/480 WebP 缩略图
 
 ## 不是什么
 
@@ -75,7 +76,7 @@ sanguo-atlas/
 │   ├── sites.example.geojson # 数据示例（单条，含完整字段）
 │   ├── sites.csv             # 全量 CSV 导出（scripts/export_csv.py 生成）
 │   └── tombs.csv             # 全量 CSV 导出（scripts/export_csv.py 生成）
-├── site/                     # 在线舆图（Leaflet，部署到 GitHub Pages）；site/media/ 为入仓图片（docs/09 §2）
+├── site/                     # 在线舆图（Leaflet，部署到 GitHub Pages）；site/vendor/ 为 Leaflet 1.9.4（BSD-2-Clause，含 LICENSE）；site/media/ 为入仓图片（docs/09 §2），site/media/thumbs/ 为 160/480 WebP 缩略图
 ├── scripts/
 │   ├── validate_geojson.py   # 数据校验器（标准库，无依赖；门槛 + 看板二合一）
 │   ├── schema_common.py      # 脚本共享常量与小工具（校验器 / 预检 / 候选账本 / 导出 / 人物线共用）
@@ -88,7 +89,7 @@ sanguo-atlas/
 │   ├── preview.mjs           # 本地预览：同步 data/ → site/data/ 并起 127.0.0.1:8000（npm start）
 │   ├── pre-push              # 推送前数据校验入口
 │   ├── archive/              # 一次性历史脚本存档（不纳入校验与 CI）
-│   └── visual/               # 无头截图回归与功能自检（mirror.mjs / run.mjs / test.mjs；vendor/ 为仓库内 Leaflet 1.9.4）
+│   └── visual/               # 无头截图回归与功能自检（mirror.mjs / run.mjs / test.mjs）
 ├── AGENTS.md                 # AI 会话工作协议（开工/批次/收官）
 ├── CONTRIBUTING.md
 ├── LICENSE                   # 代码：MIT

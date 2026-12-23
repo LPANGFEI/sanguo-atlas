@@ -1,6 +1,6 @@
 # Leaflet 1.9.4（仓库内 vendor）
 
-本目录存放 Leaflet 1.9.4 分发文件，供本地离线镜像（`scripts/visual/mirror.mjs`）与站点功能自检 / 视觉回归（`scripts/visual/test.mjs`、`run.mjs`）使用；随仓库入库，运行期不联网从 CDN 下载。
+本目录存放 Leaflet 1.9.4 分发文件，站点运行时（`site/index.html`）、本地离线镜像（`scripts/visual/mirror.mjs`）与站点功能自检 / 视觉回归（`scripts/visual/test.mjs`、`run.mjs`）共用这一份；随仓库入库并随 GitHub Pages 部署，运行期不联网从 CDN 下载。
 
 - 版本：Leaflet 1.9.4
 - 许可：BSD-2-Clause（全文见同目录 `LICENSE`）

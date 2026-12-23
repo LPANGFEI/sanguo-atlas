@@ -106,7 +106,7 @@ Object.values(tileLayers).forEach((layer) => {
     tileErrorCount += 1;
     if (tileErrorCount >= 6) showTileWarning();
   });
-  layer.on("tileload", () => { if (tileErrorCount < 6) hideTileWarning(); });
+  layer.on("tileload", hideTileWarning);
 });
 if (TILE_WARNING_SWITCH) {
   TILE_WARNING_SWITCH.addEventListener("click", () => {
@@ -122,6 +122,7 @@ osm.addTo(map);
 map.on("baselayerchange", (e) => {
   const hit = Object.entries(tileLayers).find(([, layer]) => layer === e.layer);
   if (hit) baseLayerName = hit[0];
+  hideTileWarning();
 });
 const histLayer = L.layerGroup();
 [
@@ -332,6 +333,7 @@ function popupHtml(f) {
 }
 
 // ---------- 弹窗滚动提示 / 图片灯箱 / 数据口径弹层 ----------
+const popupScrollUpdates = new WeakMap();
 function setupPopupScroll(node) {
   if (!node) return;
   const scroller = node.closest(".mobile-card-body") || node;
@@ -340,7 +342,11 @@ function setupPopupScroll(node) {
     node.classList.toggle("scrollable", overflow);
     node.classList.toggle("at-end", scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4);
   };
-  scroller.addEventListener("scroll", update, { passive: true });
+  popupScrollUpdates.set(scroller, update);
+  if (!scroller._popupScrollBound) {
+    scroller._popupScrollBound = true;
+    scroller.addEventListener("scroll", () => popupScrollUpdates.get(scroller)?.(), { passive: true });
+  }
   requestAnimationFrame(update);
   setTimeout(update, 120);
 }
@@ -975,7 +981,14 @@ function listCompare() {
   return byName;
 }
 
+function syncListSortLabels() {
+  if (!listSortEl) return;
+  const first = listSortEl.options[0];
+  if (first) first.textContent = themeMode ? "年代（默认）" : "拼音";
+}
+
 function renderList(filters) {
+  syncListSortLabels();
   const items = allFeatures.filter((item) => item.layer._visible);
   if (!items.length) {
     listEl.innerHTML = emptyStateHtml(filters);
@@ -2396,7 +2409,11 @@ function setTimelinePlaying(on) {
   if (!timelinePlaying) return;
   if (timelineYear === null) setTimelineYear(YEAR_MIN, { fit: false });
   timelineTimer = setInterval(() => {
-    const cur = timelineYear === null ? YEAR_MIN : timelineYear;
+    if (timelineYear === null) {
+      setTimelinePlaying(false);
+      return;
+    }
+    const cur = timelineYear;
     if (cur >= YEAR_MAX) {
       setTimelinePlaying(false);
       return;
@@ -2592,6 +2609,7 @@ function syncYearUrl() {
 }
 
 function setTimelineYear(year, { fit = false } = {}) {
+  if (year === null && timelinePlaying) setTimelinePlaying(false);
   pendingSliderYear = null;
   timelineYear = year;
   activeEventId = null;
@@ -2621,6 +2639,8 @@ function focusSiteById(sid) {
 }
 
 function resetAllFilters() {
+  if (timelinePlaying) setTimelinePlaying(false);
+  tripFilter = null;
   searchEl.value = "";
   provinceEl.value = "";
   categoryEl.value = "";

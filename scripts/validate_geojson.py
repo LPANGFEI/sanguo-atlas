@@ -11,7 +11,9 @@
 4. 看板与待办：统计分级/坐标状态/省份覆盖，列出「候选待核实」与「坐标待复核」两份清单，
    并附 A/B 条目 sources.note 引语标记只读统计（docs/03 规则 8，不计错误/警告）；
 5. 文档与导出同步：README 多处数字锚点（当前条数与分级、名人墓座数、目录树分文件条数）
-   全量校验并打印一致性结论；data/sites.csv、data/tombs.csv 按 scripts/export_csv.py
+   全量校验并打印一致性结论；site/index.html 与 site/manifest.webmanifest 的站点数字
+   锚点（meta/OG/Twitter 描述、关于弹层、manifest 描述）同步校验；
+   data/sites.csv、data/tombs.csv 按 scripts/export_csv.py
    的 COLUMNS/cell 规则复算比对。CHANGELOG 属历史记录，不做硬校验。
 6. 人物线与事件别名（docs/08）：data/people.json 按 related_people 重算比对（scripts/gen_people.py
    build_people）；data/event_aliases.json 的 term 唯一、出自 related_events 词表、event_id 存在于
@@ -130,6 +132,11 @@ README_ANCHOR = re.compile(r"当前 (\d+) 条，一级 (\d+)、二级 (\d+)")
 README_GRAVES_ANCHOR = re.compile(r"「三国名人墓」[^\n]*?(\d+) 座墓")
 README_SITES_ANCHOR = re.compile(r"sites\.geojson\s+#[^\n（]*（(\d+) 条）")
 README_TOMBS_ANCHOR = re.compile(r"tombs\.geojson\s+#[^\n（]*（(\d+) 条）")
+# 站点数字锚点（site/index.html 与 site/manifest.webmanifest）：总点位 / 名人墓座数
+SITE_INDEX_DESC_ANCHOR = re.compile(r"收录 (\d+) 个点位")
+SITE_META_TOTAL_ANCHOR = re.compile(r"(\d+) 个点位，证据分级")
+SITE_ABOUT_ANCHOR = re.compile(r"当前共 (\d+) 个点位，其中名人墓 (\d+) 座")
+SITE_MANIFEST_ANCHOR = re.compile(r"共 (\d+) 个点位")
 
 
 # ---------------------------------------------------------------------------
@@ -154,6 +161,7 @@ class Report:
         self.ab_missing: list[str] = []
         self.id_tiers: dict[str, object] = {}
         self.readme_summary: str = ""
+        self.site_summary: str = ""
         self.events_stats: dict | None = None
         self.people_stats: dict | None = None
         self.alias_stats: dict | None = None
@@ -894,6 +902,87 @@ def check_readme(report: Report) -> None:
         report.readme_summary = "不一致（详见上方 ERROR）"
 
 
+def check_site_counts(report: Report) -> None:
+    """站点页面 / manifest 内嵌数字锚点的一致性（meta/OG/Twitter 描述、关于弹层、manifest）。"""
+    index_path = Path("site/index.html")
+    manifest_path = Path("site/manifest.webmanifest")
+    if not index_path.is_file():
+        report.warn("site/index.html", "文件不存在，跳过站点数字一致性检查")
+        report.site_summary = "跳过（site/index.html 不存在）"
+        return
+    totals = canonical_totals(report)
+    total = totals["count"]
+    tombs_count = canonical_file_count(report, "tombs.geojson") or 0
+    text = index_path.read_text(encoding="utf-8")
+    ok = True
+
+    match = SITE_INDEX_DESC_ANCHOR.search(text)
+    if not match:
+        report.error("site/index.html", "缺少『收录 N 个点位』数字锚点（meta description），无法做一致性校验")
+        ok = False
+    elif int(match.group(1)) != total:
+        report.error(
+            "site/index.html",
+            f"meta description 数字漂移：写 {match.group(1)} 个点位，实际 {total} 个点位",
+        )
+        ok = False
+
+    meta_hits = SITE_META_TOTAL_ANCHOR.findall(text)
+    if len(meta_hits) != 2:
+        report.error(
+            "site/index.html",
+            f"OG/Twitter 描述数字锚点『N 个点位，证据分级』应命中 2 处，实际 {len(meta_hits)} 处",
+        )
+        ok = False
+    else:
+        for claimed in meta_hits:
+            if int(claimed) != total:
+                report.error(
+                    "site/index.html",
+                    f"OG/Twitter 描述数字漂移：写 {claimed} 个点位，实际 {total} 个点位",
+                )
+                ok = False
+
+    match = SITE_ABOUT_ANCHOR.search(text)
+    if not match:
+        report.error(
+            "site/index.html",
+            "缺少『当前共 N 个点位，其中名人墓 M 座』数字锚点（关于弹层），无法做一致性校验",
+        )
+        ok = False
+    else:
+        claimed_total, claimed_tombs = (int(g) for g in match.groups())
+        if claimed_total != total or claimed_tombs != tombs_count:
+            report.error(
+                "site/index.html",
+                f"关于弹层数字漂移：写 {claimed_total} 个点位 / 名人墓 {claimed_tombs} 座，"
+                f"实际 {total} 个点位 / 名人墓 {tombs_count} 座",
+            )
+            ok = False
+
+    if not manifest_path.is_file():
+        report.warn("site/manifest.webmanifest", "文件不存在，跳过 manifest 数字一致性检查")
+    else:
+        match = SITE_MANIFEST_ANCHOR.search(manifest_path.read_text(encoding="utf-8"))
+        if not match:
+            report.error("site/manifest.webmanifest", "缺少『共 N 个点位』数字锚点，无法做一致性校验")
+            ok = False
+        elif int(match.group(1)) != total:
+            report.error(
+                "site/manifest.webmanifest",
+                f"manifest 描述数字漂移：写 共 {match.group(1)} 个点位，实际 {total} 个点位",
+            )
+            ok = False
+
+    if ok:
+        report.site_summary = (
+            f"一致（{total} 个点位 / 名人墓 {tombs_count} 座："
+            "首页 meta/OG/Twitter、关于弹层、manifest）"
+        )
+    else:
+        report.site_summary = "不一致（详见上方 ERROR）"
+
+
 def check_events(report: Report) -> None:
     """事件年表 data/events.json 校验（docs/07 §3.4）：结构、event_id 唯一、年份窗内、sites 引用存在。"""
     path = EVENTS_FILE
@@ -1255,6 +1344,8 @@ def print_status_section(report: Report) -> None:
     )
     if report.readme_summary:
         print(f"\nREADME 数字一致性：{report.readme_summary}")
+    if report.site_summary:
+        print(f"站点数字一致性：{report.site_summary}")
 
 
 def git_worktree_summary() -> tuple[int, int] | None:
@@ -1299,7 +1390,7 @@ def main(argv: list[str] | None = None) -> int:
         description=(
             "校验《三国遗迹舆图》数据（docs/03 硬规则 + honors 达标身份 + 候选账本"
             " site_id/tier_hint/跨账本重名 + CSV 同步 + 事件年表 + 人物线/事件别名"
-            " + 媒体层 + README 数字锚点）"
+            " + 媒体层 + README/站点数字锚点）"
         ),
         epilog=(
             "跨账本重名口径：忽略「放弃」留档行后，同名候选仍出现在 ≥2 个省的账本"
@@ -1339,6 +1430,7 @@ def main(argv: list[str] | None = None) -> int:
         check_people(report)
         check_event_aliases(report)
         check_readme(report)
+        check_site_counts(report)
 
     for message in report.errors:
         print(f"ERROR  {message}")

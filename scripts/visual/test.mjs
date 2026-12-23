@@ -2769,10 +2769,19 @@ try {
     const listN = __T.listCount();
     const chip = document.querySelector('#filter-chips .filter-chip[data-chip="trip"]')?.textContent || "";
     document.querySelector('#filter-chips .filter-chip[data-chip="trip"]')?.click();
+    const restored = __T.listCount();
+    document.querySelector('#trip-tools [data-trip-filter="favorites"]').click();
+    const refiltered = __T.listCount();
+    document.getElementById("list-reset").click();
+    const reset = {
+      n: __T.listCount(),
+      chip: !!document.querySelector('#filter-chips .filter-chip[data-chip="trip"]'),
+      pressed: document.querySelector('#trip-tools [data-trip-filter="favorites"]').getAttribute("aria-pressed"),
+    };
     localStorage.removeItem("sanguo-atlas:trip-favorites");
-    return { listN, chip, restored: __T.listCount() };
+    return { listN, chip, restored, refiltered, reset };
   })()`);
-  check("19.11 trip favorites filter + removable trip chip restores list", n11.listN === 1 && n11.chip.includes("只看收藏") && n11.restored === TOTAL, JSON.stringify(n11));
+  check("19.11 trip favorites filter + removable trip chip + reset-all restore list", n11.listN === 1 && n11.chip.includes("只看收藏") && n11.restored === TOTAL && n11.refiltered === 1 && n11.reset.n === TOTAL && !n11.reset.chip && n11.reset.pressed === "false", JSON.stringify(n11));
 
   await nav(BASE);
   const n12 = await ev(`(() => {
@@ -2837,9 +2846,9 @@ try {
 
   const thumbEntries = mediaEntries.filter((f) => f.properties.media.every((m) => {
     const base = String(m.url).split("/").pop().replace(/\.[^.]+$/, "");
-    return ["-160.webp", "-480.webp", "-160.avif", "-480.avif"].every((sfx) => fs.existsSync(path.join(ROOT, "site", "media", "thumbs", base + sfx)));
+    return ["-160.webp", "-480.webp"].every((sfx) => fs.existsSync(path.join(ROOT, "site", "media", "thumbs", base + sfx)));
   }));
-  check(`19.16 generated responsive thumbnails (160/480 WebP+AVIF) for ${mediaEntries.length} media entries`, mediaEntries.length >= 3 && thumbEntries.length === mediaEntries.length, `${thumbEntries.length}/${mediaEntries.length}`);
+  check(`19.16 generated responsive thumbnails (160/480 WebP) for ${mediaEntries.length} media entries`, mediaEntries.length >= 3 && thumbEntries.length === mediaEntries.length, `${thumbEntries.length}/${mediaEntries.length}`);
 
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);
