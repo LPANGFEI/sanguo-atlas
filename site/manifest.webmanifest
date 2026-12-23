@@ -1,0 +1,13 @@
+{
+  "name": "三国遗迹舆图 · sanguo-atlas",
+  "short_name": "三国遗迹舆图",
+  "description": "中国三国时期遗迹、名人墓与历史事件的可交互考据地图，共 176 个点位。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fafaf8",
+  "theme_color": "#b23a2e",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

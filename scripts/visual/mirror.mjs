@@ -61,8 +61,9 @@ export function buildMirror() {
   let html = fs.readFileSync(htmlPath, "utf8");
   const cssUrl = `https://cdn.jsdelivr.net/npm/leaflet@${LEAFLET_VERSION}/dist/leaflet.css`;
   const jsUrl = `https://cdn.jsdelivr.net/npm/leaflet@${LEAFLET_VERSION}/dist/leaflet.js`;
-  if (!html.includes(cssUrl) || !html.includes(jsUrl)) {
-    throw new Error("index.html 里找不到 Leaflet CDN 引用，mirror 重写规则需同步更新");
+  const usesLocalVendor = html.includes("vendor/leaflet.css") && html.includes("vendor/leaflet.js");
+  if (!usesLocalVendor && (!html.includes(cssUrl) || !html.includes(jsUrl))) {
+    throw new Error("index.html 里找不到 Leaflet 引用（本地 vendor 或 CDN），mirror 重写规则需同步更新");
   }
   html = html
     .replace(cssUrl, "vendor/leaflet.css")

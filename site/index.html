@@ -4,9 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>三国遗迹舆图 · sanguo-atlas</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
-  integrity="sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w==" crossorigin="anonymous">
-<link rel="stylesheet" href="style.css?v=20261223m">
+<meta name="description" content="《三国遗迹舆图》——中国三国时期遗迹、名人墓与历史事件的可交互考据地图，收录 176 个点位，附史书与考古出处、争议并列呈现。">
+<meta name="keywords" content="三国,遗迹,舆图,名人墓,历史地图,文物保护单位,曹操,刘备,孙权,sanguo-atlas">
+<meta name="author" content="LPANGFEI / sanguo-atlas">
+<meta name="theme-color" content="#b23a2e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="三国遗迹舆图">
+<meta property="og:title" content="三国遗迹舆图 · sanguo-atlas">
+<meta property="og:description" content="中国三国时期遗迹与名人墓的可交互考据地图，176 个点位，证据分级、坐标来源与争议并列呈现。">
+<meta property="og:image" content="og-image.png">
+<meta property="og:url" content="https://lpangfei.github.io/sanguo-atlas/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="三国遗迹舆图 · sanguo-atlas">
+<meta name="twitter:description" content="中国三国时期遗迹与名人墓的可交互考据地图，176 个点位，证据分级、坐标来源与争议并列呈现。">
+<meta name="twitter:image" content="og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css?v=20261223r">
 </head>
 <body data-sheet="peek">
 <header id="topbar">
@@ -27,6 +43,7 @@
       数据：<a href="https://github.com/LPANGFEI/sanguo-atlas" target="_blank" rel="noopener">sanguo-atlas</a>
       · CC BY-SA 4.0 · 争议并列呈现，不下结论
       · <a href="https://github.com/LPANGFEI/sanguo-atlas/issues/new?template=correction.yml&amp;title=%E3%80%90%E7%BA%A0%E9%94%99%E3%80%91" target="_blank" rel="noopener">报错 / 纠错 ↗</a>
+      · <button type="button" class="link-btn" data-about-open>数据口径</button>
     </div>
   </div>
 </header>
@@ -61,6 +78,7 @@
         <div class="search-picker" id="search-picker">
           <input type="text" id="search" placeholder="搜索名称 / 别名 / 人物 / 地点" aria-label="搜索点位" autocomplete="off" spellcheck="false" enterkeyhint="search">
           <button type="button" class="person-clear" id="search-clear" aria-label="清除搜索" title="清除搜索" hidden>×</button>
+          <div class="search-history" id="search-history" role="listbox" aria-label="最近搜索" hidden></div>
         </div>
         <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-label="展开高级筛选" aria-controls="province-picker category-picker storylines sheet-legend">
           <span>筛选</span><span class="filter-count" id="filter-count" hidden>0</span>
@@ -97,6 +115,7 @@
         <summary>图例说明</summary>
         <div class="sheet-legend-body" id="sheet-legend-body"></div>
       </details>
+      <button type="button" class="about-link" data-about-open>数据与口径说明 ↗</button>
     </div>
     <section class="storylines" id="storylines" aria-label="人物线">
       <div class="storylines-head">
@@ -115,6 +134,29 @@
       <div class="list-meta" id="list-meta" role="status"></div>
       <button type="button" class="list-meta-reset" id="list-reset" hidden>清除全部筛选</button>
     </div>
+    <div class="list-tools" id="list-tools">
+      <label class="list-sort-label">排序
+        <select id="list-sort" aria-label="列表排序">
+          <option value="name">拼音</option>
+          <option value="tier">级别</option>
+          <option value="province">省份分组</option>
+          <option value="year">年代</option>
+          <option value="distance">距离</option>
+        </select>
+      </label>
+      <details class="trip-tools" id="trip-tools">
+        <summary>行程 <span id="trip-count">收藏 0 · 去过 0</span></summary>
+        <div class="trip-actions">
+          <button type="button" data-trip-filter="favorites" aria-pressed="false">只看收藏</button>
+          <button type="button" data-trip-filter="visited" aria-pressed="false">只看去过</button>
+          <button type="button" id="trip-nearby">附近点位</button>
+          <button type="button" id="trip-export">导出行程</button>
+        </div>
+        <div class="trip-status" id="trip-status" role="status"></div>
+      </details>
+    </div>
+    <div class="filter-chips" id="filter-chips" role="group" aria-label="当前筛选（可单独移除）" hidden></div>
+    <div class="list-preview" id="list-preview" aria-hidden="true" hidden></div>
     <ul id="site-list"></ul>
   </aside>
 
@@ -122,6 +164,7 @@
 
   <div id="map-wrap">
     <div id="map"></div>
+    <div id="tile-warning" role="status" hidden><span>底图瓦片加载受限</span><button type="button" id="tile-warning-switch">切换备用底图</button></div>
     <div id="legend">
       <button type="button" class="legend-toggle" aria-expanded="true" aria-controls="legend-body" aria-label="收起图例" title="收起图例">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -132,7 +175,8 @@
           <div><span class="dot t1 bullseye"></span>核心 · 全国招牌</div>
           <div><span class="dot t2"></span>区域核心 · 考据党专程</div>
           <div><span class="dot approx"></span>示意点 · 坐标无法核实</div>
-          <div class="legend-note">带白心实心点＝核心（已核坐标）；小实心点＝区域核心；虚线空心点＝示意点（仅定位到乡镇/村/道路等，非本体点位）。每个点位标注「实体性质 + 证据等级」，弹窗内附史书/考古出处</div>
+          <details class="legend-more"><summary>口径说明</summary><div class="legend-note">带白心实心点＝核心（已核坐标）；小实心点＝区域核心；虚线空心点＝示意点（仅定位到乡镇/村/道路等，非本体点位）。每个点位标注「实体性质 + 证据等级」，弹窗内附史书/考古出处</div></details>
+          <button type="button" class="legend-about-btn" data-about-open>数据与口径说明 ↗</button>
         </div>
       </div>
     </div>
@@ -147,7 +191,8 @@
           <div><span class="faction-dot shu"></span>蜀 · 朱砂</div>
           <div><span class="faction-dot wu"></span>吴 · 石绿</div>
           <div><span class="faction-dot other"></span>其他 · 赭灰</div>
-          <div class="legend-note">大碑为核心，小碑为区域核心；碑面一字为墓主姓氏；虚线空心碑为示意点（坐标无法核实）。低缩放时合碑成丛，点击碑丛看列表，点墓主即看详情卡。</div>
+          <details class="legend-more"><summary>口径说明</summary><div class="legend-note">大碑为核心，小碑为区域核心；碑面一字为墓主姓氏；虚线空心碑为示意点（坐标无法核实）。低缩放时合碑成丛，点击碑丛看列表，点墓主即看详情卡。</div></details>
+          <button type="button" class="legend-about-btn" data-about-open>数据与口径说明 ↗</button>
         </div>
       </div>
     </div>
@@ -170,6 +215,13 @@
         <div class="timeline-tab-panel" id="timeline-tab-panel" role="tabpanel" aria-labelledby="tab-timeline">
           <div class="timeline-year-row">
             <output class="timeline-year" id="year-label" for="year-slider">全部年代</output>
+          </div>
+          <div class="timeline-controls-row" role="group" aria-label="时间线播放与逐步浏览">
+            <button type="button" class="tl-ctrl" id="tl-prev-year" aria-label="上一年">‹ 年</button>
+            <button type="button" class="tl-ctrl" id="tl-play" aria-label="播放历史年份">▶ 播放</button>
+            <button type="button" class="tl-ctrl" id="tl-next-year" aria-label="下一年">年 ›</button>
+            <button type="button" class="tl-ctrl" id="tl-prev-event" aria-label="上一条事件">‹ 事件</button>
+            <button type="button" class="tl-ctrl" id="tl-next-event" aria-label="下一条事件">事件 ›</button>
           </div>
           <div class="timeline-tracks">
             <input type="range" id="year-slider" min="184" max="280" step="1" value="184" aria-label="拖动选择公元年份">
@@ -202,8 +254,27 @@
   <div class="mobile-card-body" id="mobile-card-body"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
-  integrity="sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg==" crossorigin="anonymous"></script>
-<script src="app.js?v=20261223m"></script>
+<div class="modal-backdrop" id="about-modal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <button type="button" class="modal-close" id="about-close" aria-label="关闭数据与口径说明" title="关闭">×</button>
+    <h2 id="about-title">数据与口径说明</h2>
+    <div class="about-body">
+      <section><h3>收录范围</h3><p>收录全国重点文物保护单位、省级文物保护单位、港澳台视同省保古迹与国家一级博物馆中，与三国时期直接相关的遗迹与名人墓；只保留一级（核心）与二级（区域核心）。当前共 176 个点位，其中名人墓 36 座。</p></section>
+      <section><h3>证据等级</h3><ul><li><b>A 考古实证</b>：遗址、墓葬或出土文物本身可证三国时期及关联。</li><li><b>B 正史明确</b>：《三国志》等正史有明确记载，且地点对应基本可靠。</li><li><b>C 方志</b>：地方志、族谱或后世考证记载，正史无直接对应。</li><li><b>D 地方传说</b>：地方传说与纪念性附会，缺乏早期文献或考古确证。</li></ul></section>
+      <section><h3>实体性质与示意点</h3><p>「原址真迹 / 原址重建 / 迁建 / 纪念性」区分遗存与原真性；坐标状态为「无法核实 / 待复核」的点位为示意点，仅定位到乡镇、村或道路，不代表本体精确位置。</p></section>
+      <section><h3>争议与来源</h3><p>存在学术争议的条目以并列方式呈现不同立场与依据，不下结论；每条点位附出处、数据来源与纠错入口。数据采用 CC BY-SA 4.0，底图来自 OpenStreetMap 及其镜像/替代服务。</p></section>
+      <section><h3>历史地理图层</h3><p>图层菜单中的「历史州郡示意（参考）」为按史籍州治大致方位绘制的示意点，不构成疆域边界，仅供空间参照；正式历史图层待完成数据版权与审图合规后接入。</p></section>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop media-lightbox" id="media-lightbox" hidden>
+  <button type="button" class="modal-close" id="media-lightbox-close" aria-label="关闭图片" title="关闭">×</button>
+  <figure class="media-lightbox-fig">
+    <img id="media-lightbox-img" src="" alt="">
+    <figcaption id="media-lightbox-cap"></figcaption>
+  </figure>
+</div>
+<script src="vendor/leaflet.js"></script>
+<script src="app.js?v=20261223r"></script>
 </body>
 </html>

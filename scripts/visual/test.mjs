@@ -155,8 +155,9 @@ try {
   check("initial stats", s1.stats === `v0.3 · ${TOTAL} 个点位 · 数据持续核实中`, s1.stats);
 
   // 2. select 河南省
+  await ev(`(() => { __T.setSelect("province-filter", "河南省"); return true; })()`);
+  await sleep(120);
   const s2 = await ev(`(() => {
-    __T.setSelect("province-filter", "河南省");
     const vis = allFeatures.filter(it => it.layer._visible);
     const b = map.getBounds();
     return {
@@ -659,6 +660,8 @@ try {
   // 12.1f 分级展示统一（A+B）：三态分段按钮 + 核心点白心 + 徽标/图例/主题文案
   await nav(BASE);
   const q1f = await ev(`(() => {
+    map.setView([34.5, 110.5], 8, { animate: false });
+    renderMarkers();
     const labels = [...document.querySelectorAll("#tier-filter button")].map(b => b.textContent.trim());
     const pinsAll = [...document.querySelectorAll(".site-icon .site-pin")];
     const t1 = pinsAll.filter(p => p.classList.contains("t1") && !p.classList.contains("approx"));
@@ -907,6 +910,8 @@ try {
   await nav(BASE + "?event=chibi-zhizhan");
   const q7d = await ev(`(() => {
     const item = allFeatures.find(it => it.layer._visible);
+    map.setView([item.feature.properties.lat, item.feature.properties.lng], 8, { animate: false });
+    renderMarkers();
     item.layer.openPopup();
     const afterPopup = {
       popup: popupOpen,
@@ -1001,7 +1006,13 @@ try {
 
   // 12.9 弹窗 related_events 词：同名/别名可点直达事件；未归并词保持纯文本
   await nav(BASE);
-  await ev(`(() => { allFeatures.find(it => it.feature.properties.id === "sc-guangyuan-jianmenguan").layer.openPopup(); return true; })()`);
+  await ev(`(() => {
+    const item = allFeatures.find(it => it.feature.properties.id === "sc-guangyuan-jianmenguan");
+    map.setView([item.feature.properties.lat, item.feature.properties.lng], 8, { animate: false });
+    renderMarkers();
+    item.layer.openPopup();
+    return true;
+  })()`);
   await sleep(150);
   const q9 = await ev(`(() => {
     const pop = document.querySelector(".leaflet-popup .popup");
@@ -1444,7 +1455,11 @@ try {
       if (!pop) return false;
       const mr = map.getContainer().getBoundingClientRect();
       const pr = pop.getBoundingClientRect();
-      return Math.abs((pr.left + pr.right) / 2 - (mr.left + mr.right) / 2) <= 3 && Math.abs((pr.top + pr.bottom) / 2 - (mr.top + mr.bottom) / 2) <= 3;
+      const sb = document.getElementById("sidebar").getBoundingClientRect();
+      const collapsed = document.body.classList.contains("sidebar-collapsed");
+      const sidebarInset = collapsed ? 0 : Math.max(0, Math.min(mr.width, sb.right - mr.left));
+      const topInset = Math.max(0, Math.min(mr.height, document.getElementById("topbar").getBoundingClientRect().bottom - mr.top));
+      return Math.abs((pr.left + pr.right) / 2 - (mr.left + sidebarInset + mr.right) / 2) <= 3 && Math.abs((pr.top + pr.bottom) / 2 - (mr.top + topInset + mr.bottom) / 2) <= 3;
     };
     const t0 = performance.now();
     pick.r.click();
@@ -1490,8 +1505,12 @@ try {
     const popNow = map._popup ? map._popup.getElement() : null;
     const mr = map.getContainer().getBoundingClientRect();
     const pr = popNow ? popNow.getBoundingClientRect() : null;
+    const sb = document.getElementById("sidebar").getBoundingClientRect();
+    const collapsed = document.body.classList.contains("sidebar-collapsed");
+    const sidebarInset = collapsed ? 0 : Math.max(0, Math.min(mr.width, sb.right - mr.left));
+    const topInset = Math.max(0, Math.min(mr.height, document.getElementById("topbar").getBoundingClientRect().bottom - mr.top));
     const instant = {
-      centerOk: !!pr && Math.abs((pr.left + pr.right) / 2 - (mr.left + mr.right) / 2) <= 3 && Math.abs((pr.top + pr.bottom) / 2 - (mr.top + mr.bottom) / 2) <= 3,
+      centerOk: !!pr && Math.abs((pr.left + pr.right) / 2 - (mr.left + sidebarInset + mr.right) / 2) <= 3 && Math.abs((pr.top + pr.bottom) / 2 - (mr.top + topInset + mr.bottom) / 2) <= 3,
       zoomOk: map.getZoom() === targetZoom,
       mapPopupOk: !!map._popup && map._popup.getElement()?.querySelector("h3")?.textContent === p.name,
     };
@@ -1703,11 +1722,13 @@ try {
     if (opt) opt.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
     await new Promise(r => setTimeout(r, 220));
     const dimEl = document.querySelector(".leaflet-marker-icon.site-icon:not(.prov-hover)");
-    const hiEl = document.querySelector(".leaflet-marker-icon.prov-hover .site-pin");
+    const hiEl = document.querySelector(".leaflet-marker-icon.prov-hover .site-pin, .leaflet-marker-icon.prov-hover .site-cluster");
+    const directExpect = allFeatures.filter(it => it.layer._visible && it.feature.properties.province === "河南省" && it.layer.getElement()).length;
+    const clusterExpect = siteClusters.getLayers().filter(layer => layer._siteClusterItems?.some(it => it.layer._visible && it.feature.properties.province === "河南省")).length;
     const during = {
       hovering: map.getContainer().classList.contains("province-hovering"),
       provCount: document.querySelectorAll(".leaflet-marker-icon.prov-hover").length,
-      expect: allFeatures.filter(it => it.layer._visible && it.feature.properties.province === "河南省").length,
+      expect: directExpect + clusterExpect,
       dimOpacity: dimEl ? parseFloat(getComputedStyle(dimEl).opacity) : null,
       hiTransform: hiEl ? getComputedStyle(hiEl).transform : "",
     };
@@ -1723,7 +1744,7 @@ try {
     return { before, during, afterLeave, listHover, listAfter };
   })()`);
   const hiScale = parseFloat((h1.during.hiTransform.match(/matrix\(([^,]+)/) || [])[1] || "1");
-  check("17.1 hover province option highlights its pins & dims others; leave clears; list hover highlights single pin", !h1.before.hovering && h1.before.provCount === 0 && h1.during.hovering && h1.during.expect > 0 && h1.during.provCount === h1.during.expect && h1.during.dimOpacity !== null && h1.during.dimOpacity < 0.5 && hiScale > 1.2 && !h1.afterLeave.hovering && h1.afterLeave.provCount === 0 && h1.listHover.count === 1 && h1.listAfter === 0, JSON.stringify({ ...h1, hiScale }));
+  check("17.1 hover province option highlights its pins/clusters & dims others; leave clears; list hover highlights one marker", !h1.before.hovering && h1.before.provCount === 0 && h1.during.hovering && h1.during.expect > 0 && h1.during.provCount === h1.during.expect && h1.during.dimOpacity !== null && h1.during.dimOpacity < 0.5 && hiScale > 1.05 && !h1.afterLeave.hovering && h1.afterLeave.provCount === 0 && h1.listHover.count === 1 && h1.listAfter === 0, JSON.stringify({ ...h1, hiScale }));
 
   // 17.2 复位视野控件：位于缩放钮下方左侧，点击后回到可见点位全览
   const rv = await ev(`(() => {
@@ -1827,15 +1848,75 @@ try {
   await sleep(200);
   const u2 = await ev(`(() => ({ popups: document.querySelectorAll(".leaflet-popup").length, search: location.search, active: document.querySelectorAll("#site-list li.active").length }))()`);
   check("reload after picking a site does not auto-open popup & cleans ?site=", /site=/.test(u1.search) && u1.picked && u2.popups === 0 && !/site=/.test(u2.search) && u2.active === 0, JSON.stringify({ u1, u2 }));
+  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   await nav(BASE + "?site=" + encodeURIComponent(u1.id));
   await sleep(450);
   const u3 = await ev(`(() => {
     const pop = document.querySelector(".leaflet-popup");
     const mr = map.getContainer().getBoundingClientRect();
     const pr = pop ? pop.getBoundingClientRect() : null;
-    return { open: !!pop, dx: pr ? Math.round((pr.left + pr.right) / 2 - (mr.left + mr.right) / 2) : null, dy: pr ? Math.round((pr.top + pr.bottom) / 2 - (mr.top + mr.bottom) / 2) : null };
+    const sb = document.getElementById("sidebar").getBoundingClientRect();
+    const collapsed = document.body.classList.contains("sidebar-collapsed");
+    const sidebarInset = collapsed ? 0 : Math.max(0, Math.min(mr.width, sb.right - mr.left));
+    const topInset = Math.max(0, Math.min(mr.height, document.getElementById("topbar").getBoundingClientRect().bottom - mr.top));
+    const visCx = (mr.left + sidebarInset + mr.right) / 2;
+    const visCy = (mr.top + topInset + mr.bottom) / 2;
+    return {
+      open: !!pop, collapsed,
+      dx: pr ? Math.round((pr.left + pr.right) / 2 - visCx) : null,
+      dy: pr ? Math.round((pr.top + pr.bottom) / 2 - visCy) : null,
+      clearsSidebar: !pr || collapsed || pr.left >= sb.right - 1,
+      sidebarRight: Math.round(sb.right),
+      popupLeft: pr ? Math.round(pr.left) : null,
+    };
   })()`);
-  check("fresh deep link ?site= still opens popup centered in map viewport", u3.open && Math.abs(u3.dx) <= 3 && Math.abs(u3.dy) <= 3, JSON.stringify(u3));
+  check("fresh deep link ?site= centers popup in visible map area (below topbar, right of sidebar) without covering sidebar", u3.open && !u3.collapsed && Math.abs(u3.dx) <= 3 && Math.abs(u3.dy) <= 3 && u3.clearsSidebar, JSON.stringify(u3));
+
+  // 16.7b 侧栏收起时弹窗按整屏地图可见区域居中
+  await nav(BASE);
+  await ev(`localStorage.setItem("sanguo-atlas:sidebar-collapsed", "1")`);
+  await nav(BASE + "?site=" + encodeURIComponent(u1.id));
+  await sleep(450);
+  const u3b = await ev(`(() => {
+    const pop = document.querySelector(".leaflet-popup");
+    const mr = map.getContainer().getBoundingClientRect();
+    const pr = pop ? pop.getBoundingClientRect() : null;
+    const topInset = Math.max(0, Math.min(mr.height, document.getElementById("topbar").getBoundingClientRect().bottom - mr.top));
+    return {
+      open: !!pop,
+      collapsed: document.body.classList.contains("sidebar-collapsed"),
+      dx: pr ? Math.round((pr.left + pr.right) / 2 - (mr.left + mr.right) / 2) : null,
+      dy: pr ? Math.round((pr.top + pr.bottom) / 2 - (mr.top + topInset + mr.bottom) / 2) : null,
+    };
+  })()`);
+  check("fresh deep link with collapsed sidebar centers popup in full map viewport (below topbar)", u3b.open && u3b.collapsed && Math.abs(u3b.dx) <= 3 && Math.abs(u3b.dy) <= 3, JSON.stringify(u3b));
+  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+
+  // 16.7c 时间轴展开（自动收起侧栏）时打开点位：关时间轴、恢复侧栏，弹窗按恢复后的可见区域居中（不受侧栏滑入过渡影响）
+  await nav(BASE);
+  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  const u3c = await ev(`(async () => {
+    document.getElementById("timeline-toggle").click();
+    const opened = await __T.waitFor(() => document.body.classList.contains("timeline-open") && document.body.classList.contains("sidebar-collapsed"));
+    document.querySelector("#site-list li[data-id]").click();
+    await __T.waitFor(() => !!document.querySelector(".leaflet-popup"), 800);
+    const pr = document.querySelector(".leaflet-popup")?.getBoundingClientRect();
+    const mr = map.getContainer().getBoundingClientRect();
+    const sw = document.getElementById("sidebar").offsetWidth;
+    const topInset = Math.max(0, Math.min(mr.height, document.getElementById("topbar").getBoundingClientRect().bottom - mr.top));
+    const out = {
+      opened,
+      collapsedAfter: document.body.classList.contains("sidebar-collapsed"),
+      timelineAfter: document.body.classList.contains("timeline-open"),
+      popup: !!pr,
+      dx: pr ? Math.round((pr.left + pr.right) / 2 - (mr.left + sw + mr.right) / 2) : null,
+      dy: pr ? Math.round((pr.top + pr.bottom) / 2 - (mr.top + topInset + mr.bottom) / 2) : null,
+      sw,
+    };
+    map.closePopup();
+    return out;
+  })()`);
+  check("opening popup while timeline auto-collapsed restores sidebar and centers popup in restored visible area", u3c.opened && !u3c.collapsedAfter && !u3c.timelineAfter && u3c.popup && u3c.sw >= 240 && Math.abs(u3c.dx) <= 3 && Math.abs(u3c.dy) <= 3, JSON.stringify(u3c));
 
   // 16.8 选择省份只定位到省级视野（fitBounds maxZoom 7），小直辖市不放大到街级
   await setMotion("reduce");
@@ -2336,6 +2417,429 @@ try {
   })()`);
   await setMobile();
   check("18.10 320px narrow: timeline header hides title, fits panel without overflow while clear-year visible", m9.vw === 320 && m9.open && m9.titleDisplay === "none" && m9.headOverflow <= 1 && m9.tabsFit && m9.headInPanel && m9.resetShown, JSON.stringify(m9));
+
+  // 18.11 桌面时间轴 / 事件线展开自动临时收起侧栏，关闭恢复；手动展开侧栏时面板让位不叠压
+  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await nav(BASE);
+  const s11a = await ev(`(async () => {
+    document.getElementById("timeline-toggle").click();
+    const collapsed = await __T.waitFor(() => document.body.classList.contains("sidebar-collapsed") && document.body.classList.contains("timeline-open") && getComputedStyle(document.getElementById("sidebar")).visibility === "hidden");
+    document.getElementById("tab-events").click();
+    const eventsOpen = !document.getElementById("events-panel").hidden;
+    const stillCollapsed = document.body.classList.contains("sidebar-collapsed");
+    const pr = document.getElementById("timeline-panel").getBoundingClientRect();
+    const sr = document.getElementById("sidebar").getBoundingClientRect();
+    const stored = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    document.getElementById("timeline-close").click();
+    const restored = await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed") && !document.body.classList.contains("timeline-open") && getComputedStyle(document.getElementById("sidebar")).visibility !== "hidden");
+    return { collapsed, eventsOpen, stillCollapsed, panelLeft: Math.round(pr.left), sidebarRight: Math.round(sr.right), centerDelta: Math.abs((pr.left + pr.right) / 2 - window.innerWidth / 2), stored, restored, label: document.getElementById("sidebar-toggle").getAttribute("aria-label") };
+  })()`);
+  check("18.11 desktop timeline/events auto-collapse sidebar without persisting, panel centered, close restores sidebar", s11a.collapsed && s11a.eventsOpen && s11a.stillCollapsed && s11a.panelLeft >= 0 && s11a.centerDelta <= 2 && s11a.stored === null && s11a.restored && s11a.label === "收起侧栏", JSON.stringify(s11a));
+
+  const s11b = await ev(`(async () => {
+    document.getElementById("sidebar-toggle").click();
+    const before = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    document.getElementById("timeline-toggle").click();
+    await __T.waitFor(() => document.body.classList.contains("timeline-open"));
+    const openCollapsed = document.body.classList.contains("sidebar-collapsed");
+    document.getElementById("timeline-close").click();
+    await __T.waitFor(() => !document.body.classList.contains("timeline-open"));
+    const after = { collapsed: document.body.classList.contains("sidebar-collapsed"), stored: localStorage.getItem("sanguo-atlas:sidebar-collapsed") };
+    document.getElementById("sidebar-toggle").click();
+    localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
+    return { before, openCollapsed, after };
+  })()`);
+  check("18.11b manually collapsed sidebar stays collapsed after timeline close (preference preserved)", s11b.before === "1" && s11b.openCollapsed && s11b.after.collapsed && s11b.after.stored === "1", JSON.stringify(s11b));
+
+  const s11c = await ev(`(async () => {
+    document.getElementById("timeline-toggle").click();
+    await __T.waitFor(() => document.body.classList.contains("sidebar-collapsed") && document.body.classList.contains("timeline-open"));
+    document.getElementById("sidebar-toggle").click();
+    const expanded = await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed") && document.getElementById("sidebar").getBoundingClientRect().right >= 300);
+    const pr = document.getElementById("timeline-panel").getBoundingClientRect();
+    const sr = document.getElementById("sidebar").getBoundingClientRect();
+    const mr = document.getElementById("map-wrap").getBoundingClientRect();
+    const layout = { gap: Math.round(pr.left - sr.right), rightGap: Math.round(mr.right - pr.right), width: Math.round(pr.width) };
+    document.getElementById("timeline-close").click();
+    const closed = await __T.waitFor(() => !document.body.classList.contains("timeline-open"));
+    const staysExpanded = !document.body.classList.contains("sidebar-collapsed");
+    const stored = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
+    return { expanded, layout, closed, staysExpanded, stored };
+  })()`);
+  check("18.11c manually reopening sidebar during timeline shifts/constrains panel beside sidebar and keeps user choice", s11c.expanded && s11c.layout.width >= 600 && s11c.layout.gap >= 8 && s11c.layout.rightGap >= 8 && s11c.closed && s11c.staysExpanded && s11c.stored === "0", JSON.stringify(s11c));
+
+  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await nav(BASE + "?year=208");
+  const s11d = await ev(`(async () => {
+    const collapsed = await __T.waitFor(() => document.body.classList.contains("sidebar-collapsed"));
+    const open = document.body.classList.contains("timeline-open");
+    const stored = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    document.getElementById("timeline-close").click();
+    const restored = await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed"));
+    return { collapsed, open, stored, restored };
+  })()`);
+  check("18.11d ?year deep link auto-collapses sidebar without persisting and restores on close", s11d.collapsed && s11d.open && s11d.stored === null && s11d.restored, JSON.stringify(s11d));
+
+  // 18.12 桌面端点位聚合：低缩放聚合、聚合弹窗居中与成员跳转、阈值散开、筛选联动
+  await setMotion("reduce");
+  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await nav(BASE);
+  await sleep(150);
+  const d12a = await ev(`(async () => {
+    const clickEl = (el) => {
+      const r = el.getBoundingClientRect();
+      const o = { bubbles: true, cancelable: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+      el.dispatchEvent(new MouseEvent("mousedown", o));
+      el.dispatchEvent(new MouseEvent("mouseup", o));
+      el.dispatchEvent(new MouseEvent("click", o));
+    };
+    const clusterSum = () => [...document.querySelectorAll(".site-cluster .cluster-count")].reduce((n, el) => n + Number(el.textContent), 0);
+    const start = {
+      zoom: map.getZoom(),
+      clusters: document.querySelectorAll(".site-cluster-icon").length,
+      pins: document.querySelectorAll(".site-icon").length,
+    };
+    start.clusterSum = clusterSum();
+    const cl = document.querySelector(".site-cluster-icon");
+    const label = cl ? cl.querySelector(".cluster-count").textContent : "";
+    if (cl) clickEl(cl);
+    const popupOpened = await __T.waitFor(() => !!document.querySelector(".leaflet-popup .popup.cluster-popup"), 800);
+    const pop = document.querySelector(".leaflet-popup .popup.cluster-popup");
+    const wrap = pop ? pop.closest(".leaflet-popup") : null;
+    const pr = wrap ? wrap.getBoundingClientRect() : null;
+    const mr = map.getContainer().getBoundingClientRect();
+    const sidebarInset = document.body.classList.contains("sidebar-collapsed") ? 0 : document.getElementById("sidebar").offsetWidth;
+    const topInset = Math.max(0, Math.min(mr.height, document.getElementById("topbar").getBoundingClientRect().bottom - mr.top));
+    const title = pop?.querySelector("h3")?.textContent || "";
+    const items = pop ? pop.querySelectorAll(".cluster-item").length : 0;
+    const first = pop?.querySelector(".cluster-item");
+    const firstName = first?.querySelector(".cluster-item-name")?.textContent || "";
+    const firstId = first?.dataset.id || null;
+    const dx = pr ? Math.round((pr.left + pr.right) / 2 - (mr.left + sidebarInset + mr.right) / 2) : null;
+    const dy = pr ? Math.round((pr.top + pr.bottom) / 2 - (mr.top + topInset + mr.bottom) / 2) : null;
+    if (first) clickEl(first);
+    const detail = await __T.waitFor(() => map.getZoom() >= 8 && !!document.querySelector(".leaflet-popup .popup:not(.cluster-popup)"), 1200);
+    const after = {
+      zoom: map.getZoom(),
+      clusters: document.querySelectorAll(".site-cluster-icon").length,
+      pins: document.querySelectorAll(".site-icon").length,
+      detailTitle: document.querySelector(".leaflet-popup .popup:not(.cluster-popup) h3")?.textContent || "",
+      activeRow: document.querySelector("#site-list li[data-id].active")?.dataset.id || null,
+      activePin: document.querySelectorAll(".site-pin.active, .site-cluster.active").length,
+    };
+    map.closePopup();
+    return { start, label, popupOpened, title, items, firstName, firstId, dx, dy, detail, after };
+  })()`);
+  check("18.12a desktop overview clusters sites (counts + singles = total), cluster popup opens centered in visible map area with member list, member click zooms in dissolves clusters & opens detail", d12a.start.clusters > 0 && d12a.start.pins < TOTAL && d12a.start.clusterSum + d12a.start.pins === TOTAL && d12a.popupOpened && d12a.title === `此处 ${d12a.label} 个点位` && d12a.items === Number(d12a.label) && Math.abs(d12a.dx) <= 3 && Math.abs(d12a.dy) <= 3 && d12a.detail && d12a.after.zoom >= 8 && d12a.after.clusters === 0 && d12a.after.pins === TOTAL && d12a.after.detailTitle === d12a.firstName && d12a.after.activeRow === d12a.firstId && d12a.after.activePin === 1, JSON.stringify(d12a));
+
+  await nav(BASE);
+  await sleep(150);
+  const d12b = await ev(`(async () => {
+    const clusterSum = () => [...document.querySelectorAll(".site-cluster .cluster-count")].reduce((n, el) => n + Number(el.textContent), 0);
+    map.setView([34.5, 110.5], 7, { animate: false });
+    const ok7 = await __T.waitFor(() => document.querySelectorAll(".site-cluster-icon").length === 0 && document.querySelectorAll(".site-icon").length === allFeatures.length, 800);
+    const at7 = { zoom: map.getZoom(), clusters: document.querySelectorAll(".site-cluster-icon").length, pins: document.querySelectorAll(".site-icon").length };
+    map.setView([34.5, 110.5], 6, { animate: false });
+    const ok6 = await __T.waitFor(() => {
+      const cl = document.querySelectorAll(".site-cluster-icon").length;
+      return cl > 0 && clusterSum() + document.querySelectorAll(".site-icon").length === allFeatures.length;
+    }, 800);
+    const at6 = { zoom: map.getZoom(), clusters: document.querySelectorAll(".site-cluster-icon").length, pins: document.querySelectorAll(".site-icon").length };
+    at6.clusterSum = clusterSum();
+    return { ok7, at7, ok6, at6 };
+  })()`);
+  check("18.12b desktop clusters dissolve at zoom 7 into all individual pins and recluster at zoom 6 (counts + singles = total)", d12b.ok7 && d12b.at7.zoom === 7 && d12b.at7.clusters === 0 && d12b.at7.pins === TOTAL && d12b.ok6 && d12b.at6.zoom === 6 && d12b.at6.clusters > 0 && d12b.at6.pins < TOTAL && d12b.at6.clusterSum + d12b.at6.pins === TOTAL, JSON.stringify(d12b));
+
+  const d12c = await ev(`(async () => {
+    const btns = [...document.querySelectorAll("#tier-filter button")];
+    const sumNow = () => [...document.querySelectorAll(".site-cluster .cluster-count")].reduce((n, el) => n + Number(el.textContent), 0) + document.querySelectorAll(".site-icon").length;
+    btns.find((b) => b.dataset.tier === "1").click();
+    const ok = await __T.waitFor(() => {
+      const visible = allFeatures.filter((it) => it.layer._visible).length;
+      return visible < allFeatures.length && sumNow() === visible;
+    }, 800);
+    const core = { visible: allFeatures.filter((it) => it.layer._visible).length, clusters: document.querySelectorAll(".site-cluster-icon").length, pins: document.querySelectorAll(".site-icon").length, sum: sumNow() };
+    btns.find((b) => b.dataset.tier === "all").click();
+    const restored = await __T.waitFor(() => sumNow() === allFeatures.length, 800);
+    return { ok, core, restored };
+  })()`);
+  check("18.12c desktop cluster counts follow tier filters and restore", d12c.ok && d12c.core.visible < TOTAL && d12c.core.clusters > 0 && d12c.core.sum === d12c.core.visible && d12c.restored, JSON.stringify(d12c));
+
+  // 18.13 底图弱化：瓦片低饱和低对比并轻微淡化，点位层不受影响；名人墓主题再深一档
+  await nav(BASE);
+  await sleep(150);
+  const b13 = await ev(`(() => {
+    const root = getComputedStyle(document.documentElement);
+    const cs = getComputedStyle(document.querySelector(".leaflet-tile-pane"));
+    const mcs = getComputedStyle(document.querySelector(".leaflet-marker-pane"));
+    const pin = document.querySelector(".site-cluster, .site-pin");
+    return {
+      tokens: ["--tile-filter", "--tile-opacity", "--tile-filter-theme", "--tile-opacity-theme"].map((k) => root.getPropertyValue(k).trim()),
+      filter: cs.filter,
+      opacity: cs.opacity,
+      markerFilter: mcs.filter,
+      markerOpacity: mcs.opacity,
+      pinFilter: pin ? getComputedStyle(pin).filter : "none",
+    };
+  })()`);
+  check("18.13 basemap tiles washed to low-saturation/low-contrast with light fade, marker layer unaffected", b13.tokens[0] === "grayscale(1) brightness(1.08) contrast(.76)" && b13.tokens[1] === ".72" && b13.filter.includes("grayscale(1)") && b13.filter.includes("brightness(1.08)") && b13.filter.includes("contrast(0.76)") && b13.opacity === "0.72" && b13.markerFilter === "none" && b13.markerOpacity === "1" && b13.pinFilter === "none", JSON.stringify(b13));
+
+  await nav(BASE + "#tombs");
+  await ev(`__T.waitFor(() => document.body.classList.contains("theme-tombs"), 1200)`);
+  const b13b = await ev(`(() => {
+    const root = getComputedStyle(document.documentElement);
+    const cs = getComputedStyle(document.querySelector(".leaflet-tile-pane"));
+    return {
+      token: root.getPropertyValue("--tile-filter-theme").trim(),
+      opToken: root.getPropertyValue("--tile-opacity-theme").trim(),
+      filter: cs.filter,
+      opacity: cs.opacity,
+      theme: document.body.classList.contains("theme-tombs"),
+    };
+  })()`);
+  check("18.13b tombs theme deepens basemap wash (grayscale + lower contrast/opacity)", b13b.theme && b13b.token === "grayscale(1) brightness(1.1) contrast(.72)" && b13b.opToken === ".66" && b13b.filter.includes("brightness(1.1)") && b13b.filter.includes("contrast(0.72)") && b13b.opacity === "0.66", JSON.stringify(b13b));
+
+  // ---------- 19. ⑤–⑳ 新增能力自检 ----------
+  await nav(BASE);
+  const n1 = await ev(`(() => ({
+    desc: (document.querySelector('meta[name="description"]')?.content || "").length,
+    og: !!document.querySelector('meta[property="og:image"]'),
+    tw: !!document.querySelector('meta[name="twitter:card"]'),
+    icon: document.querySelector('link[rel="icon"]')?.getAttribute("href") || "",
+    manifest: document.querySelector('link[rel="manifest"]')?.getAttribute("href") || "",
+    localLeaflet: !!document.querySelector('script[src="vendor/leaflet.js"]') && !!document.querySelector('link[href="vendor/leaflet.css"]'),
+    cdn: [...document.querySelectorAll("script[src],link[href]")].some((el) => /unpkg|jsdelivr|cdnjs/.test(el.getAttribute("src") || el.getAttribute("href") || "")),
+  }))()`);
+  check("19.1 meta/OG/Twitter/favicon/manifest present & Leaflet self-hosted (no CDN)", n1.desc > 40 && n1.og && n1.tw && n1.icon.includes("favicon") && n1.manifest.includes("manifest") && n1.localLeaflet && !n1.cdn, JSON.stringify(n1));
+
+  const n2 = await ev(`(() => {
+    const img = document.querySelector("#site-list img.item-thumb");
+    const thumbs = document.querySelectorAll("#site-list img.item-thumb").length;
+    const row = [...document.querySelectorAll("#site-list li[data-id]")].find((li) => li.querySelector("img.item-thumb"));
+    if (row) row.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    const preview = document.getElementById("list-preview");
+    const previewShown = !preview.hidden && /-480\\.webp$/.test(preview.querySelector("img")?.getAttribute("src") || "");
+    if (row) row.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));
+    const previewHidden = preview.hidden;
+    const s = document.getElementById("search");
+    s.value = "成都"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    const marks = [...document.querySelectorAll("#site-list mark")].map((m) => m.textContent);
+    const li = __T.listCount();
+    s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true }));
+    return { thumbs, thumbSrc: img ? img.getAttribute("src") : "", lazy: img ? img.getAttribute("loading") : "", marks, li, previewShown, previewHidden };
+  })()`);
+  check("19.2 list thumbnails (lazy) + hover preview (480) + keyword highlight", n2.thumbs > 0 && /^media\/thumbs\/.+-160\.webp$/.test(n2.thumbSrc) && n2.lazy === "lazy" && n2.previewShown && n2.previewHidden && n2.marks.length > 0 && n2.marks.every((m) => m === "成都") && n2.li > 0 && n2.li < TOTAL, JSON.stringify(n2));
+
+  const n3 = await ev(`(() => {
+    const s = document.getElementById("search");
+    s.value = "武侯"; s.dispatchEvent(new Event("input", { bubbles: true }));
+    s.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true }));
+    s.focus();
+    const box = document.getElementById("search-history");
+    const item = box.querySelector(".search-history-item");
+    const shown = !box.hidden && !!item && item.textContent === "武侯";
+    if (item) item.click();
+    const after = { value: s.value, hidden: box.hidden, li: __T.listCount() };
+    s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true }));
+    s.blur();
+    localStorage.removeItem("sanguo-atlas:search-history");
+    return { shown, after };
+  })()`);
+  check("19.3 recent search history appears on empty focus & fills query", n3.shown && n3.after.value === "武侯" && n3.after.hidden && n3.after.li > 0 && n3.after.li < TOTAL, JSON.stringify(n3));
+
+  const n4 = await ev(`(() => {
+    __T.setSelect("province-filter", "河南省");
+    const chips = [...document.querySelectorAll("#filter-chips .filter-chip")].map((b) => b.textContent);
+    const chip = document.querySelector('#filter-chips .filter-chip[data-chip="province"]');
+    if (chip) chip.click();
+    return { chips, after: { province: document.getElementById("province-filter").value, meta: __T.meta(), hidden: document.getElementById("filter-chips").hidden } };
+  })()`);
+  check("19.4 removable filter chips reset individual filters", n4.chips.some((t) => t.includes("省份：河南省")) && n4.after.province === "" && n4.after.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && n4.after.hidden, JSON.stringify(n4));
+
+  const n5 = await ev(`(() => {
+    const sel = document.getElementById("list-sort");
+    sel.value = "province"; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    const heads = [...document.querySelectorAll("#site-list li.list-group-head.province")];
+    const sticky = heads[0] ? getComputedStyle(heads[0]).position : "";
+    const firstHead = heads[0] ? heads[0].textContent : "";
+    const li = __T.listCount();
+    sel.value = "tier"; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    const tiers = [...document.querySelectorAll("#site-list li[data-id] .item-head .dot")].map((d) => d.className.includes("t1") ? 1 : 2);
+    const tierSorted = tiers.every((t, i) => i === 0 || tiers[i - 1] <= t);
+    sel.value = "name"; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    return { headCount: heads.length, sticky, firstHead, li, tierSorted, tierN: tiers.length };
+  })()`);
+  check("19.5 list sorting: sticky province groups & tier ascending, restores name", n5.headCount > 2 && n5.sticky === "sticky" && n5.firstHead.includes("个") && n5.li === TOTAL && n5.tierSorted && n5.tierN === TOTAL, JSON.stringify(n5));
+
+  await ev(`(() => { map.setView([30.1234, 104.5678], 9, { animate: false }); return true; })()`);
+  await sleep(80);
+  const n6a = await ev(`({ lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z") })`);
+  await send("Page.reload");
+  await sleep(400);
+  await waitReady();
+  const n6 = await ev(`(() => {
+    const c = map.getCenter();
+    return { lat: Number(__T.param("lat")), zoom: map.getZoom(), dist: Math.abs(c.lat - 30.1234) + Math.abs(c.lng - 104.5678), paramOk: !!__T.param("lat") && !!__T.param("z") };
+  })()`);
+  check("19.6 map view persisted in URL lat/lng/z & restored after reload", n6a.lat && n6a.z === "9" && n6.paramOk && n6.zoom === 9 && n6.dist < 0.02, JSON.stringify({ n6a, n6 }));
+
+  await nav(BASE + "?year=208");
+  const n7 = await ev(`(async () => {
+    const y0 = timelineYear;
+    document.getElementById("tl-next-year").click();
+    const y1 = timelineYear;
+    document.getElementById("tl-prev-year").click();
+    const y2 = timelineYear;
+    document.getElementById("tl-next-event").click();
+    const ev1 = activeEventId;
+    document.getElementById("tl-prev-event").click();
+    const ev2 = activeEventId;
+    document.getElementById("tl-play").click();
+    const playing = document.getElementById("tl-play").classList.contains("playing");
+    const yearBefore = timelineYear;
+    const advanced = await __T.waitFor(() => timelineYear > yearBefore, 1800);
+    document.getElementById("tl-play").click();
+    const label = document.getElementById("tl-play").textContent;
+    return { y0, y1, y2, ev1, ev2, playing, advanced, label, paused: !document.getElementById("tl-play").classList.contains("playing") };
+  })()`);
+  check("19.7 timeline controls: year step, event step, play advances year & pause restores", n7.y0 === 208 && n7.y1 === 209 && n7.y2 === 208 && !!n7.ev1 && n7.ev2 !== n7.ev1 && n7.playing && n7.advanced && n7.label.includes("播放") && n7.paused, JSON.stringify(n7));
+
+  await nav(BASE + "?person=" + encodeURIComponent("诸葛亮"));
+  const n8 = await ev(`(() => {
+    const layers = personLineLayer.getLayers();
+    const lines = layers.filter((l) => l instanceof L.Polyline && !(l instanceof L.CircleMarker));
+    const nodes = layers.filter((l) => l instanceof L.CircleMarker);
+    return { total: layers.length, lines: lines.length, nodes: nodes.length, sites: activePersonSites.size, visible: allFeatures.filter((it) => it.layer._visible).length };
+  })()`);
+  check("19.8 person line draws route polyline + chronological nodes (+ event rings)", n8.lines === 1 && n8.nodes >= n8.sites && n8.visible === n8.sites && n8.sites >= 2, JSON.stringify(n8));
+
+  await nav(BASE);
+  const n9 = await ev(`(() => {
+    document.querySelector(".topbar-foot [data-about-open]").click();
+    const modal = document.getElementById("about-modal");
+    const open = !modal.hidden && modal.querySelector("#about-title").textContent.includes("数据与口径");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const closed = modal.hidden;
+    const legendDetails = !!document.querySelector("#legend-body details.legend-more") && !!document.querySelector("#legend-body .legend-about-btn");
+    return { open, closed, legendDetails };
+  })()`);
+  check("19.9 data/about modal opens & Esc closes; legend help details + about link", n9.open && n9.closed && n9.legendDetails, JSON.stringify(n9));
+
+  await nav(BASE + "?site=sc-chengdu-wuhouci");
+  await sleep(300);
+  const n10 = await ev(`(async () => {
+    const pop = document.querySelector(".leaflet-popup .popup");
+    const sections = pop.querySelectorAll("details.popup-section").length;
+    const btn = pop.querySelector(".popup-media-btn");
+    const img = pop.querySelector("img.popup-media");
+    const src = img?.getAttribute("src");
+    const scrollable = pop.scrollHeight > pop.clientHeight + 4;
+    const scrollClass = pop.classList.contains("scrollable");
+    pop.scrollTop = pop.scrollHeight;
+    pop.dispatchEvent(new Event("scroll"));
+    const atEnd = pop.classList.contains("at-end");
+    pop.scrollTop = 0;
+    if (btn) btn.click();
+    await new Promise((r) => setTimeout(r, 80));
+    const lb = document.getElementById("media-lightbox");
+    const lbImg = document.getElementById("media-lightbox-img");
+    const lbOpen = !lb.hidden && lbImg.getAttribute("src") === src;
+    document.getElementById("media-lightbox-close").click();
+    const lbClosed = lb.hidden;
+    const tripBtn = pop.querySelector('.popup-trip-btn[data-trip-toggle="favorites"]');
+    const id = tripBtn?.dataset.id;
+    if (tripBtn) tripBtn.click();
+    const favOn = tripBtn.classList.contains("active") && JSON.parse(localStorage.getItem("sanguo-atlas:trip-favorites") || "[]").includes(id);
+    return { sections, hasBtn: !!btn, hasHint: !!pop.querySelector(".popup-scroll-hint"), scrollable, scrollClass, atEnd, lbOpen, lbClosed, favOn, id };
+  })()`);
+  check("19.10 popup sections fold, scroll hint tracks overflow, image lightbox opens/closes, trip favorite persists", n10.sections >= 2 && n10.hasBtn && n10.hasHint && n10.scrollClass === n10.scrollable && n10.atEnd && n10.lbOpen && n10.lbClosed && n10.favOn, JSON.stringify(n10));
+  await ev(`(() => { const b = document.querySelector('.popup-trip-btn[data-trip-toggle="favorites"]'); if (b) b.click(); localStorage.removeItem("sanguo-atlas:trip-favorites"); return true; })()`);
+
+  await nav(BASE);
+  const n11 = await ev(`(async () => {
+    const row = document.querySelector("#site-list li[data-id]");
+    row.click();
+    await new Promise((r) => setTimeout(r, 80));
+    const favBtn = document.querySelector('.leaflet-popup .popup-trip-btn[data-trip-toggle="favorites"]');
+    if (favBtn) favBtn.click();
+    document.getElementById("trip-tools").open = true;
+    document.querySelector('#trip-tools [data-trip-filter="favorites"]').click();
+    const listN = __T.listCount();
+    const chip = document.querySelector('#filter-chips .filter-chip[data-chip="trip"]')?.textContent || "";
+    document.querySelector('#filter-chips .filter-chip[data-chip="trip"]')?.click();
+    localStorage.removeItem("sanguo-atlas:trip-favorites");
+    return { listN, chip, restored: __T.listCount() };
+  })()`);
+  check("19.11 trip favorites filter + removable trip chip restores list", n11.listN === 1 && n11.chip.includes("只看收藏") && n11.restored === TOTAL, JSON.stringify(n11));
+
+  await nav(BASE);
+  const n12 = await ev(`(() => {
+    userLocation = { lat: 39.9042, lng: 116.4074 };
+    const sel = document.getElementById("list-sort");
+    sel.value = "distance"; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    const rows = [...document.querySelectorAll("#site-list li[data-id]")];
+    const dist = rows.map((r) => {
+      const p = itemById.get(r.dataset.id).feature.properties;
+      return haversineKm(userLocation, { lat: p.lat, lng: p.lng });
+    });
+    const sorted = dist.every((d, i) => i === 0 || dist[i - 1] <= d + 1e-6);
+    const nearest = itemById.get(rows[0].dataset.id).feature.properties.province;
+    sel.value = "name"; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    document.getElementById("trip-tools").open = true;
+    document.getElementById("trip-export").click();
+    const status = document.getElementById("trip-status").textContent;
+    userLocation = null;
+    return { sorted, n: rows.length, nearest, status };
+  })()`);
+  check("19.12 distance sort ascending from location & trip CSV export status", n12.sorted && n12.n === TOTAL && n12.nearest === "北京市" && n12.status.includes("已导出"), JSON.stringify(n12));
+
+  const n13 = await ev(`(() => {
+    const initial = map.hasLayer(histLayer);
+    map.addLayer(histLayer);
+    const labels = document.querySelectorAll(".hist-label").length;
+    const circles = histLayer.getLayers().filter((l) => l instanceof L.CircleMarker).length;
+    map.removeLayer(histLayer);
+    const after = document.querySelectorAll(".hist-label").length;
+    return { initial, labels, circles, after };
+  })()`);
+  check("19.13 historical commandery schematic overlay off by default & togglable (labels + nodes)", !n13.initial && n13.labels > 10 && n13.circles > 10 && n13.after === 0, JSON.stringify(n13));
+
+  await ev(`localStorage.removeItem("sanguo-atlas:legend-collapsed")`);
+  await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 700, deviceScaleFactor: 1, mobile: false });
+  await nav(BASE);
+  const n14 = await ev(`(async () => {
+    const lg = document.getElementById("legend");
+    const collapsed0 = lg.classList.contains("collapsed");
+    const stored = localStorage.getItem("sanguo-atlas:legend-collapsed");
+    lg.dispatchEvent(new MouseEvent("mouseenter"));
+    await new Promise((r) => setTimeout(r, 300));
+    const peek = lg.classList.contains("legend-peek") && getComputedStyle(lg.querySelector(".legend-body-wrap")).visibility === "visible";
+    lg.dispatchEvent(new MouseEvent("mouseleave"));
+    const left = !lg.classList.contains("legend-peek");
+    return { collapsed0, stored, peek, left };
+  })()`);
+  await setMobile();
+  check("19.14 short viewport auto-collapses legend (not persisted) & hover peeks", n14.collapsed0 && n14.stored === null && n14.peek && n14.left, JSON.stringify(n14));
+
+  await setMobile(390, 844);
+  await nav(BASE);
+  const n15 = await ev(`(() => {
+    const pin = document.querySelector(".site-icon .site-pin, .site-cluster, .tomb-pin");
+    const cs = pin ? getComputedStyle(pin, "::before") : null;
+    const linkH = Math.round(document.querySelector(".view-switch a").getBoundingClientRect().height);
+    const repoH = Math.round(document.querySelector(".repo-link").getBoundingClientRect().height);
+    return { w: cs ? parseFloat(cs.width) : 0, h: cs ? parseFloat(cs.height) : 0, linkH, repoH };
+  })()`);
+  await setMobile();
+  check("19.15 mobile marker transparent hit area >=40px & topbar links touch height >=40", n15.w >= 40 && n15.h >= 40 && n15.linkH >= 40 && n15.repoH >= 40, JSON.stringify(n15));
+
+  const thumbEntries = mediaEntries.filter((f) => f.properties.media.every((m) => {
+    const base = String(m.url).split("/").pop().replace(/\.[^.]+$/, "");
+    return ["-160.webp", "-480.webp", "-160.avif", "-480.avif"].every((sfx) => fs.existsSync(path.join(ROOT, "site", "media", "thumbs", base + sfx)));
+  }));
+  check(`19.16 generated responsive thumbnails (160/480 WebP+AVIF) for ${mediaEntries.length} media entries`, mediaEntries.length >= 3 && thumbEntries.length === mediaEntries.length, `${thumbEntries.length}/${mediaEntries.length}`);
 
   const fails = results.filter((r) => !r.ok);
   console.log(`\n${results.length - fails.length}/${results.length} passed`);

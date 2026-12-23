@@ -25,6 +25,53 @@ const FACTION_BY_PERSON = {
 };
 const FACTION_NAMES = { wei: "魏", shu: "蜀", wu: "吴", other: "其他" };
 
+// ---------- 行程 / 搜索历史 / 列表偏好（本地存储） ----------
+const TRIP_FAVORITES_KEY = "sanguo-atlas:trip-favorites";
+const TRIP_VISITED_KEY = "sanguo-atlas:trip-visited";
+const SEARCH_HISTORY_KEY = "sanguo-atlas:search-history";
+const TRIP_FILTER_NAMES = { favorites: "只看收藏", visited: "只看去过" };
+function loadIdSet(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || "[]");
+    return new Set(Array.isArray(raw) ? raw.filter((v) => typeof v === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+function saveIdSet(key, set) {
+  storeLocal(key, JSON.stringify([...set]));
+}
+const tripFavorites = loadIdSet(TRIP_FAVORITES_KEY);
+const tripVisited = loadIdSet(TRIP_VISITED_KEY);
+let tripFilter = null;
+let userLocation = null;
+let listSort = "name";
+function loadSearchHistory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter((v) => typeof v === "string").slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+}
+let searchHistory = loadSearchHistory();
+function saveSearchHistory() {
+  try { localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(searchHistory)); } catch {}
+}
+function pushSearchHistory(term) {
+  const q = String(term || "").trim();
+  if (!q) return;
+  searchHistory = [q, ...searchHistory.filter((v) => v !== q)].slice(0, 8);
+  saveSearchHistory();
+}
+function haversineKm(a, b) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+
 const map = L.map("map", { zoomControl: true, minZoom: 4 }).setView([34.5, 110.5], 5);
 
 // 默认底图走 OSM 德版（主站 tile.openstreetmap.org 在部分网络不可达）；OSM 日版作备用
@@ -40,8 +87,69 @@ const light = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/
   maxZoom: 16,
   attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, DeLorme, NAVTEQ',
 });
+const TILE_WARNING = document.getElementById("tile-warning");
+const TILE_WARNING_SWITCH = document.getElementById("tile-warning-switch");
+const tileLayers = { "OpenStreetMap 德版": osm, "OpenStreetMap 日版": osmJp, "浅色底图": light };
+let baseLayerName = "OpenStreetMap 德版";
+let tileErrorCount = 0;
+function showTileWarning() {
+  if (!TILE_WARNING || !TILE_WARNING.hidden) return;
+  TILE_WARNING.hidden = false;
+}
+function hideTileWarning() {
+  if (!TILE_WARNING) return;
+  TILE_WARNING.hidden = true;
+  tileErrorCount = 0;
+}
+Object.values(tileLayers).forEach((layer) => {
+  layer.on("tileerror", () => {
+    tileErrorCount += 1;
+    if (tileErrorCount >= 6) showTileWarning();
+  });
+  layer.on("tileload", () => { if (tileErrorCount < 6) hideTileWarning(); });
+});
+if (TILE_WARNING_SWITCH) {
+  TILE_WARNING_SWITCH.addEventListener("click", () => {
+    const names = Object.keys(tileLayers);
+    const next = names[(names.indexOf(baseLayerName) + 1) % names.length];
+    map.removeLayer(tileLayers[baseLayerName]);
+    tileLayers[next].addTo(map);
+    baseLayerName = next;
+    hideTileWarning();
+  });
+}
 osm.addTo(map);
-L.control.layers({ "OpenStreetMap 德版": osm, "OpenStreetMap 日版": osmJp, "浅色底图": light }, null, { position: "topright" }).addTo(map);
+map.on("baselayerchange", (e) => {
+  const hit = Object.entries(tileLayers).find(([, layer]) => layer === e.layer);
+  if (hit) baseLayerName = hit[0];
+});
+const histLayer = L.layerGroup();
+[
+  ["冀州 · 邺", 36.33, 114.20], ["幽州 · 蓟", 39.90, 116.40], ["并州 · 晋阳", 37.87, 112.55],
+  ["青州 · 临淄", 36.85, 118.30], ["兖州 · 濮阳", 35.76, 115.02], ["徐州 · 下邳", 34.30, 117.96],
+  ["扬州 · 建业", 32.06, 118.80], ["荆州 · 襄阳", 32.02, 112.13], ["益州 · 成都", 30.66, 104.06],
+  ["凉州 · 姑臧", 37.93, 102.64], ["交州 · 龙编", 21.05, 105.85], ["雍州 · 长安", 34.26, 108.94],
+  ["司隶 · 洛阳", 34.62, 112.45], ["豫州 · 许", 34.03, 113.85], ["吴郡 · 吴", 31.30, 120.62],
+  ["汉中 · 南郑", 33.07, 107.03],
+].forEach(([name, lat, lng]) => {
+  histLayer.addLayer(L.circleMarker([lat, lng], {
+    radius: 4,
+    color: "#7a5c3e",
+    weight: 1.5,
+    fillColor: "#e8d9b8",
+    fillOpacity: 0.9,
+    interactive: false,
+  }));
+  const label = L.divIcon({
+    className: "hist-icon",
+    html: `<span class="hist-label" style="white-space:nowrap">${name}</span>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+  });
+  histLayer.addLayer(L.marker([lat, lng], { icon: label, interactive: false, keyboard: false }));
+});
+L.control.layers(tileLayers, { "历史州郡示意（参考）": histLayer }, { position: "topright" }).addTo(map);
+const personLineLayer = L.layerGroup().addTo(map);
 
 const resetViewControl = L.control({ position: "topleft" });
 resetViewControl.onAdd = () => {
@@ -144,8 +252,11 @@ function mediaHtml(f) {
       ? `<a href="${esc(m.source)}" target="_blank" rel="noopener">${esc(m.license)}</a>`
       : esc(m.license);
     const alt = m.caption && m.caption !== p.name ? `${p.name} ${m.caption}` : p.name;
+    const capText = [m.caption, m.credit, m.license].filter(Boolean).join(" · ");
     return `<figure class="popup-media-fig">
-      <img class="popup-media" src="${esc(m.url)}" alt="${esc(alt)}" loading="lazy">
+      <button type="button" class="popup-media-btn" data-lightbox-src="${esc(m.url)}" data-lightbox-alt="${esc(alt)}" data-lightbox-cap="${esc(capText)}" aria-label="放大查看：${esc(alt)}">
+        <img class="popup-media" src="${esc(m.url)}" alt="${esc(alt)}" loading="lazy">
+      </button>
       <figcaption class="popup-media-meta">${cap}${esc(m.credit)} · ${lic}</figcaption>
     </figure>`;
   }).join("");
@@ -177,7 +288,7 @@ function popupHtml(f) {
   ].join("");
 
   const sources = Array.isArray(p.sources) && p.sources.length
-    ? `<div class="src-block"><b>出处</b><ul>${sourcesListHtml(p.sources)}</ul></div>`
+    ? `<details class="popup-section"><summary>出处（${p.sources.length}）</summary><div class="src-block"><b>出处</b><ul>${sourcesListHtml(p.sources)}</ul></div></details>`
     : "";
 
   let disputes = "";
@@ -192,23 +303,81 @@ function popupHtml(f) {
         </div>`).join("");
       return `<div class="dispute"><div class="topic">${esc(d.topic || "争议")}</div>${claims}</div>`;
     }).join("");
-    disputes = `<details><summary>争议并列（${p.disputes.length}）</summary>${items}</details>`;
+    disputes = `<details class="popup-section"><summary>争议并列（${p.disputes.length}）</summary>${items}</details>`;
   }
+
+  const fav = tripFavorites.has(p.id);
+  const visited = tripVisited.has(p.id);
+  const tripRow = `<div class="popup-trip-row">
+    <button type="button" class="popup-trip-btn${fav ? " active" : ""}" data-trip-toggle="favorites" data-id="${esc(p.id)}" aria-pressed="${fav}">${fav ? "★ 已收藏" : "☆ 收藏"}</button>
+    <button type="button" class="popup-trip-btn${visited ? " active" : ""}" data-trip-toggle="visited" data-id="${esc(p.id)}" aria-pressed="${visited}">${visited ? "✓ 已去过" : "○ 标记去过"}</button>
+  </div>`;
 
   return `
   <div class="popup">
     <h3>${esc(p.name)}</h3>
     ${mediaHtml(f)}
     ${p.aliases ? `<div class="aliases">又名 ${list(p.aliases)}</div>` : ""}
+    ${tripRow}
     <div class="badges">${badges}</div>
     ${loc ? `<div class="loc">${loc}</div>` : ""}
     ${p.summary ? `<div class="summary">${esc(p.summary)}</div>` : ""}
-    ${people || events ? `<div class="people">${people ? `<b>相关人物</b>${people}<br>` : ""}${events ? `<b>相关事件</b>${events}` : ""}</div>` : ""}
+    ${people || events ? `<details class="popup-section"><summary>相关人物与事件</summary><div class="people">${people ? `<b>相关人物</b>${people}<br>` : ""}${events ? `<b>相关事件</b>${events}` : ""}</div></details>` : ""}
     <div class="facts">${facts}</div>
     ${sources}
     ${disputes}
     <div class="popup-feedback"><button type="button" class="popup-copy-link" data-copy-link="${esc(p.id)}" aria-live="polite">复制链接</button><span class="popup-feedback-sep"> · </span><a href="${issueUrl(p)}" target="_blank" rel="noopener">发现错误或要补充来源？点此纠错 ↗</a></div>
+    <div class="popup-scroll-hint" aria-hidden="true">向下滚动查看更多 ↓</div>
   </div>`;
+}
+
+// ---------- 弹窗滚动提示 / 图片灯箱 / 数据口径弹层 ----------
+function setupPopupScroll(node) {
+  if (!node) return;
+  const scroller = node.closest(".mobile-card-body") || node;
+  const update = () => {
+    const overflow = scroller.scrollHeight > scroller.clientHeight + 4;
+    node.classList.toggle("scrollable", overflow);
+    node.classList.toggle("at-end", scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4);
+  };
+  scroller.addEventListener("scroll", update, { passive: true });
+  requestAnimationFrame(update);
+  setTimeout(update, 120);
+}
+
+const aboutModalEl = document.getElementById("about-modal");
+const mediaLightboxEl = document.getElementById("media-lightbox");
+const mediaLightboxImgEl = document.getElementById("media-lightbox-img");
+const mediaLightboxCapEl = document.getElementById("media-lightbox-cap");
+let aboutReturnFocus = null;
+function openAboutModal() {
+  if (!aboutModalEl) return;
+  aboutReturnFocus = document.activeElement;
+  aboutModalEl.hidden = false;
+  const closeBtn = document.getElementById("about-close");
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
+}
+function closeAboutModal() {
+  if (!aboutModalEl || aboutModalEl.hidden) return;
+  aboutModalEl.hidden = true;
+  if (aboutReturnFocus && typeof aboutReturnFocus.focus === "function") {
+    aboutReturnFocus.focus({ preventScroll: true });
+  }
+  aboutReturnFocus = null;
+}
+function openLightbox(src, alt, cap) {
+  if (!mediaLightboxEl || !mediaLightboxImgEl) return;
+  mediaLightboxImgEl.src = src || "";
+  mediaLightboxImgEl.alt = alt || "";
+  if (mediaLightboxCapEl) mediaLightboxCapEl.textContent = cap || "";
+  mediaLightboxEl.hidden = false;
+  const closeBtn = document.getElementById("media-lightbox-close");
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
+}
+function closeLightbox() {
+  if (!mediaLightboxEl || mediaLightboxEl.hidden) return;
+  mediaLightboxEl.hidden = true;
+  if (mediaLightboxImgEl) mediaLightboxImgEl.src = "";
 }
 
 function issueUrl(p) {
@@ -285,7 +454,11 @@ let activePerson = null;
 let activePersonSites = null;
 
 function siteClusterActive() {
-  return narrowLayout() && map.getZoom() <= 6;
+  return map.getZoom() <= 6;
+}
+
+function siteClusterNeedsRender() {
+  return narrowLayout() || siteClusterActive() || siteClusters.getLayers().length > 0;
 }
 
 function renderMarkers() {
@@ -527,6 +700,12 @@ function hoverProvinceOnMap(name) {
     const el = themeMode ? item.themeLayer?.getElement() : item.layer.getElement();
     if (el) el.classList.add("prov-hover");
   });
+  if (!themeMode) {
+    siteClusters.eachLayer((layer) => {
+      const hit = layer._siteClusterItems?.some((it) => it.layer._visible && it.feature.properties.province === name);
+      if (hit) layer.getElement()?.classList.add("prov-hover");
+    });
+  }
 }
 
 function hoverItemOnMap(id) {
@@ -535,7 +714,17 @@ function hoverItemOnMap(id) {
   const item = itemById.get(id);
   if (!item) return;
   const el = themeMode ? item.themeLayer?.getElement() : item.layer.getElement();
-  if (el) el.classList.add("list-hover");
+  if (el) {
+    el.classList.add("list-hover");
+    return;
+  }
+  if (!themeMode) {
+    siteClusters.eachLayer((layer) => {
+      if (layer._siteClusterItems?.some((it) => it.feature.properties.id === id)) {
+        layer.getElement()?.classList.add("list-hover");
+      }
+    });
+  }
 }
 
 function makeMarker(f) {
@@ -592,6 +781,13 @@ const provinceEl = document.getElementById("province-filter");
 const statsEl = document.getElementById("stats");
 const factionEl = document.getElementById("faction-filter");
 const themeMetaEl = document.getElementById("theme-meta");
+const filterChipsEl = document.getElementById("filter-chips");
+const listSortEl = document.getElementById("list-sort");
+const tripToolsEl = document.getElementById("trip-tools");
+const tripCountEl = document.getElementById("trip-count");
+const tripStatusEl = document.getElementById("trip-status");
+const listPreviewEl = document.getElementById("list-preview");
+const searchHistoryEl = document.getElementById("search-history");
 const viewLinks = [...document.querySelectorAll(".view-switch a")];
 let activeId = null;
 let filterCounts = { shown: 0, total: 0 };
@@ -616,6 +812,8 @@ function currentFilters() {
 function matches(item, { tier, category, province, q }) {
   const p = item.feature.properties;
   if (activePerson && !activePersonSites.has(p.id)) return false;
+  if (tripFilter === "favorites" && !tripFavorites.has(p.id)) return false;
+  if (tripFilter === "visited" && !tripVisited.has(p.id)) return false;
   if (!yearVisible(p)) return false;
   if (province && p.province !== province) return false;
   if (themeMode) {
@@ -636,7 +834,13 @@ function matches(item, { tier, category, province, q }) {
 
 function hasActiveFilters() {
   return !!(searchEl.value.trim() || provinceEl.value || categoryEl.value || tierFilter !== "all"
-    || (themeMode && factionFilter !== "all") || activePerson || timelineYear !== null);
+    || (themeMode && factionFilter !== "all") || activePerson || timelineYear !== null || tripFilter);
+}
+
+function tripScopeOk(p) {
+  if (tripFilter === "favorites" && !tripFavorites.has(p.id)) return false;
+  if (tripFilter === "visited" && !tripVisited.has(p.id)) return false;
+  return true;
 }
 
 function applyFilter() {
@@ -653,10 +857,11 @@ function applyFilter() {
     item.layer._visible = matches(item, filters);
     if (item.layer._visible) shown++;
     if ((!themeMode || item.isTomb) && (!province || p.province === province)
-      && (!activePerson || activePersonSites.has(p.id))) scopeTotal++;
+      && (!activePerson || activePersonSites.has(p.id)) && tripScopeOk(p)) scopeTotal++;
   });
   filterCounts = { shown, total: scopeTotal };
   renderMarkers();
+  renderPersonLine();
   renderList(filters);
   const yearPrefix = timelineYear !== null ? `公元 ${timelineYear} 年 · ` : "";
   const personPrefix = activePerson ? `${activePerson} · ` : "";
@@ -673,10 +878,36 @@ function applyFilter() {
   updateSheetLabel();
 }
 
+function thumbUrlFor(p) {
+  const m = Array.isArray(p.media) ? p.media[0] : null;
+  if (!m || !m.url) return null;
+  const file = String(m.url).split("/").pop() || "";
+  const base = file.replace(/\.[^.]+$/, "");
+  return base ? `media/thumbs/${base}-160.webp` : null;
+}
+
+function highlightText(text, q) {
+  const s = String(text ?? "");
+  if (!q) return esc(s);
+  const lower = s.toLowerCase();
+  const needle = q.toLowerCase();
+  let idx = lower.indexOf(needle);
+  if (idx < 0) return esc(s);
+  let out = "";
+  let from = 0;
+  while (idx >= 0) {
+    out += `${esc(s.slice(from, idx))}<mark>${esc(s.slice(idx, idx + needle.length))}</mark>`;
+    from = idx + needle.length;
+    idx = lower.indexOf(needle, from);
+  }
+  return out + esc(s.slice(from));
+}
+
 function listItemHtml({ feature }) {
   const p = feature.properties;
   const tier = Number(p.tier) || 2;
   const faction = factionOf(p);
+  const q = searchEl.value.trim();
   const dot = themeMode
     ? `<span class="dot ${faction}"></span>`
     : `<span class="dot t${tier}"></span>`;
@@ -687,15 +918,22 @@ function listItemHtml({ feature }) {
     ? [p.year, [p.province, p.city].filter(Boolean).join(" · "), (p.related_people || []).join("、")]
         .filter(Boolean).join(" · ")
     : `${[p.province, p.city].filter(Boolean).join(" · ")}${p.related_people ? " · " + p.related_people.join("、") : ""}`;
-  const subHtml = `${esc(sub)}${isApprox(p) ? ` <span class="approx-tag">示意点</span>` : ""}`;
+  const subHtml = `${highlightText(sub, q)}${isApprox(p) ? ` <span class="approx-tag">示意点</span>` : ""}`;
+  const thumb = thumbUrlFor(p);
+  const tripTags = `${tripFavorites.has(p.id) ? `<span class="item-trip-tag" title="已收藏">★</span>` : ""}${tripVisited.has(p.id) ? `<span class="item-trip-tag" title="已去过">✓</span>` : ""}`;
   return `
     <li data-id="${esc(p.id)}" tabindex="-1" role="button" class="${p.id === activeId ? "active" : ""}">
-      <div class="item-head">
-        ${dot}
-        <span class="item-name">${esc(p.name)}</span>
-        ${badge}
+      <div class="item-row">
+        ${thumb ? `<span class="item-thumb-wrap"><img class="item-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async"></span>` : ""}
+        <div class="item-main">
+          <div class="item-head">
+            ${dot}
+            <span class="item-name">${highlightText(p.name, q)}</span>
+            ${badge}${tripTags}
+          </div>
+          <div class="item-sub">${subHtml}</div>
+        </div>
       </div>
-      <div class="item-sub">${subHtml}</div>
     </li>`;
 }
 
@@ -704,8 +942,37 @@ function emptyStateHtml(filters) {
   if (!filters.q) {
     if (timelineYear !== null) text = "该年无点位";
     else if (activePerson) text = "该人物无点位";
+    else if (tripFilter) text = "行程筛选下暂无点位";
   }
-  return `<li class="list-empty"><span class="list-empty-text">${text}</span><button type="button" class="list-empty-reset" data-reset-filters>清除筛选</button></li>`;
+  const hint = filters.q
+    ? "可尝试更短的关键词，或检查别名、人物、地点写法"
+    : "可尝试放宽年份 / 省份 / 级别筛选，或清除全部条件";
+  return `<li class="list-empty"><span class="list-empty-text">${text}</span><span class="list-empty-hint">${hint}</span><button type="button" class="list-empty-reset" data-reset-filters>清除筛选</button></li>`;
+}
+
+function listCompare() {
+  const ref = userLocation || { lat: map.getCenter().lat, lng: map.getCenter().lng };
+  const byName = (a, b) => String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh");
+  if (listSort === "tier") {
+    return (a, b) => (Number(a.feature.properties.tier) || 2) - (Number(b.feature.properties.tier) || 2)
+      || byName(a, b);
+  }
+  if (listSort === "province") {
+    return (a, b) => String(a.feature.properties.province || "").localeCompare(String(b.feature.properties.province || ""), "zh")
+      || byName(a, b);
+  }
+  if (listSort === "year") {
+    return (a, b) => yearValue(a.feature.properties.year_start) - yearValue(b.feature.properties.year_start)
+      || byName(a, b);
+  }
+  if (listSort === "distance") {
+    const dist = (it) => {
+      const p = it.feature.properties;
+      return haversineKm(ref, { lat: p.lat, lng: p.lng });
+    };
+    return (a, b) => dist(a) - dist(b) || byName(a, b);
+  }
+  return byName;
 }
 
 function renderList(filters) {
@@ -716,17 +983,22 @@ function renderList(filters) {
   }
 
   if (themeMode) {
-    items.sort((a, b) => {
-      const pa = a.feature.properties;
-      const pb = b.feature.properties;
-      const ya = yearValue(pa.year_start);
-      const yb = yearValue(pb.year_start);
-      if (ya !== yb) return ya - yb;
-      const ta = Number(pa.tier) || 2;
-      const tb = Number(pb.tier) || 2;
-      if (ta !== tb) return ta - tb;
-      return String(pa.name).localeCompare(String(pb.name), "zh");
-    });
+    const compare = listCompare();
+    if (listSort === "name") {
+      items.sort((a, b) => {
+        const pa = a.feature.properties;
+        const pb = b.feature.properties;
+        const ya = yearValue(pa.year_start);
+        const yb = yearValue(pb.year_start);
+        if (ya !== yb) return ya - yb;
+        const ta = Number(pa.tier) || 2;
+        const tb = Number(pb.tier) || 2;
+        if (ta !== tb) return ta - tb;
+        return String(pa.name).localeCompare(String(pb.name), "zh");
+      });
+    } else {
+      items.sort(compare);
+    }
     const order = ["wei", "shu", "wu", "other"];
     const groups = new Map(order.map((f) => [f, []]));
     items.forEach((it) => groups.get(factionOf(it.feature.properties)).push(it));
@@ -735,15 +1007,33 @@ function renderList(filters) {
         <span class="group-bar"></span>${FACTION_NAMES[f]}
         <span class="group-count">${groups.get(f).length} 座</span>
       </li>
-      ${groups.get(f).map(listItemHtml).join("")}
+      ${groups.get(f).map((it) => listItemHtml(it)).join("")}
     `).join("");
     syncListTabStop();
     return;
   }
 
-  // 全域舆图：点位一律按名称字母序（中文用 zh 拼音排序），不随级别或人物线改变
-  items.sort((a, b) => String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh"));
-  listEl.innerHTML = items.map(listItemHtml).join("");
+  if (listSort === "province") {
+    const groups = new Map();
+    items.forEach((it) => {
+      const prov = it.feature.properties.province || "未标省份";
+      if (!groups.has(prov)) groups.set(prov, []);
+      groups.get(prov).push(it);
+    });
+    const provs = [...groups.keys()].sort((a, b) => String(a).localeCompare(String(b), "zh"));
+    const byName = (a, b) => String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh");
+    listEl.innerHTML = provs.map((prov) => {
+      const rows = groups.get(prov).sort(byName);
+      return `<li class="list-group-head province" role="presentation"><span class="group-bar"></span>${esc(prov)}<span class="group-count">${rows.length} 个</span></li>`
+        + rows.map((it) => listItemHtml(it)).join("");
+    }).join("");
+    syncListTabStop();
+    return;
+  }
+
+  // 全域舆图默认按名称拼音排序；其余排序由列表工具条选择
+  items.sort(listCompare());
+  listEl.innerHTML = items.map((it) => listItemHtml(it)).join("");
   syncListTabStop();
 }
 
@@ -799,8 +1089,15 @@ function centerMapForPopup({ animate = false, duration = 0.25 } = {}) {
   const popupEl = map.getContainer().querySelector(".leaflet-popup");
   if (!popupEl) return;
   const pr = popupEl.getBoundingClientRect();
-  const dx = (mr.left + mr.right) / 2 - (pr.left + pr.right) / 2;
-  const dy = (mr.top + mr.bottom) / 2 - (pr.top + pr.bottom) / 2;
+  // 用逻辑宽度而非 getBoundingClientRect：侧栏展开过渡期间 transform 仍在滑入，矩形宽度会偏小
+  const sidebarInset = document.body.classList.contains("sidebar-collapsed")
+    ? 0
+    : Math.max(0, Math.min(mr.width, sidebarEl.offsetWidth));
+  const topInset = Math.max(0, Math.min(mr.height, topbarEl.getBoundingClientRect().bottom - mr.top));
+  const visibleLeft = mr.left + sidebarInset;
+  const visibleTop = mr.top + topInset;
+  const dx = (visibleLeft + mr.right) / 2 - (pr.left + pr.right) / 2;
+  const dy = (visibleTop + mr.bottom) / 2 - (pr.top + pr.bottom) / 2;
   if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
   const zoom = map.getZoom();
   const cw = map.project(map.getCenter(), zoom);
@@ -826,7 +1123,7 @@ function focusOn(item) {
   const targetZoom = themeMode ? Math.max(map.getZoom(), 12) : Math.max(map.getZoom(), 8);
   flyOrJump([p.lat, p.lng], targetZoom, () => {
     if (themeMode) renderThemeMarkers();
-    else if (narrowLayout()) renderMarkers();
+    else renderMarkers();
     const layer = themeMode ? item.themeLayer : item.layer;
     if (layer) layer.openPopup();
     applyActivePin();
@@ -875,16 +1172,51 @@ listEl.addEventListener("keydown", (e) => {
   rows.forEach((row) => { row.tabIndex = row === target ? 0 : -1; });
   target.focus();
 });
+function showListPreview(li) {
+  if (!listPreviewEl || narrowLayout()) return;
+  const item = itemById.get(li.dataset.id);
+  if (!item) return;
+  const p = item.feature.properties;
+  const m = Array.isArray(p.media) ? p.media[0] : null;
+  if (!m || !m.url) {
+    hideListPreview();
+    return;
+  }
+  const file = String(m.url).split("/").pop() || "";
+  const base = file.replace(/\.[^.]+$/, "");
+  const src = base ? `media/thumbs/${base}-480.webp` : m.url;
+  listPreviewEl.innerHTML = `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"><span class="list-preview-cap">${esc(p.name)}</span>`;
+  listPreviewEl.hidden = false;
+  const r = li.getBoundingClientRect();
+  const pw = 228;
+  const ph = Math.min(210, listPreviewEl.offsetHeight || 180);
+  let left = r.right + 10;
+  if (left + pw > window.innerWidth - 8) left = Math.max(8, r.left - pw - 10);
+  let top = Math.min(r.top, window.innerHeight - ph - 12);
+  top = Math.max(8, top);
+  listPreviewEl.style.left = `${Math.round(left)}px`;
+  listPreviewEl.style.top = `${Math.round(top)}px`;
+}
+
+function hideListPreview() {
+  if (!listPreviewEl) return;
+  listPreviewEl.hidden = true;
+  listPreviewEl.innerHTML = "";
+}
+
 listEl.addEventListener("mouseover", (e) => {
   const li = e.target.closest("li[data-id]");
   if (!li || li.contains(e.relatedTarget)) return;
   hoverItemOnMap(li.dataset.id);
+  showListPreview(li);
 });
 listEl.addEventListener("mouseout", (e) => {
   const li = e.target.closest("li[data-id]");
   if (!li || li.contains(e.relatedTarget)) return;
   hoverItemOnMap(null);
+  hideListPreview();
 });
+listEl.addEventListener("scroll", hideListPreview, { passive: true });
 listResetEl.addEventListener("click", () => resetAllFilters());
 
 map.on("popupopen", (e) => {
@@ -898,6 +1230,7 @@ map.on("popupopen", (e) => {
   const popupNode = e.popup.getElement()?.querySelector(".popup");
   const isCluster = !!popupNode?.classList.contains("cluster-popup");
   if (narrowLayout() && popupNode) showMobileCard(popupNode);
+  else setupPopupScroll(popupNode);
   const forcedId = pendingUnboundSiteId;
   pendingUnboundSiteId = null;
   const item = allFeatures.find((it) => it.layer.getPopup() === e.popup || it.themeLayer?.getPopup() === e.popup)
@@ -922,6 +1255,8 @@ map.on("popupopen", (e) => {
       syncMobileCardHeight();
       centerMapForPopup({ animate: canAnimate() });
     }
+  } else if (isCluster) {
+    centerMapForPopup({ animate: canAnimate() });
   }
 });
 
@@ -939,7 +1274,7 @@ map.on("popupclose", () => {
     applyActivePin();
   }
   if (themeMode) scheduleThemeRender();
-  else if (narrowLayout()) scheduleSiteRender();
+  else if (siteClusterNeedsRender()) scheduleSiteRender();
   if (restoreTo && restoreTo !== "peek" && restoreTo !== sheetState) {
     setTimeout(() => {
       if (!popupOpen) setSheetState(restoreTo);
@@ -970,18 +1305,91 @@ function syncSiteUrl() {
   syncUrlParams({ site: activeId || null }, activeId ? { sitePicked: true } : null);
 }
 
-searchEl.addEventListener("input", applyFilter);
+function readViewParams(params) {
+  const lat = Number(params.get("lat"));
+  const lng = Number(params.get("lng"));
+  const z = Number(params.get("z"));
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(z)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180 || z < 4 || z > 19) return null;
+  return { lat, lng, z };
+}
+
+function syncViewUrl() {
+  const c = map.getCenter();
+  syncUrlParams({
+    lat: c.lat.toFixed(4),
+    lng: c.lng.toFixed(4),
+    z: map.getZoom(),
+  });
+}
+map.on("moveend zoomend", syncViewUrl);
+
+searchEl.addEventListener("input", () => {
+  applyFilter();
+  renderSearchHistory();
+});
+searchEl.addEventListener("focus", renderSearchHistory);
 searchEl.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || !searchEl.value) return;
+  if (e.key === "Enter") {
+    pushSearchHistory(searchEl.value);
+    hideSearchHistory();
+    return;
+  }
+  if (e.key !== "Escape" || !searchEl.value) {
+    if (e.key === "Escape") hideSearchHistory();
+    return;
+  }
   e.preventDefault();
   searchEl.value = "";
   applyFilter();
+  renderSearchHistory();
   searchEl.focus();
+});
+searchEl.addEventListener("change", () => {
+  pushSearchHistory(searchEl.value);
+  hideSearchHistory();
 });
 searchClearEl.addEventListener("click", () => {
   searchEl.value = "";
   applyFilter();
+  hideSearchHistory();
   searchEl.focus();
+});
+function hideSearchHistory() {
+  if (!searchHistoryEl) return;
+  searchHistoryEl.hidden = true;
+  searchHistoryEl.innerHTML = "";
+}
+function renderSearchHistory() {
+  if (!searchHistoryEl) return;
+  if (searchEl.value.trim() || !searchHistory.length) {
+    hideSearchHistory();
+    return;
+  }
+  searchHistoryEl.hidden = false;
+  searchHistoryEl.innerHTML = `<div class="search-history-head"><span>最近搜索</span><button type="button" class="search-history-clear">清除记录</button></div>`
+    + searchHistory.map((term) => `<button type="button" class="search-history-item" role="option" data-search-history="${esc(term)}">${esc(term)}</button>`).join("");
+}
+if (searchHistoryEl) {
+  searchHistoryEl.addEventListener("mousedown", (e) => e.preventDefault());
+  searchHistoryEl.addEventListener("click", (e) => {
+    const clear = e.target.closest(".search-history-clear");
+    if (clear) {
+      searchHistory = [];
+      saveSearchHistory();
+      hideSearchHistory();
+      return;
+    }
+    const item = e.target.closest("[data-search-history]");
+    if (!item) return;
+    searchEl.value = item.dataset.searchHistory;
+    hideSearchHistory();
+    applyFilter();
+    searchEl.focus();
+  });
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#search-picker")) hideSearchHistory();
 });
 categoryEl.addEventListener("change", applyFilter);
 provinceEl.addEventListener("change", () => {
@@ -1020,11 +1428,11 @@ factionEl.addEventListener("click", (e) => {
 
 map.on("zoomend moveend", scheduleThemeRender);
 map.on("zoomend", () => {
-  if (!themeMode && narrowLayout()) scheduleSiteRender();
+  if (!themeMode && siteClusterNeedsRender()) scheduleSiteRender();
 });
 map.on("resize", () => {
   scheduleThemeRender();
-  if (!themeMode && narrowLayout()) scheduleSiteRender();
+  if (!themeMode && siteClusterNeedsRender()) scheduleSiteRender();
 });
 
 function tombStats() {
@@ -1203,6 +1611,19 @@ function setSidebarCollapsed(collapsed, { persist = true } = {}) {
   if (persist) storeLocal(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
 }
 
+let sidebarAutoCollapsed = false;
+
+function setSidebarForTimeline(open) {
+  if (open) {
+    if (narrowLayout() || sidebarAutoCollapsed || document.body.classList.contains("sidebar-collapsed")) return;
+    sidebarAutoCollapsed = true;
+    setSidebarCollapsed(true, { persist: false });
+  } else if (sidebarAutoCollapsed) {
+    sidebarAutoCollapsed = false;
+    if (document.body.classList.contains("sidebar-collapsed")) setSidebarCollapsed(false, { persist: false });
+  }
+}
+
 let sidebarDrag = null;
 sidebarResizerEl.addEventListener("pointerdown", (e) => {
   if (narrowLayout()) return;
@@ -1231,6 +1652,7 @@ sidebarResizerEl.addEventListener("keydown", (e) => {
   setSidebarWidth(next, { persist: true });
 });
 sidebarToggleEl.addEventListener("click", () => {
+  sidebarAutoCollapsed = false;
   setSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"));
 });
 
@@ -1281,6 +1703,7 @@ function showMobileCard(node) {
   document.body.classList.add("mobile-card-open");
   mobileCardBodyEl.scrollTop = 0;
   syncMobileCardHeight();
+  setupPopupScroll(mobileCardBodyEl.querySelector(".popup"));
   mobileCardBodyEl.querySelectorAll("img").forEach((img) => {
     if (img.complete) return;
     img.addEventListener("load", () => {
@@ -1378,7 +1801,174 @@ function setFiltersOpen(open) {
   }
 }
 
+function updateTripUi() {
+  if (tripCountEl) tripCountEl.textContent = `收藏 ${tripFavorites.size} · 去过 ${tripVisited.size}`;
+  document.querySelectorAll("[data-trip-filter]").forEach((btn) => {
+    const on = btn.dataset.tripFilter === tripFilter;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function updateTripButtons(id) {
+  document.querySelectorAll("[data-trip-toggle]").forEach((btn) => {
+    if (btn.dataset.id !== id) return;
+    const kind = btn.dataset.tripToggle;
+    const on = (kind === "favorites" ? tripFavorites : tripVisited).has(id);
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = kind === "favorites" ? (on ? "★ 已收藏" : "☆ 收藏") : (on ? "✓ 已去过" : "○ 标记去过");
+  });
+}
+
+function toggleTrip(kind, id) {
+  const set = kind === "favorites" ? tripFavorites : tripVisited;
+  const key = kind === "favorites" ? TRIP_FAVORITES_KEY : TRIP_VISITED_KEY;
+  if (set.has(id)) set.delete(id);
+  else set.add(id);
+  saveIdSet(key, set);
+  updateTripUi();
+  updateTripButtons(id);
+  if (tripFilter) applyFilter();
+  else {
+    renderList(currentFilters());
+    updateFilterBadge();
+  }
+}
+
+function exportTrip() {
+  const items = allFeatures.filter((it) => it.layer._visible);
+  if (!items.length) {
+    if (tripStatusEl) tripStatusEl.textContent = "当前列表没有可导出的点位";
+    return;
+  }
+  const quote = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["名称", "省份", "城市", "经度", "纬度", "纪年", "收藏", "去过"]];
+  items.forEach(({ feature }) => {
+    const p = feature.properties;
+    rows.push([p.name, p.province, p.city, p.lng, p.lat, p.year,
+      tripFavorites.has(p.id) ? "是" : "否", tripVisited.has(p.id) ? "是" : "否"].map(quote).join(","));
+  });
+  const blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "sanguo-atlas-trip.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (tripStatusEl) tripStatusEl.textContent = `已导出 ${items.length} 个点位（CSV）`;
+}
+
+if (listSortEl) {
+  listSortEl.addEventListener("change", () => {
+    listSort = listSortEl.value;
+    applyFilter();
+  });
+}
+
+if (tripToolsEl) {
+  tripToolsEl.addEventListener("click", (e) => {
+    const filterBtn = e.target.closest("[data-trip-filter]");
+    if (filterBtn) {
+      const next = filterBtn.dataset.tripFilter;
+      tripFilter = tripFilter === next ? null : next;
+      updateTripUi();
+      applyFilter();
+      return;
+    }
+    if (e.target.closest("#trip-export")) {
+      exportTrip();
+      return;
+    }
+    if (e.target.closest("#trip-nearby")) {
+      if (!navigator.geolocation) {
+        if (tripStatusEl) tripStatusEl.textContent = "当前浏览器不支持定位";
+        return;
+      }
+      if (tripStatusEl) tripStatusEl.textContent = "正在定位…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          listSort = "distance";
+          if (listSortEl) listSortEl.value = "distance";
+          if (tripStatusEl) tripStatusEl.textContent = "已定位，列表按距离由近到远排序";
+          applyFilter();
+        },
+        () => {
+          if (tripStatusEl) tripStatusEl.textContent = "无法获取当前位置，请检查浏览器定位权限";
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+      );
+    }
+  });
+}
+
+function filterChipItems() {
+  const chips = [];
+  const q = searchEl.value.trim();
+  if (q) chips.push({ key: "search", label: `搜索：${q}` });
+  if (provinceEl.value) chips.push({ key: "province", label: `省份：${provinceEl.value}` });
+  if (!themeMode && categoryEl.value) chips.push({ key: "category", label: `类别：${categoryEl.value}` });
+  if (!themeMode && tierFilter !== "all") chips.push({ key: "tier", label: `分级：${TIER_NAMES[tierFilter] || tierFilter}` });
+  if (themeMode && factionFilter !== "all") chips.push({ key: "faction", label: `阵营：${FACTION_NAMES[factionFilter] || factionFilter}` });
+  if (activePerson) chips.push({ key: "person", label: `人物：${activePerson}` });
+  if (timelineYear !== null) chips.push({ key: "year", label: `年份：公元 ${timelineYear} 年` });
+  if (tripFilter) chips.push({ key: "trip", label: TRIP_FILTER_NAMES[tripFilter] || `行程：${tripFilter}` });
+  return chips;
+}
+
+function renderFilterChips() {
+  if (!filterChipsEl) return;
+  const chips = filterChipItems();
+  filterChipsEl.hidden = chips.length === 0;
+  filterChipsEl.innerHTML = chips.map((c) =>
+    `<button type="button" class="filter-chip" data-chip="${esc(c.key)}" aria-label="移除筛选：${esc(c.label)}">${esc(c.label)}<span class="chip-x" aria-hidden="true">×</span></button>`
+  ).join("");
+}
+
+if (filterChipsEl) {
+  filterChipsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-chip]");
+    if (!btn) return;
+    const key = btn.dataset.chip;
+    if (key === "search") {
+      searchEl.value = "";
+      applyFilter();
+    } else if (key === "province") {
+      provinceEl.value = "";
+      provincePicker.refresh();
+      syncProvinceUrl();
+      applyFilter();
+      fitToVisible();
+    } else if (key === "category") {
+      categoryEl.value = "";
+      categoryPicker.refresh();
+      applyFilter();
+    } else if (key === "tier") {
+      tierFilter = "all";
+      updateTierButtons();
+      applyFilter();
+    } else if (key === "faction") {
+      factionFilter = "all";
+      updateFactionChips();
+      applyFilter();
+      fitToVisible();
+    } else if (key === "person") {
+      selectPerson(null);
+    } else if (key === "year") {
+      setTimelineYear(null, { fit: true });
+    } else if (key === "trip") {
+      tripFilter = null;
+      updateTripUi();
+      applyFilter();
+    }
+  });
+}
+
 function updateFilterBadge() {
+  updateTripUi();
   if (!filterCountEl) return;
   const n = [
     tierFilter !== "all",
@@ -1386,9 +1976,11 @@ function updateFilterBadge() {
     categoryEl.value,
     activePerson,
     themeMode && factionFilter !== "all",
+    tripFilter,
   ].filter(Boolean).length;
   filterCountEl.hidden = n === 0;
   filterCountEl.textContent = String(n);
+  renderFilterChips();
 }
 
 function syncSheetLegend() {
@@ -1586,6 +2178,7 @@ const legendEls = ["legend", "theme-legend"].map((id) => document.getElementById
 function setLegendCollapsed(collapsed, { persist = true } = {}) {
   for (const el of legendEls) {
     el.classList.toggle("collapsed", collapsed);
+    if (!collapsed) el.classList.remove("legend-peek");
     setToggleButton(el.querySelector(".legend-toggle"), collapsed, { expand: "展开图例", collapse: "收起图例" });
   }
   if (persist) storeLocal(LEGEND_COLLAPSED_KEY, collapsed ? "1" : "0");
@@ -1594,9 +2187,15 @@ for (const el of legendEls) {
   el.querySelector(".legend-toggle").addEventListener("click", () => {
     setLegendCollapsed(!el.classList.contains("collapsed"));
   });
+  el.addEventListener("mouseenter", () => {
+    if (el.classList.contains("collapsed")) el.classList.add("legend-peek");
+  });
+  el.addEventListener("mouseleave", () => el.classList.remove("legend-peek"));
 }
 try {
-  if (localStorage.getItem(LEGEND_COLLAPSED_KEY) === "1") setLegendCollapsed(true, { persist: false });
+  const storedLegend = localStorage.getItem(LEGEND_COLLAPSED_KEY);
+  if (storedLegend === "1") setLegendCollapsed(true, { persist: false });
+  else if (storedLegend !== "0" && window.innerHeight < 760) setLegendCollapsed(true, { persist: false });
 } catch {}
 
 // ---------- 下拉选择框（省份 / 类别 / 人物共用；可见层自定义菜单，隐藏原生 select 作省份/类别的状态源） ----------
@@ -1764,9 +2363,75 @@ const timelineTabPanelEl = document.getElementById("timeline-tab-panel");
 const eventsPanelEl = document.getElementById("events-panel");
 const eventResetEl = document.getElementById("event-reset");
 const capsuleValueEl = document.getElementById("capsule-value");
+const tlPrevYearEl = document.getElementById("tl-prev-year");
+const tlPlayEl = document.getElementById("tl-play");
+const tlNextYearEl = document.getElementById("tl-next-year");
+const tlPrevEventEl = document.getElementById("tl-prev-event");
+const tlNextEventEl = document.getElementById("tl-next-event");
 let timelineOpen = false;
 let timelineTab = "timeline"; // "timeline" | "events"
 let legendAutoCollapsed = false;
+let timelineTimer = 0;
+let timelinePlaying = false;
+
+function eventNavList() {
+  return eventsData.slice().sort((a, b) =>
+    (a.year - b.year) || String(a.name || "").localeCompare(String(b.name || ""), "zh"));
+}
+
+function syncTimelinePlayUi() {
+  if (!tlPlayEl) return;
+  tlPlayEl.classList.toggle("playing", timelinePlaying);
+  tlPlayEl.textContent = timelinePlaying ? "⏸ 暂停" : "▶ 播放";
+  tlPlayEl.setAttribute("aria-label", timelinePlaying ? "暂停历史年份播放" : "播放历史年份");
+}
+
+function setTimelinePlaying(on) {
+  if (timelineTimer) {
+    clearInterval(timelineTimer);
+    timelineTimer = 0;
+  }
+  timelinePlaying = !!on;
+  syncTimelinePlayUi();
+  if (!timelinePlaying) return;
+  if (timelineYear === null) setTimelineYear(YEAR_MIN, { fit: false });
+  timelineTimer = setInterval(() => {
+    const cur = timelineYear === null ? YEAR_MIN : timelineYear;
+    if (cur >= YEAR_MAX) {
+      setTimelinePlaying(false);
+      return;
+    }
+    setTimelineYear(cur + 1, { fit: false });
+    if (cur + 1 >= YEAR_MAX) setTimelinePlaying(false);
+  }, 700);
+}
+
+function stepTimelineYear(delta) {
+  const base = timelineYear === null ? (delta > 0 ? YEAR_MIN - 1 : YEAR_MAX + 1) : timelineYear;
+  const next = Math.max(YEAR_MIN, Math.min(YEAR_MAX, base + delta));
+  setTimelineYear(next, { fit: true });
+}
+
+function stepTimelineEvent(dir) {
+  const evs = eventNavList();
+  if (!evs.length) return;
+  let idx = activeEventId ? evs.findIndex((e) => e.event_id === activeEventId) : -1;
+  if (idx >= 0) {
+    const next = (idx + dir + evs.length) % evs.length;
+    openEventById(evs[next].event_id);
+    return;
+  }
+  if (timelineYear !== null) {
+    const after = dir > 0
+      ? evs.find((e) => e.year > timelineYear)
+      : [...evs].reverse().find((e) => e.year < timelineYear);
+    const target = after || (dir > 0 ? evs[0] : evs[evs.length - 1]);
+    if (target) openEventById(target.event_id);
+    return;
+  }
+  const target = dir > 0 ? evs[0] : evs[evs.length - 1];
+  if (target) openEventById(target.event_id);
+}
 
 function setLegendForTimeline(open) {
   if (narrowLayout() || !legendEls.length) return;
@@ -1798,11 +2463,18 @@ function setTimelineTab(tab) {
 }
 
 function setTimelineOpen(open, { tab = null } = {}) {
-  timelineOpen = !!open;
+  const next = !!open;
+  const changed = next !== timelineOpen;
+  timelineOpen = next;
+  document.body.classList.toggle("timeline-open", timelineOpen);
   timelineEl.classList.toggle("open", timelineOpen);
   timelineToggleEl.setAttribute("aria-expanded", timelineOpen ? "true" : "false");
+  if (changed) setSidebarForTimeline(timelineOpen);
   setLegendForTimeline(timelineOpen);
-  if (!timelineOpen) return;
+  if (!timelineOpen) {
+    if (timelinePlaying) setTimelinePlaying(false);
+    return;
+  }
   setTimelineTab(tab || timelineTab);
   if (popupOpen) map.closePopup();
   if (narrowLayout() && sheetState !== "peek") setSheetState("peek");
@@ -1810,6 +2482,11 @@ function setTimelineOpen(open, { tab = null } = {}) {
 
 timelineToggleEl.addEventListener("click", () => setTimelineOpen(!timelineOpen));
 timelineCloseEl.addEventListener("click", () => setTimelineOpen(false));
+if (tlPrevYearEl) tlPrevYearEl.addEventListener("click", () => stepTimelineYear(-1));
+if (tlNextYearEl) tlNextYearEl.addEventListener("click", () => stepTimelineYear(1));
+if (tlPlayEl) tlPlayEl.addEventListener("click", () => setTimelinePlaying(!timelinePlaying));
+if (tlPrevEventEl) tlPrevEventEl.addEventListener("click", () => stepTimelineEvent(-1));
+if (tlNextEventEl) tlNextEventEl.addEventListener("click", () => stepTimelineEvent(1));
 timelineTabEl.addEventListener("click", () => setTimelineTab("timeline"));
 eventsTabEl.addEventListener("click", () => setTimelineTab("events"));
 document.querySelector(".timeline-tabs").addEventListener("keydown", (e) => {
@@ -1933,7 +2610,7 @@ function focusSiteById(sid) {
   } else {
     const p = item.feature.properties;
     flyOrJump([p.lat, p.lng], Math.max(map.getZoom(), 8), () => {
-      if (!themeMode && narrowLayout()) renderMarkers();
+      if (!themeMode) renderMarkers();
       pendingUnboundSiteId = sid;
       map.openPopup(popupHtml(item.feature), [p.lat, p.lng], SITE_POPUP_OPTS);
       centerMapForPopup({ animate: canAnimate() });
@@ -2052,6 +2729,57 @@ function syncPersonUi() {
   personResetEl.hidden = false;
 }
 
+function renderPersonLine() {
+  if (!personLineLayer) return;
+  personLineLayer.clearLayers();
+  if (!activePerson || !activePersonSites) return;
+  const items = allFeatures.filter((it) =>
+    it.layer._visible && activePersonSites.has(it.feature.properties.id));
+  const pts = items.slice().sort((a, b) =>
+    yearValue(a.feature.properties.year_start) - yearValue(b.feature.properties.year_start)
+    || String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh"));
+  if (!pts.length) return;
+  const latlngs = pts.map((it) => [it.feature.properties.lat, it.feature.properties.lng]);
+  if (latlngs.length >= 2) {
+    L.polyline(latlngs, {
+      color: "#b23a2e",
+      weight: 2,
+      opacity: 0.72,
+      dashArray: "7 6",
+      interactive: false,
+    }).addTo(personLineLayer);
+  }
+  pts.forEach((it) => {
+    const p = it.feature.properties;
+    L.circleMarker([p.lat, p.lng], {
+      radius: 5,
+      color: "#b23a2e",
+      weight: 2,
+      fillColor: "#fafaf8",
+      fillOpacity: 1,
+      interactive: false,
+    }).addTo(personLineLayer);
+  });
+  const seen = new Set();
+  eventsData.forEach((ev) => {
+    if (!Array.isArray(ev.sites)) return;
+    const sid = ev.sites.find((id) => activePersonSites.has(id));
+    if (!sid || seen.has(sid)) return;
+    const item = itemById.get(sid);
+    if (!item || !item.layer._visible) return;
+    const p = item.feature.properties;
+    seen.add(sid);
+    L.circleMarker([p.lat, p.lng], {
+      radius: 9,
+      color: "#2f6f8f",
+      weight: 2,
+      fillColor: "rgba(47,111,143,.18)",
+      fillOpacity: 1,
+      interactive: false,
+    }).addTo(personLineLayer);
+  });
+}
+
 function selectPerson(name, { fit = true } = {}) {
   if (name && !peopleByName.has(name)) name = null;
   activePerson = name || null;
@@ -2141,8 +2869,44 @@ document.addEventListener("click", (e) => {
       applyActivePin();
       focusOn(item);
     }
+    return;
+  }
+  const aboutOpen = e.target.closest("[data-about-open]");
+  if (aboutOpen) {
+    e.preventDefault();
+    openAboutModal();
+    return;
+  }
+  if (e.target.closest("#about-close") || e.target === aboutModalEl) {
+    closeAboutModal();
+    return;
+  }
+  const mediaBtn = e.target.closest(".popup-media-btn[data-lightbox-src]");
+  if (mediaBtn) {
+    openLightbox(mediaBtn.dataset.lightboxSrc, mediaBtn.dataset.lightboxAlt, mediaBtn.dataset.lightboxCap);
+    return;
+  }
+  if (e.target.closest("#media-lightbox-close") || e.target === mediaLightboxEl || e.target.closest(".media-lightbox-fig")) {
+    if (e.target.closest("#media-lightbox-close") || e.target === mediaLightboxEl) closeLightbox();
+    return;
+  }
+  const tripBtn = e.target.closest("[data-trip-toggle][data-id]");
+  if (tripBtn) {
+    toggleTrip(tripBtn.dataset.tripToggle, tripBtn.dataset.id);
   }
 });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (mediaLightboxEl && !mediaLightboxEl.hidden) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeLightbox();
+  } else if (aboutModalEl && !aboutModalEl.hidden) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeAboutModal();
+  }
+}, true);
 
 // ---------- 启动 ----------
 (async () => {
@@ -2227,8 +2991,10 @@ document.addEventListener("click", (e) => {
     const wantSite = params.get("site");
     const sitePicked = !!(history.state && history.state.sitePicked);
     const deepLink = !!(wantSite && !sitePicked && itemById.has(wantSite));
+    const savedView = !deepLink ? readViewParams(params) : null;
     // 深链直达时跳过初始 fitBounds，避免与 flyTo 抢 moveend 导致弹窗居中失效
-    setThemeMode(location.hash === "#tombs", { fit: !deepLink });
+    setThemeMode(location.hash === "#tombs", { fit: !deepLink && !savedView });
+    if (savedView) map.setView([savedView.lat, savedView.lng], savedView.z, { animate: false });
     if (deepLink) {
       focusSiteById(wantSite);
     } else if (wantSite) {
