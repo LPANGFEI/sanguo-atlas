@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>三国遗迹舆图 · sanguo-atlas</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w==" crossorigin="anonymous">
-<link rel="stylesheet" href="style.css?v=20261222k">
+<link rel="stylesheet" href="style.css?v=20261223m">
 </head>
-<body>
+<body data-sheet="peek">
 <header id="topbar">
   <div class="brand">
     <h1>三国遗迹舆图</h1>
@@ -33,6 +33,14 @@
 
 <div id="layout">
   <aside id="sidebar">
+    <button type="button" class="sheet-handle" id="sheet-handle" aria-label="收起列表" aria-expanded="true" aria-controls="sidebar">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <span class="sheet-handle-row">
+        <span class="sheet-label" id="sheet-label">列表</span>
+        <span class="sheet-hint" id="sheet-hint" aria-hidden="true">点按展开</span>
+        <span class="sheet-chevron" aria-hidden="true">▾</span>
+      </span>
+    </button>
     <section class="theme-intro" id="theme-intro" aria-labelledby="theme-title">
       <div class="theme-seal" aria-hidden="true">墓</div>
       <div class="theme-copy">
@@ -49,9 +57,14 @@
       <button type="button" data-faction="other">其他 <b>—</b></button>
     </div>
     <div class="filters">
-      <div class="search-picker" id="search-picker">
-        <input type="text" id="search" placeholder="搜索名称 / 别名 / 人物 / 地点" aria-label="搜索点位" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <button type="button" class="person-clear" id="search-clear" aria-label="清除搜索" title="清除搜索" hidden>×</button>
+      <div class="filter-top">
+        <div class="search-picker" id="search-picker">
+          <input type="text" id="search" placeholder="搜索名称 / 别名 / 人物 / 地点" aria-label="搜索点位" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" class="person-clear" id="search-clear" aria-label="清除搜索" title="清除搜索" hidden>×</button>
+        </div>
+        <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-label="展开高级筛选" aria-controls="province-picker category-picker storylines sheet-legend">
+          <span>筛选</span><span class="filter-count" id="filter-count" hidden>0</span>
+        </button>
       </div>
       <div class="tier-filter" id="tier-filter" role="group" aria-label="按分级筛选">
         <button type="button" data-tier="all" class="active" aria-pressed="true">全部</button>
@@ -80,6 +93,10 @@
           <div class="people-menu" id="category-list" role="listbox" aria-label="类别列表" hidden></div>
         </div>
       </div>
+      <details class="sheet-legend" id="sheet-legend">
+        <summary>图例说明</summary>
+        <div class="sheet-legend-body" id="sheet-legend-body"></div>
+      </details>
     </div>
     <section class="storylines" id="storylines" aria-label="人物线">
       <div class="storylines-head">
@@ -136,43 +153,39 @@
     </div>
     <div id="loading">正在加载点位数据…</div>
 
-    <section class="timeline" id="timeline" aria-labelledby="timeline-title">
+    <section class="timeline" id="timeline" aria-label="时间线">
       <div class="timeline-panel" id="timeline-panel">
         <div class="timeline-panel-head">
-          <h2 class="timeline-title" id="timeline-title">时间轴</h2>
-          <output class="timeline-year" id="year-label" for="year-slider">全部年代</output>
+          <h2 class="timeline-title" id="timeline-title">时间线</h2>
+          <div class="timeline-tabs" role="tablist" aria-label="时间线视图">
+            <button type="button" class="timeline-tab active" id="tab-timeline" role="tab" aria-selected="true" aria-controls="timeline-tab-panel">时间轴</button>
+            <button type="button" class="timeline-tab" id="tab-events" role="tab" aria-selected="false" aria-controls="events-panel">事件线 <span class="timeline-tab-count" id="events-line-count">0</span></button>
+          </div>
           <span class="timeline-head-actions">
             <button type="button" class="timeline-reset" id="year-reset" hidden>清除年份</button>
-            <button type="button" class="timeline-close" id="timeline-close" aria-label="收起时间轴面板" title="收起">×</button>
-          </span>
-        </div>
-        <div class="timeline-tracks">
-          <input type="range" id="year-slider" min="184" max="280" step="1" value="184" aria-label="拖动选择公元年份">
-          <div class="timeline-ticks" id="timeline-ticks" role="group" aria-label="事件刻度（点击跳转到该年）"></div>
-          <div class="timeline-range" aria-hidden="true"><span>184 黄巾</span><span>280 吴亡</span></div>
-        </div>
-        <div class="timeline-events" id="timeline-events" hidden></div>
-      </div>
-      <div class="events-panel" id="events-panel">
-        <div class="timeline-panel-head">
-          <h2 class="timeline-title" id="events-panel-title">事件线</h2>
-          <output class="events-panel-count">按年顺序 · 共 <span id="events-line-count">0</span> 条</output>
-          <span class="timeline-head-actions">
             <button type="button" class="timeline-reset" id="event-reset" hidden>清除事件</button>
-            <button type="button" class="timeline-close" id="events-panel-close" aria-label="收起事件线面板" title="收起">×</button>
+            <button type="button" class="timeline-close" id="timeline-close" aria-label="收起时间线面板" title="收起">×</button>
           </span>
         </div>
-        <div class="events-line-list" id="events-line-list"></div>
+        <div class="timeline-tab-panel" id="timeline-tab-panel" role="tabpanel" aria-labelledby="tab-timeline">
+          <div class="timeline-year-row">
+            <output class="timeline-year" id="year-label" for="year-slider">全部年代</output>
+          </div>
+          <div class="timeline-tracks">
+            <input type="range" id="year-slider" min="184" max="280" step="1" value="184" aria-label="拖动选择公元年份">
+            <div class="timeline-ticks" id="timeline-ticks" role="group" aria-label="事件刻度（点击跳转到该年）"></div>
+            <div class="timeline-range" aria-hidden="true"><span>184 黄巾</span><span>280 吴亡</span></div>
+          </div>
+          <div class="timeline-events" id="timeline-events" hidden></div>
+        </div>
+        <div class="timeline-tab-panel events-tab-panel" id="events-panel" role="tabpanel" aria-labelledby="tab-events" hidden>
+          <div class="events-line-list" id="events-line-list"></div>
+        </div>
       </div>
       <div class="timeline-bar">
-        <button type="button" class="timeline-capsule capsule-events" id="events-capsule" aria-expanded="false" aria-controls="events-panel">
-          <span class="capsule-label">事件线</span>
-          <span class="capsule-value" id="events-capsule-value">— 条</span>
-          <span class="capsule-chevron" aria-hidden="true">▾</span>
-        </button>
         <button type="button" class="timeline-capsule" id="timeline-toggle" aria-expanded="false" aria-controls="timeline-panel">
-          <span class="capsule-label">时间轴</span>
-          <span class="capsule-value" id="capsule-value">全部年代</span>
+          <span class="capsule-label">时间线</span>
+          <span class="capsule-value" id="capsule-value">全部年代 · —</span>
           <span class="capsule-chevron" aria-hidden="true">▾</span>
         </button>
       </div>
@@ -184,8 +197,13 @@
   </button>
 </div>
 
+<div class="mobile-card" id="mobile-card" role="dialog" aria-label="点位详情" hidden>
+  <button type="button" class="mobile-card-close" id="mobile-card-close" aria-label="关闭详情" title="关闭">×</button>
+  <div class="mobile-card-body" id="mobile-card-body"></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg==" crossorigin="anonymous"></script>
-<script src="app.js?v=20261222k"></script>
+<script src="app.js?v=20261223m"></script>
 </body>
 </html>

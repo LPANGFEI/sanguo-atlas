@@ -261,12 +261,19 @@ async function handleCopyLink(btn) {
 const allFeatures = [];   // { feature, layer, themeLayer }
 const itemById = new Map();
 const markers = L.layerGroup().addTo(map);
+const siteClusters = L.layerGroup();
 const themeMarkers = L.layerGroup();
 let themeMode = false;
 let factionFilter = "all";
 let tierFilter = "all";
 let popupOpen = false;
+let popupSiteId = null;
+let popupLatLng = null;
+let pendingUnboundSiteId = null;
+let popupCloseIntent = null;
+let sheetBeforePopup = null;
 let themeRenderPending = false;
+let siteRenderPending = false;
 let timelineYear = null;
 let activeEventId = null;
 let eventsData = [];
@@ -277,12 +284,18 @@ const eventIdByAlias = new Map();
 let activePerson = null;
 let activePersonSites = null;
 
+function siteClusterActive() {
+  return narrowLayout() && map.getZoom() <= 6;
+}
+
 function renderMarkers() {
   markers.clearLayers();
+  siteClusters.clearLayers();
   themeMarkers.clearLayers();
 
   if (themeMode) {
     if (map.hasLayer(markers)) map.removeLayer(markers);
+    if (map.hasLayer(siteClusters)) map.removeLayer(siteClusters);
     if (!map.hasLayer(themeMarkers)) themeMarkers.addTo(map);
     renderThemeMarkers();
     return;
@@ -290,10 +303,102 @@ function renderMarkers() {
 
   if (map.hasLayer(themeMarkers)) map.removeLayer(themeMarkers);
   if (!map.hasLayer(markers)) markers.addTo(map);
-  allFeatures.forEach(({ feature, layer }) => {
-    if (layer._visible) markers.addLayer(layer);
-  });
+  if (siteClusterActive()) {
+    if (!map.hasLayer(siteClusters)) siteClusters.addTo(map);
+    renderSiteClusters();
+  } else {
+    if (map.hasLayer(siteClusters)) map.removeLayer(siteClusters);
+    allFeatures.forEach(({ layer }) => {
+      if (layer._visible) markers.addLayer(layer);
+    });
+  }
   applyActivePin();
+}
+
+function renderSiteClusters() {
+  siteClusters.clearLayers();
+  const visible = allFeatures.filter((item) => item.layer._visible);
+  const zoom = map.getZoom();
+  const threshold = zoom <= 5 ? 34 : zoom <= 6 ? 26 : 0;
+  const clusters = [];
+
+  visible.forEach((item) => {
+    const p = item.feature.properties;
+    const pt = map.latLngToContainerPoint([p.lat, p.lng]);
+    let cluster = clusters.find((c) => c.pt.distanceTo(pt) <= threshold);
+    if (!cluster) {
+      cluster = { pt: pt.clone(), count: 0, items: [], latlngs: [] };
+      clusters.push(cluster);
+    }
+    cluster.count += 1;
+    cluster.items.push(item);
+    cluster.latlngs.push([p.lat, p.lng]);
+    cluster.pt = L.point(
+      cluster.pt.x + (pt.x - cluster.pt.x) / cluster.count,
+      cluster.pt.y + (pt.y - cluster.pt.y) / cluster.count
+    );
+  });
+
+  clusters.forEach((c) => {
+    if (c.items.length === 1) {
+      markers.addLayer(c.items[0].layer);
+      return;
+    }
+    const center = L.latLng(
+      c.latlngs.reduce((sum, ll) => sum + ll[0], 0) / c.latlngs.length,
+      c.latlngs.reduce((sum, ll) => sum + ll[1], 0) / c.latlngs.length
+    );
+    const hasCore = c.items.some((it) => Number(it.feature.properties.tier) === 1);
+    const marker = L.marker(center, {
+      icon: siteClusterIcon(c.items.length, hasCore),
+      zIndexOffset: 800,
+      title: `${c.items.length} 个点位`,
+      alt: `${c.items.length} 个点位`,
+      keyboard: true,
+    }).bindPopup(siteClusterPopupHtml(c.items), SITE_POPUP_OPTS);
+    marker._siteClusterItems = c.items;
+    siteClusters.addLayer(marker);
+  });
+}
+
+function siteClusterIcon(count, hasCore) {
+  return L.divIcon({
+    className: "site-cluster-icon",
+    html: `<div class="site-cluster${hasCore ? " has-core" : ""}"><span class="cluster-count">${count}</span><span class="cluster-unit">处</span></div>`,
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+  });
+}
+
+function siteClusterPopupHtml(items) {
+  const rows = [...items]
+    .sort((a, b) => (Number(a.feature.properties.tier) || 2) - (Number(b.feature.properties.tier) || 2)
+      || String(a.feature.properties.name).localeCompare(String(b.feature.properties.name), "zh"))
+    .map(({ feature }) => {
+      const p = feature.properties;
+      const tier = Number(p.tier) || 2;
+      const sub = p.category || "";
+      return `<li><button type="button" class="cluster-item" data-id="${esc(p.id)}">
+        <span class="dot t${tier}"></span>
+        <span class="cluster-item-name">${esc(p.name)}</span>
+        <span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>
+        ${sub ? `<span class="cluster-item-sub">${esc(sub)}</span>` : ""}
+      </button></li>`;
+    }).join("");
+  return `<div class="popup cluster-popup">
+    <h3>此处 ${items.length} 个点位</h3>
+    <div class="cluster-hint">点击查看点位详情</div>
+    <ul class="cluster-list">${rows}</ul>
+  </div>`;
+}
+
+function scheduleSiteRender() {
+  if (siteRenderPending) return;
+  siteRenderPending = true;
+  setTimeout(() => {
+    siteRenderPending = false;
+    if (!themeMode && !popupOpen) renderMarkers();
+  }, 0);
 }
 
 // 重绘统一延后一拍：popupclose 回调里同步 clearLayers 会让 Leaflet 在标记半移除状态下报错
@@ -390,13 +495,19 @@ function clusterIcon(items) {
 }
 
 function applyActivePin() {
-  document.querySelectorAll(".tomb-pin.active, .site-pin.active").forEach((el) => el.classList.remove("active"));
+  document.querySelectorAll(".tomb-pin.active, .site-pin.active, .site-cluster.active").forEach((el) => el.classList.remove("active"));
   if (!activeId) return;
   const item = itemById.get(activeId);
   const themeEl = item?.themeLayer?.getElement()?.querySelector(".tomb-pin");
   if (themeEl) themeEl.classList.add("active");
   const siteEl = item?.layer?.getElement()?.querySelector(".site-pin");
   if (siteEl) siteEl.classList.add("active");
+  siteClusters.eachLayer((layer) => {
+    if (layer._siteClusterItems?.some((it) => it.feature.properties.id === activeId)) {
+      const el = layer.getElement()?.querySelector(".site-cluster");
+      if (el) el.classList.add("active");
+    }
+  });
 }
 
 function clearMapHover() {
@@ -483,6 +594,7 @@ const factionEl = document.getElementById("faction-filter");
 const themeMetaEl = document.getElementById("theme-meta");
 const viewLinks = [...document.querySelectorAll(".view-switch a")];
 let activeId = null;
+let filterCounts = { shown: 0, total: 0 };
 
 function yearVisible(p) {
   if (timelineYear === null) return true;
@@ -531,6 +643,7 @@ function applyFilter() {
   const filters = currentFilters();
   searchClearEl.hidden = !searchEl.value;
   listResetEl.hidden = !hasActiveFilters();
+  document.body.classList.toggle("has-active-filters", hasActiveFilters());
   clearMapHover();
   let shown = 0;
   let scopeTotal = 0;
@@ -542,6 +655,7 @@ function applyFilter() {
     if ((!themeMode || item.isTomb) && (!province || p.province === province)
       && (!activePerson || activePersonSites.has(p.id))) scopeTotal++;
   });
+  filterCounts = { shown, total: scopeTotal };
   renderMarkers();
   renderList(filters);
   const yearPrefix = timelineYear !== null ? `公元 ${timelineYear} 年 · ` : "";
@@ -555,6 +669,8 @@ function applyFilter() {
     renderThemeMeta(stats);
     updateStats(stats);
   }
+  updateFilterBadge();
+  updateSheetLabel();
 }
 
 function listItemHtml({ feature }) {
@@ -648,14 +764,40 @@ function setActiveList(id) {
     if (on) target = li;
   });
   syncListTabStop();
+  updateSheetLabel();
   if (target) target.scrollIntoView({ block: "nearest" });
+  if (narrowLayout()) sidebarEl.scrollTop = 0;
 }
 
 // 弹窗打开后把「弹窗 + 点位」整体居中：按弹窗实际外框与视口中心的偏移平移地图
 function centerMapForPopup({ animate = false, duration = 0.25 } = {}) {
+  const mr = map.getContainer().getBoundingClientRect();
+  if (narrowLayout()) {
+    let ll = popupLatLng;
+    if (!ll && popupSiteId) {
+      const item = itemById.get(popupSiteId);
+      if (item) ll = L.latLng(item.feature.properties.lat, item.feature.properties.lng);
+    }
+    if (!ll) return;
+    const cardEl = document.getElementById("mobile-card");
+    const cardH = cardEl && !cardEl.hidden ? cardEl.getBoundingClientRect().height : 0;
+    const sheetH = sidebarEl ? sidebarEl.getBoundingClientRect().height : 0;
+    const topInset = Math.max(0, Math.min(mr.height, topbarEl.getBoundingClientRect().bottom - mr.top));
+    const bottomLimit = mr.height - sheetH - cardH;
+    const pt = map.latLngToContainerPoint(ll);
+    const desiredX = mr.width / 2;
+    const desiredY = topInset + Math.max(30, bottomLimit - topInset) / 2;
+    const dx = pt.x - desiredX;
+    const dy = pt.y - desiredY;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    const zoom = map.getZoom();
+    const cw = map.project(map.getCenter(), zoom);
+    const next = map.unproject(L.point(cw.x + dx, cw.y + dy), zoom);
+    map.panTo(next, { animate, duration });
+    return;
+  }
   const popupEl = map.getContainer().querySelector(".leaflet-popup");
   if (!popupEl) return;
-  const mr = map.getContainer().getBoundingClientRect();
   const pr = popupEl.getBoundingClientRect();
   const dx = (mr.left + mr.right) / 2 - (pr.left + pr.right) / 2;
   const dy = (mr.top + mr.bottom) / 2 - (pr.top + pr.bottom) / 2;
@@ -684,6 +826,7 @@ function focusOn(item) {
   const targetZoom = themeMode ? Math.max(map.getZoom(), 12) : Math.max(map.getZoom(), 8);
   flyOrJump([p.lat, p.lng], targetZoom, () => {
     if (themeMode) renderThemeMarkers();
+    else if (narrowLayout()) renderMarkers();
     const layer = themeMode ? item.themeLayer : item.layer;
     if (layer) layer.openPopup();
     applyActivePin();
@@ -701,7 +844,12 @@ listEl.addEventListener("click", (e) => {
   if (!item) return;
   setActiveList(li.dataset.id);
   applyActivePin();
-  focusOn(item);
+  if (narrowLayout() && sheetState !== "peek") {
+    if (!sheetBeforePopup) sheetBeforePopup = sheetState;
+    setSheetState("peek", { after: () => focusOn(item) });
+  } else {
+    focusOn(item);
+  }
 });
 
 listEl.addEventListener("keydown", (e) => {
@@ -741,19 +889,66 @@ listResetEl.addEventListener("click", () => resetAllFilters());
 
 map.on("popupopen", (e) => {
   popupOpen = true;
-  if (activePanel) setActivePanel(null);
-  const item = allFeatures.find((it) => it.layer.getPopup() === e.popup || it.themeLayer?.getPopup() === e.popup);
+  if (timelineOpen) setTimelineOpen(false);
+  const closeBtn = e.popup.getElement()?.querySelector(".leaflet-popup-close-button");
+  if (closeBtn) {
+    closeBtn.setAttribute("aria-label", "关闭详情");
+    closeBtn.setAttribute("title", "关闭");
+  }
+  const popupNode = e.popup.getElement()?.querySelector(".popup");
+  const isCluster = !!popupNode?.classList.contains("cluster-popup");
+  if (narrowLayout() && popupNode) showMobileCard(popupNode);
+  const forcedId = pendingUnboundSiteId;
+  pendingUnboundSiteId = null;
+  const item = allFeatures.find((it) => it.layer.getPopup() === e.popup || it.themeLayer?.getPopup() === e.popup)
+    || (forcedId ? itemById.get(forcedId) : null);
+  popupSiteId = item ? item.feature.properties.id : (isCluster ? null : (activeId || null));
+  const ll = typeof e.popup.getLatLng === "function" ? e.popup.getLatLng() : null;
+  popupLatLng = ll && typeof ll.lat === "number" && typeof ll.lng === "number" ? ll : null;
   if (item) {
     setActiveList(item.feature.properties.id);
     applyActivePin();
-    const p = item.feature.properties;
-    centerMapForPopup({ animate: canAnimate() });
+    if (narrowLayout() && sheetState !== "peek") {
+      if (!sheetBeforePopup) sheetBeforePopup = sheetState;
+      setSheetState("peek");
+    } else {
+      centerMapForPopup({ animate: canAnimate() });
+    }
+  } else if (narrowLayout()) {
+    if (sheetState !== "peek") {
+      if (!sheetBeforePopup) sheetBeforePopup = sheetState;
+      setSheetState("peek");
+    } else {
+      syncMobileCardHeight();
+      centerMapForPopup({ animate: canAnimate() });
+    }
   }
 });
 
 map.on("popupclose", () => {
   popupOpen = false;
+  popupSiteId = null;
+  popupLatLng = null;
+  hideMobileCard();
+  const intent = popupCloseIntent;
+  popupCloseIntent = null;
+  const restoreTo = intent === "restore" && narrowLayout() && !filtersOpen ? sheetBeforePopup : null;
+  sheetBeforePopup = null;
+  if (activeId) {
+    setActiveList(null);
+    applyActivePin();
+  }
   if (themeMode) scheduleThemeRender();
+  else if (narrowLayout()) scheduleSiteRender();
+  if (restoreTo && restoreTo !== "peek" && restoreTo !== sheetState) {
+    setTimeout(() => {
+      if (!popupOpen) setSheetState(restoreTo);
+    }, 0);
+  }
+});
+
+map.on("dragstart zoomstart", () => {
+  if (narrowLayout() && popupOpen) map.closePopup();
 });
 
 // 写地址栏参数（null / "" 删除）：保留 history.state（?site= 手动选中标记靠它跨刷新区分，见启动段）
@@ -824,8 +1019,13 @@ factionEl.addEventListener("click", (e) => {
 });
 
 map.on("zoomend moveend", scheduleThemeRender);
-
-map.on("resize", scheduleThemeRender);
+map.on("zoomend", () => {
+  if (!themeMode && narrowLayout()) scheduleSiteRender();
+});
+map.on("resize", () => {
+  scheduleThemeRender();
+  if (!themeMode && narrowLayout()) scheduleSiteRender();
+});
 
 function tombStats() {
   const province = provinceEl.value;
@@ -895,10 +1095,27 @@ function fitToVisible({ maxZoom = 7 } = {}) {
   const visible = allFeatures.filter((it) => it.layer._visible);
   if (!visible.length) return;
   const bounds = L.latLngBounds(visible.map((it) => [it.feature.properties.lat, it.feature.properties.lng]));
-  if (bounds.isValid()) {
-    map.invalidateSize();
-    map.fitBounds(bounds, { padding: themeMode ? [36, 36] : [24, 24], maxZoom, animate: canAnimate(), duration: 0.5 });
+  if (!bounds.isValid()) return;
+  map.invalidateSize();
+  const narrow = narrowLayout();
+  const topH = narrow ? Math.round(topbarEl.getBoundingClientRect().height) : 0;
+  const sheetH = narrow ? Math.round(sidebarEl.getBoundingClientRect().height) : 0;
+  if (narrow && map.getContainer().clientHeight - topH - sheetH < 240) {
+    pendingMobileFit = true;
+    pendingFitZoom = maxZoom;
+    return;
   }
+  const pad = themeMode ? 36 : 24;
+  const opts = narrow
+    ? {
+        paddingTopLeft: [16, 16 + topH],
+        paddingBottomRight: [16, 56 + sheetH],
+        maxZoom,
+        animate: canAnimate(),
+        duration: 0.5,
+      }
+    : { padding: [pad, pad], maxZoom, animate: canAnimate(), duration: 0.5 };
+  map.fitBounds(bounds, opts);
 }
 
 function setThemeMode(on, { fit = true } = {}) {
@@ -927,6 +1144,7 @@ function setThemeMode(on, { fit = true } = {}) {
     : "搜索名称 / 别名 / 人物 / 地点";
   updateFactionChips();
   applyFilter();
+  syncSheetLegend();
   if (fit) fitToVisible();
   if (!on) updateStats();
   document.title = on ? "三国名人墓 · 三国遗迹舆图" : "三国遗迹舆图 · sanguo-atlas";
@@ -1027,9 +1245,340 @@ sidebarToggleEl.addEventListener("click", () => {
     sidebarResizerEl.setAttribute("aria-valuenow", String(SIDEBAR_DEFAULT));
   }
   try {
-    if (localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1") setSidebarCollapsed(true, { persist: false });
+    if (!narrowLayout() && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1") setSidebarCollapsed(true, { persist: false });
   } catch {}
 })();
+
+// ---------- 移动端底部抽屉（bottom sheet）与筛选抽屉 ----------
+const sheetHandleEl = document.getElementById("sheet-handle");
+const sheetLabelEl = document.getElementById("sheet-label");
+const filterToggleEl = document.getElementById("filter-toggle");
+const filterCountEl = document.getElementById("filter-count");
+const sheetLegendBodyEl = document.getElementById("sheet-legend-body");
+let sheetState = "peek";
+let filtersOpen = false;
+let pendingMobileFit = false;
+let pendingFitZoom = 7;
+let sheetQueue = [];
+let sheetTimer = 0;
+let sheetDrag = null;
+let sheetSuppressClick = false;
+const mobileCardEl = document.getElementById("mobile-card");
+const mobileCardBodyEl = document.getElementById("mobile-card-body");
+const mobileCardCloseEl = document.getElementById("mobile-card-close");
+let markerNarrow = narrowLayout();
+
+function syncMobileCardHeight() {
+  if (!mobileCardEl || mobileCardEl.hidden) return;
+  const h = Math.round(mobileCardEl.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty("--card-h", `${h}px`);
+}
+
+function showMobileCard(node) {
+  if (!mobileCardEl || !mobileCardBodyEl) return;
+  mobileCardBodyEl.innerHTML = node.outerHTML;
+  mobileCardEl.hidden = false;
+  document.body.classList.add("mobile-card-open");
+  mobileCardBodyEl.scrollTop = 0;
+  syncMobileCardHeight();
+  mobileCardBodyEl.querySelectorAll("img").forEach((img) => {
+    if (img.complete) return;
+    img.addEventListener("load", () => {
+      syncMobileCardHeight();
+      centerMapForPopup({ animate: canAnimate() });
+    }, { once: true });
+  });
+  if (!mobileCardEl.contains(document.activeElement)) mobileCardCloseEl.focus({ preventScroll: true });
+}
+
+function hideMobileCard() {
+  if (!mobileCardEl || mobileCardEl.hidden) return;
+  const hadFocus = mobileCardEl.contains(document.activeElement);
+  mobileCardEl.hidden = true;
+  mobileCardBodyEl.innerHTML = "";
+  document.body.classList.remove("mobile-card-open");
+  document.documentElement.style.removeProperty("--card-h");
+  if (hadFocus && narrowLayout()) sheetHandleEl.focus({ preventScroll: true });
+}
+
+mobileCardCloseEl.addEventListener("click", () => {
+  if (popupOpen) {
+    popupCloseIntent = "restore";
+    map.closePopup();
+  } else hideMobileCard();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !popupOpen || !mobileCardEl || mobileCardEl.hidden) return;
+  if (e.target.closest && e.target.closest("input, textarea, select")) return;
+  popupCloseIntent = "restore";
+  map.closePopup();
+});
+if (window.ResizeObserver) new ResizeObserver(() => syncMobileCardHeight()).observe(mobileCardEl);
+
+function safeBottomInset() {
+  let probe = document.getElementById("safe-probe");
+  if (!probe) {
+    probe = document.createElement("div");
+    probe.id = "safe-probe";
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+  }
+  return parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+}
+
+function sheetDetents() {
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const topH = topbarEl.getBoundingClientRect().height || 52;
+  const peekBase = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-peek")) || 46;
+  const peek = Math.round(peekBase + safeBottomInset());
+  const half = Math.max(peek + 120, Math.round(vh * 0.45));
+  const full = Math.max(half + 80, Math.round(vh - topH));
+  return { peek: Math.min(peek, full), half: Math.min(half, full), full };
+}
+
+function syncKeyboardInset() {
+  const vv = window.visualViewport;
+  const active = document.activeElement;
+  const editing = !!(active && active.matches && active.matches("input, textarea, select"));
+  if (!narrowLayout() || !vv || (vv.scale && vv.scale > 1.05) || !editing) {
+    document.documentElement.style.removeProperty("--kb-h");
+    return;
+  }
+  const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  if (kb > 24) document.documentElement.style.setProperty("--kb-h", `${kb}px`);
+  else document.documentElement.style.removeProperty("--kb-h");
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncKeyboardInset);
+  window.visualViewport.addEventListener("scroll", syncKeyboardInset);
+}
+document.addEventListener("focusin", syncKeyboardInset);
+document.addEventListener("focusout", () => setTimeout(syncKeyboardInset, 60));
+
+function applySheetHeight(h) {
+  document.documentElement.style.setProperty("--sheet-h", `${Math.round(h)}px`);
+}
+
+function syncFiltersUi() {
+  document.body.classList.toggle("filters-open", filtersOpen);
+  filterToggleEl.setAttribute("aria-expanded", filtersOpen ? "true" : "false");
+  filterToggleEl.setAttribute("aria-label", filtersOpen ? "收起高级筛选" : "展开高级筛选");
+}
+
+function setFiltersOpen(open) {
+  if (filtersOpen === open) return;
+  filtersOpen = open;
+  syncFiltersUi();
+  if (!narrowLayout()) return;
+  if (open) {
+    setSheetState("full");
+  } else if (sheetState === "full") {
+    setSheetState("half");
+  }
+}
+
+function updateFilterBadge() {
+  if (!filterCountEl) return;
+  const n = [
+    tierFilter !== "all",
+    provinceEl.value,
+    categoryEl.value,
+    activePerson,
+    themeMode && factionFilter !== "all",
+  ].filter(Boolean).length;
+  filterCountEl.hidden = n === 0;
+  filterCountEl.textContent = String(n);
+}
+
+function syncSheetLegend() {
+  if (!sheetLegendBodyEl) return;
+  const src = document.getElementById(themeMode ? "theme-legend-body" : "legend-body");
+  sheetLegendBodyEl.innerHTML = src ? src.innerHTML : "";
+}
+
+function updateSheetLabel() {
+  if (!sheetLabelEl) return;
+  const base = themeMode ? "名人墓" : "点位";
+  let text = themeMode ? "名人墓列表" : "点位列表";
+  if (filterCounts.total > 0 || filterCounts.shown > 0) {
+    text = filterCounts.shown === filterCounts.total
+      ? `${base} · ${filterCounts.shown}`
+      : `${base} · ${filterCounts.shown}/${filterCounts.total}`;
+  }
+  if (activeId && itemById.has(activeId)) text = itemById.get(activeId).feature.properties.name;
+  if (sheetLabelEl.textContent !== text) sheetLabelEl.textContent = text;
+}
+
+function flushSheetQueue() {
+  clearTimeout(sheetTimer);
+  sheetTimer = 0;
+  map.invalidateSize();
+  if (pendingMobileFit && narrowLayout()) {
+    const visibleH = map.getContainer().clientHeight - topbarEl.getBoundingClientRect().height - sidebarEl.getBoundingClientRect().height;
+    if (visibleH >= 240) {
+      pendingMobileFit = false;
+      fitToVisible({ maxZoom: pendingFitZoom });
+    }
+  }
+  if (popupOpen) centerMapForPopup({ animate: canAnimate() });
+  const fns = sheetQueue.splice(0);
+  fns.forEach((fn) => fn());
+}
+
+function queueAfterSheet(fn) {
+  if (typeof fn === "function") sheetQueue.push(fn);
+  if (reducedMotion.matches) {
+    flushSheetQueue();
+    return;
+  }
+  if (!sheetTimer) sheetTimer = setTimeout(flushSheetQueue, 340);
+}
+
+function setSheetState(state, { after = null } = {}) {
+  if (!["peek", "half", "full"].includes(state)) state = "half";
+  if (state !== "full" && filtersOpen) {
+    filtersOpen = false;
+    syncFiltersUi();
+  }
+  if (!narrowLayout()) return;
+  if (state !== "peek" && popupOpen && mobileCardEl && !mobileCardEl.hidden) {
+    popupCloseIntent = null;
+    map.closePopup();
+  }
+  sheetState = state;
+  document.body.dataset.sheet = state;
+  applySheetHeight(sheetDetents()[state]);
+  sheetHandleEl.setAttribute("aria-expanded", state === "peek" ? "false" : "true");
+  const label = state === "peek" ? "展开列表" : state === "full" ? "收起列表到半屏" : "收起列表";
+  sheetHandleEl.setAttribute("aria-label", label);
+  sheetHandleEl.title = label;
+  queueAfterSheet(after);
+}
+
+sheetHandleEl.addEventListener("click", () => {
+  if (sheetSuppressClick) {
+    sheetSuppressClick = false;
+    return;
+  }
+  if (!narrowLayout()) return;
+  if (sheetState === "peek") setSheetState("half");
+  else if (sheetState === "full") setSheetState("half");
+  else setSheetState("peek");
+});
+
+sheetHandleEl.addEventListener("pointerdown", (e) => {
+  if (!narrowLayout() || e.button > 0) return;
+  sheetSuppressClick = false;
+  const d = sheetDetents();
+  sheetDrag = { id: e.pointerId, startY: e.clientY, startH: sidebarEl.getBoundingClientRect().height, moved: false, d, raf: 0 };
+  document.body.classList.add("sheet-dragging");
+  try { sheetHandleEl.setPointerCapture(e.pointerId); } catch {}
+});
+sheetHandleEl.addEventListener("pointermove", (e) => {
+  if (!sheetDrag || e.pointerId !== sheetDrag.id) return;
+  const dy = sheetDrag.startY - e.clientY;
+  if (Math.abs(dy) > 6) sheetDrag.moved = true;
+  if (!sheetDrag.moved) return;
+  const h = Math.max(sheetDrag.d.peek, Math.min(sheetDrag.d.full, sheetDrag.startH + dy));
+  applySheetHeight(h);
+  if (!sheetDrag.raf) {
+    sheetDrag.raf = requestAnimationFrame(() => {
+      if (!sheetDrag) return;
+      sheetDrag.raf = 0;
+      map.invalidateSize();
+    });
+  }
+});
+function endSheetDrag(e) {
+  if (!sheetDrag || (e && e.pointerId !== sheetDrag.id)) return;
+  const drag = sheetDrag;
+  sheetDrag = null;
+  if (drag.raf) cancelAnimationFrame(drag.raf);
+  document.body.classList.remove("sheet-dragging");
+  try { sheetHandleEl.releasePointerCapture(drag.id); } catch {}
+  if (!drag.moved) return;
+  if (e && e.type === "pointerup") {
+    sheetSuppressClick = true;
+    // 兜底：拖拽后若浏览器没有派发 click，避免残留标记吞掉下一次把手点击
+    setTimeout(() => { sheetSuppressClick = false; }, 350);
+  }
+  const cur = sidebarEl.getBoundingClientRect().height;
+  let best = "half";
+  let bestDist = Infinity;
+  for (const k of ["peek", "half", "full"]) {
+    const dist = Math.abs(cur - drag.d[k]);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = k;
+    }
+  }
+  setSheetState(best);
+}
+sheetHandleEl.addEventListener("pointerup", endSheetDrag);
+sheetHandleEl.addEventListener("pointercancel", endSheetDrag);
+
+filterToggleEl.addEventListener("click", () => setFiltersOpen(!filtersOpen));
+
+function initMobileSheet() {
+  syncFiltersUi();
+  syncSheetLegend();
+  updateFilterBadge();
+  syncKeyboardInset();
+  if (narrowLayout()) {
+    document.body.dataset.sheet = "peek";
+    applySheetHeight(sheetDetents().peek);
+    setSheetState("peek");
+  } else {
+    document.body.removeAttribute("data-sheet");
+  }
+}
+
+window.addEventListener("resize", () => {
+  const nowNarrow = narrowLayout();
+  if (nowNarrow !== markerNarrow) {
+    markerNarrow = nowNarrow;
+    scheduleSiteRender();
+    if (nowNarrow && popupOpen) {
+      const node = map.getContainer().querySelector(".leaflet-popup .popup");
+      if (node) showMobileCard(node);
+      queueAfterSheet(() => centerMapForPopup({ animate: false }));
+    } else if (!nowNarrow) {
+      hideMobileCard();
+    }
+  }
+  if (!nowNarrow) {
+    if (filtersOpen) {
+      filtersOpen = false;
+      syncFiltersUi();
+    }
+    sheetState = "peek";
+    document.body.removeAttribute("data-sheet");
+    syncKeyboardInset();
+    return;
+  }
+  syncKeyboardInset();
+  if (sheetDrag) return;
+  if (!document.body.dataset.sheet) {
+    setSheetState(filtersOpen ? "full" : sheetState);
+    return;
+  }
+  applySheetHeight(sheetDetents()[filtersOpen ? "full" : sheetState]);
+  queueAfterSheet(null);
+});
+window.addEventListener("orientationchange", () => {
+  if (!narrowLayout()) return;
+  applySheetHeight(sheetDetents()[filtersOpen ? "full" : sheetState]);
+  queueAfterSheet(null);
+});
+if (window.ResizeObserver) {
+  new ResizeObserver(() => {
+    if (!narrowLayout() || sheetDrag || !document.body.dataset.sheet) return;
+    applySheetHeight(sheetDetents()[filtersOpen ? "full" : sheetState]);
+  }).observe(topbarEl);
+}
+
+initMobileSheet();
 
 // ---------- 右下角图例收起 / 展开 ----------
 const LEGEND_COLLAPSED_KEY = "sanguo-atlas:legend-collapsed";
@@ -1200,7 +1749,7 @@ const categoryPicker = setupPicker({
   emptyText: "无匹配类别",
 });
 
-// ---------- 时间轴 ----------
+// ---------- 时间线（时间轴 / 事件线统一面板） ----------
 const timelineEl = document.getElementById("timeline");
 const sliderEl = document.getElementById("year-slider");
 const yearLabelEl = document.getElementById("year-label");
@@ -1209,29 +1758,67 @@ const ticksEl = document.getElementById("timeline-ticks");
 const timelineEventsEl = document.getElementById("timeline-events");
 const timelineToggleEl = document.getElementById("timeline-toggle");
 const timelineCloseEl = document.getElementById("timeline-close");
-const eventsCapsuleEl = document.getElementById("events-capsule");
-const eventsCapsuleValueEl = document.getElementById("events-capsule-value");
+const timelineTabEl = document.getElementById("tab-timeline");
+const eventsTabEl = document.getElementById("tab-events");
+const timelineTabPanelEl = document.getElementById("timeline-tab-panel");
+const eventsPanelEl = document.getElementById("events-panel");
 const eventResetEl = document.getElementById("event-reset");
-const eventsPanelCloseEl = document.getElementById("events-panel-close");
 const capsuleValueEl = document.getElementById("capsule-value");
-let activePanel = null; // "timeline" | "events" | null：底部同一时刻只开一块面板
+let timelineOpen = false;
+let timelineTab = "timeline"; // "timeline" | "events"
+let legendAutoCollapsed = false;
 
-function setActivePanel(panel) {
-  activePanel = panel;
-  timelineEl.classList.toggle("open", panel === "timeline");
-  timelineEl.classList.toggle("events-open", panel === "events");
-  timelineToggleEl.setAttribute("aria-expanded", panel === "timeline" ? "true" : "false");
-  eventsCapsuleEl.setAttribute("aria-expanded", panel === "events" ? "true" : "false");
-  if (panel && popupOpen) map.closePopup();
-  if (panel === "events") {
+function setLegendForTimeline(open) {
+  if (narrowLayout() || !legendEls.length) return;
+  if (open) {
+    if (!legendAutoCollapsed && !legendEls.some((el) => el.classList.contains("collapsed"))) {
+      setLegendCollapsed(true, { persist: false });
+      legendAutoCollapsed = true;
+    }
+  } else if (legendAutoCollapsed) {
+    if (legendEls.some((el) => el.classList.contains("collapsed"))) setLegendCollapsed(false, { persist: false });
+    legendAutoCollapsed = false;
+  }
+}
+
+function setTimelineTab(tab) {
+  timelineTab = tab === "events" ? "events" : "timeline";
+  const events = timelineTab === "events";
+  timelineEl.classList.toggle("events-tab", events);
+  timelineTabEl.classList.toggle("active", !events);
+  eventsTabEl.classList.toggle("active", events);
+  timelineTabEl.setAttribute("aria-selected", events ? "false" : "true");
+  eventsTabEl.setAttribute("aria-selected", events ? "true" : "false");
+  timelineTabPanelEl.hidden = events;
+  eventsPanelEl.hidden = !events;
+  if (events) {
     renderEventLine();
     scrollActiveEventIntoView();
   }
 }
-timelineToggleEl.addEventListener("click", () => setActivePanel(activePanel === "timeline" ? null : "timeline"));
-timelineCloseEl.addEventListener("click", () => setActivePanel(null));
-eventsCapsuleEl.addEventListener("click", () => setActivePanel(activePanel === "events" ? null : "events"));
-eventsPanelCloseEl.addEventListener("click", () => setActivePanel(null));
+
+function setTimelineOpen(open, { tab = null } = {}) {
+  timelineOpen = !!open;
+  timelineEl.classList.toggle("open", timelineOpen);
+  timelineToggleEl.setAttribute("aria-expanded", timelineOpen ? "true" : "false");
+  setLegendForTimeline(timelineOpen);
+  if (!timelineOpen) return;
+  setTimelineTab(tab || timelineTab);
+  if (popupOpen) map.closePopup();
+  if (narrowLayout() && sheetState !== "peek") setSheetState("peek");
+}
+
+timelineToggleEl.addEventListener("click", () => setTimelineOpen(!timelineOpen));
+timelineCloseEl.addEventListener("click", () => setTimelineOpen(false));
+timelineTabEl.addEventListener("click", () => setTimelineTab("timeline"));
+eventsTabEl.addEventListener("click", () => setTimelineTab("events"));
+document.querySelector(".timeline-tabs").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  const next = timelineTab === "timeline" ? "events" : "timeline";
+  setTimelineTab(next);
+  (next === "events" ? eventsTabEl : timelineTabEl).focus();
+});
 eventResetEl.addEventListener("click", () => clearActiveEvent());
 
 function eventsForYear(year) {
@@ -1289,27 +1876,29 @@ function renderYearEvents() {
     }).join("");
 }
 
-function syncEventsCapsule() {
+function syncTimelineCapsule() {
   const ev = activeEventId ? eventsData.find((e) => e.event_id === activeEventId) : null;
-  eventsCapsuleValueEl.textContent = ev ? ev.name : `${eventsData.length} 条`;
+  const count = timelineYear === null ? 0 : eventsForYear(timelineYear).length;
+  let text;
+  if (ev) text = ev.name;
+  else if (timelineYear === null) text = `全部年代 · ${eventsData.length} 个事件`;
+  else text = `公元 ${timelineYear} 年${count ? ` · ${count} 个事件` : ""}`;
+  capsuleValueEl.textContent = text;
   timelineEl.classList.toggle("event-active", !!ev);
   eventResetEl.hidden = !ev;
+  yearResetEl.hidden = timelineYear === null || !!ev;
+  timelineToggleEl.setAttribute("aria-label", `时间线：${text}`);
 }
 
 function clearActiveEvent() {
   if (!activeEventId) return;
   // 事件与年份一起清：事件卡挂在年份上，年份被清时事件本就随之清掉，两边保持对称
   setTimelineYear(null, { fit: true });
-  if (activePanel === "events") renderEventLine();
+  if (timelineOpen && timelineTab === "events") renderEventLine();
 }
 
 function syncTimelineState() {
-  const count = timelineYear === null ? 0 : eventsForYear(timelineYear).length;
   yearLabelEl.textContent = timelineYear === null ? "全部年代" : `公元 ${timelineYear} 年`;
-  capsuleValueEl.textContent = timelineYear === null
-    ? "全部年代"
-    : `公元 ${timelineYear} 年${count ? ` · ${count} 个事件` : ""}`;
-  yearResetEl.hidden = timelineYear === null;
   timelineEl.classList.toggle("active", timelineYear !== null);
   ticksEl.querySelectorAll(".timeline-tick").forEach((btn) => {
     btn.classList.toggle("active", timelineYear !== null && Number(btn.dataset.year) === timelineYear);
@@ -1317,7 +1906,7 @@ function syncTimelineState() {
   if (timelineYear !== null) sliderEl.value = String(timelineYear);
   else sliderEl.value = String(YEAR_MIN);
   sliderEl.setAttribute("aria-valuetext", timelineYear === null ? "全部年代" : `公元 ${timelineYear} 年`);
-  syncEventsCapsule();
+  syncTimelineCapsule();
   renderYearEvents();
 }
 
@@ -1344,6 +1933,8 @@ function focusSiteById(sid) {
   } else {
     const p = item.feature.properties;
     flyOrJump([p.lat, p.lng], Math.max(map.getZoom(), 8), () => {
+      if (!themeMode && narrowLayout()) renderMarkers();
+      pendingUnboundSiteId = sid;
       map.openPopup(popupHtml(item.feature), [p.lat, p.lng], SITE_POPUP_OPTS);
       centerMapForPopup({ animate: canAnimate() });
       applyActivePin();
@@ -1363,6 +1954,9 @@ function resetAllFilters() {
   timelineYear = null;
   activeEventId = null;
   personPicker.close();
+  provincePicker.close();
+  categoryPicker.close();
+  if (filtersOpen) setFiltersOpen(false);
   personPicker.refresh();
   map.closePopup();
   updateTierButtons();
@@ -1420,7 +2014,7 @@ timelineEventsEl.addEventListener("click", (e) => {
   const id = evBtn.dataset.eventToggle;
   activeEventId = activeEventId === id ? null : id;
   renderYearEvents();
-  syncEventsCapsule();
+  syncTimelineCapsule();
   syncYearUrl();
 });
 
@@ -1472,9 +2066,22 @@ function selectPerson(name, { fit = true } = {}) {
 }
 
 function renderEventLine() {
-  eventsLineListEl.innerHTML = eventsData.map((ev) =>
-    `<button type="button" class="el-row${ev.event_id === activeEventId ? " active" : ""}" data-event-open="${esc(ev.event_id)}"><span class="el-year">${ev.year}</span><span class="el-name">${esc(ev.name)}</span></button>`
-  ).join("");
+  const groups = [];
+  const byYear = new Map();
+  eventsData.forEach((ev) => {
+    let g = byYear.get(ev.year);
+    if (!g) {
+      g = { year: ev.year, items: [] };
+      byYear.set(ev.year, g);
+      groups.push(g);
+    }
+    g.items.push(ev);
+  });
+  eventsLineListEl.innerHTML = groups.map((g) => `
+    <div class="el-group" data-year="${g.year}">
+      <div class="el-year-head"><span class="el-year">${g.year}</span><span class="el-year-count">${g.items.length} 条</span></div>
+      ${g.items.map((ev) => `<button type="button" class="el-row${ev.event_id === activeEventId ? " active" : ""}" data-event-open="${esc(ev.event_id)}"><span class="el-name">${esc(ev.name)}</span></button>`).join("")}
+    </div>`).join("");
 }
 
 function scrollActiveEventIntoView() {
@@ -1488,7 +2095,7 @@ function openEventById(evId, { fit = true } = {}) {
   timelineYear = ev.year;
   activeEventId = ev.event_id;
   syncTimelineState();
-  setActivePanel("timeline");
+  setTimelineOpen(true, { tab: "timeline" });
   syncYearUrl();
   applyFilter();
   if (fit) fitToVisible();
@@ -1613,7 +2220,7 @@ document.addEventListener("click", (e) => {
       syncYearUrl();
     }
     syncTimelineState();
-    if (timelineYear !== null) setActivePanel("timeline");
+    if (timelineYear !== null) setTimelineOpen(true, { tab: "timeline" });
 
     renderThemeMeta();
     updateFactionChips();
