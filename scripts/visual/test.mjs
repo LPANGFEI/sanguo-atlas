@@ -1495,12 +1495,20 @@ try {
       zoomOk: map.getZoom() === targetZoom,
       mapPopupOk: !!map._popup && map._popup.getElement()?.querySelector("h3")?.textContent === p.name,
     };
-    await new Promise(r => setTimeout(r, 280));
-    const pops = [...document.querySelectorAll(".leaflet-popup .popup")];
-    const live = pops.filter(el => {
-      const host = el.closest(".leaflet-popup");
-      return host && getComputedStyle(host).opacity !== "0" && getComputedStyle(host).display !== "none";
-    });
+    const readPops = () => {
+      const pops = [...document.querySelectorAll(".leaflet-popup .popup")];
+      const live = pops.filter(el => {
+        const host = el.closest(".leaflet-popup");
+        return host && getComputedStyle(host).opacity !== "0" && getComputedStyle(host).display !== "none";
+      });
+      return { pops, live };
+    };
+    // Leaflet 旧弹窗淡出 200ms 后才移出 DOM、新弹窗 onAdd 带透明度过渡：按稳定态轮询，避免固定等待在 CI 慢机读到淡出中的旧节点 / 过渡中的新节点
+    await __T.waitFor(() => {
+      const { pops, live } = readPops();
+      return pops.length === 1 && live.length === 1 && live[0].querySelector("h3")?.textContent === p.name;
+    }, 1200);
+    const { pops, live } = readPops();
     return {
       canAnimate: canAnimate(),
       instant,
