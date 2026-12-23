@@ -104,6 +104,7 @@ try {
       glassStyle: (cs) => window.__T.glassBg(cs) && (cs.backdropFilter || cs.webkitBackdropFilter || "").includes("blur(24px)"),
       glass: (el) => el ? window.__T.glassStyle(getComputedStyle(el)) : null,
       listCount: () => document.querySelectorAll("#site-list li[data-id]").length,
+      waitFor: async (fn, ms = 1200) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (fn()) return true; await new Promise((r) => setTimeout(r, 25)); } return !!fn(); },
     };`,
   });
   const setMotion = (value) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
@@ -1273,10 +1274,10 @@ try {
     const shown0 = getComputedStyle(lg).display !== "none";
     const title0 = lg.querySelector(".legend-title").textContent;
     tg.click();
-    await new Promise(r => setTimeout(r, 400));
+    await __T.waitFor(() => getComputedStyle(body).visibility === "hidden" && lg.getBoundingClientRect().left >= window.innerWidth - 1);
     const c = { cls: lg.classList.contains("collapsed"), bodyHidden: getComputedStyle(body).visibility === "hidden", offRight: lg.getBoundingClientRect().left >= window.innerWidth - 1, shared: document.getElementById("legend").classList.contains("collapsed"), label: tg.getAttribute("aria-label") };
     tg.click();
-    await new Promise(r => setTimeout(r, 400));
+    await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && lg.getBoundingClientRect().left < window.innerWidth - 100);
     const e = { cls: lg.classList.contains("collapsed"), bodyShown: getComputedStyle(body).visibility === "visible" && lg.getBoundingClientRect().left < window.innerWidth - 100 };
     localStorage.removeItem("sanguo-atlas:legend-collapsed");
     return { shown0, title0, c, e };
@@ -1299,12 +1300,12 @@ try {
       anim: cs.transitionProperty.includes("transform") && parseFloat(cs.transitionDuration) > 0,
     };
     tg.click();
-    await new Promise(r => setTimeout(r, 400));
+    await __T.waitFor(() => lg.classList.contains("collapsed") && Math.abs(lg.getBoundingClientRect().left - window.innerWidth) <= 1 && getComputedStyle(body).visibility === "hidden");
     const br1 = tg.getBoundingClientRect();
     const lr1 = lg.getBoundingClientRect();
     const c = { cls: lg.classList.contains("collapsed"), offRight: Math.abs(lr1.left - window.innerWidth) <= 1, tabDocked: Math.abs(br1.right - window.innerWidth) <= 1, bodyHidden: getComputedStyle(body).visibility === "hidden", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
     tg.click();
-    await new Promise(r => setTimeout(r, 400));
+    await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && Math.abs(lg.getBoundingClientRect().left - lr0.left) <= 1);
     const lr2 = lg.getBoundingClientRect();
     const e = { cls: lg.classList.contains("collapsed"), restored: Math.abs(lr2.left - lr0.left) <= 1 && Math.abs(lr2.width - lr0.width) <= 1, bodyShown: getComputedStyle(body).visibility === "visible", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
     localStorage.removeItem("sanguo-atlas:legend-collapsed");
@@ -1932,7 +1933,8 @@ try {
 
   await forceStates(".sidebar-toggle", ["hover"]);
   await forceStates("#legend .legend-toggle", ["hover"]);
-  await sleep(220);
+  // hover 背景走 .15s 过渡：按目标值轮询到位再读，避免固定 sleep 在慢机上读到过渡中间值（如 alpha 0.796）
+  await ev(`__T.waitFor(() => [".sidebar-toggle", "#legend .legend-toggle"].every((sel) => getComputedStyle(document.querySelector(sel)).backgroundColor === "rgba(250, 250, 248, 0.8)"), 1500)`);
   const g6c = await ev(`(() => {
     const cs = (el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter || s.webkitBackdropFilter || "", shadow: s.boxShadow, border: s.borderTopColor, bw: s.borderTopWidth, borderB: s.borderBottomColor, radius: s.borderRadius }; };
     const el = (sel) => document.querySelector(sel);
