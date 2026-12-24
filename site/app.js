@@ -9,8 +9,8 @@ const YEAR_MIN = 184;
 const YEAR_MAX = 280;
 
 const TIER_NAMES = { 1: "核心", 2: "区域核心" };
-const POPUP_OPTS = { maxWidth: 500 };
-const SITE_POPUP_OPTS = { maxWidth: 500, autoPan: false };
+const POPUP_OPTS = { maxWidth: 500, closeButton: false };
+const SITE_POPUP_OPTS = { maxWidth: 500, autoPan: false, closeButton: false };
 
 const FACTION_BY_PERSON = {
   曹操: "wei", 曹丕: "wei", 曹植: "wei", 曹休: "wei", 曹腾: "wei", 曹嵩: "wei",
@@ -124,15 +124,88 @@ map.on("baselayerchange", (e) => {
   if (hit) baseLayerName = hit[0];
   hideTileWarning();
 });
-const histLayer = L.layerGroup();
-[
+const HIST_LAYER_NAME = "历史州郡示意（参考）";
+const HIST_SEEDS = [
   ["冀州 · 邺", 36.33, 114.20], ["幽州 · 蓟", 39.90, 116.40], ["并州 · 晋阳", 37.87, 112.55],
   ["青州 · 临淄", 36.85, 118.30], ["兖州 · 濮阳", 35.76, 115.02], ["徐州 · 下邳", 34.30, 117.96],
   ["扬州 · 建业", 32.06, 118.80], ["荆州 · 襄阳", 32.02, 112.13], ["益州 · 成都", 30.66, 104.06],
   ["凉州 · 姑臧", 37.93, 102.64], ["交州 · 龙编", 21.05, 105.85], ["雍州 · 长安", 34.26, 108.94],
   ["司隶 · 洛阳", 34.62, 112.45], ["豫州 · 许", 34.03, 113.85], ["吴郡 · 吴", 31.30, 120.62],
   ["汉中 · 南郑", 33.07, 107.03],
-].forEach(([name, lat, lng]) => {
+];
+
+function convexHull(points) {
+  const pts = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+function clipByBisector(poly, a, b) {
+  const nx = b.x - a.x;
+  const ny = b.y - a.y;
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  const side = (p) => (p.x - mx) * nx + (p.y - my) * ny;
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const cur = poly[i];
+    const prev = poly[(i + poly.length - 1) % poly.length];
+    const dc = side(cur);
+    const dp = side(prev);
+    const curIn = dc <= 0;
+    const prevIn = dp <= 0;
+    if (curIn !== prevIn) {
+      const t = dp / (dp - dc);
+      out.push({ x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t });
+    }
+    if (curIn) out.push(cur);
+  }
+  return out;
+}
+
+// 几何示意分区：以州治点为种子生成 Voronoi 邻域（凸包外扩 18% 作范围），不取自任何历史舆图
+function histSchematicCells() {
+  const crs = L.CRS.EPSG3857;
+  const seeds = HIST_SEEDS.map(([name, lat, lng]) => ({ name, p: crs.project(L.latLng(lat, lng)) }));
+  const hull = convexHull(seeds.map((s) => s.p));
+  const cx = hull.reduce((sum, p) => sum + p.x, 0) / hull.length;
+  const cy = hull.reduce((sum, p) => sum + p.y, 0) / hull.length;
+  const extent = hull.map((p) => ({ x: cx + (p.x - cx) * 1.18, y: cy + (p.y - cy) * 1.18 }));
+  return seeds.map((seed, i) => {
+    let poly = extent;
+    seeds.forEach((other, j) => {
+      if (i !== j) poly = clipByBisector(poly, seed.p, other.p);
+    });
+    return poly.map((p) => crs.unproject(L.point(p.x, p.y)));
+  });
+}
+
+const histLayer = L.layerGroup();
+histSchematicCells().forEach((cell) => {
+  histLayer.addLayer(L.polygon(cell, {
+    color: "#7a5c3e",
+    weight: 1.5,
+    opacity: 0.55,
+    dashArray: "6 5",
+    fillColor: "#e8d9b8",
+    fillOpacity: 0.18,
+    interactive: false,
+  }));
+});
+HIST_SEEDS.forEach(([name, lat, lng]) => {
   histLayer.addLayer(L.circleMarker([lat, lng], {
     radius: 4,
     color: "#7a5c3e",
@@ -149,7 +222,14 @@ const histLayer = L.layerGroup();
   });
   histLayer.addLayer(L.marker([lat, lng], { icon: label, interactive: false, keyboard: false }));
 });
-L.control.layers(tileLayers, { "历史州郡示意（参考）": histLayer }, { position: "topright" }).addTo(map);
+const histNoteEl = document.getElementById("hist-note");
+function syncHistNote() {
+  if (histNoteEl) histNoteEl.hidden = !map.hasLayer(histLayer);
+}
+map.on("layeradd layerremove", (e) => {
+  if (e.layer === histLayer) syncHistNote();
+});
+L.control.layers(tileLayers, { [HIST_LAYER_NAME]: histLayer }, { position: "topright" }).addTo(map);
 const personLineLayer = L.layerGroup().addTo(map);
 
 const resetViewControl = L.control({ position: "topleft" });
@@ -161,7 +241,7 @@ resetViewControl.onAdd = () => {
   btn.setAttribute("aria-label", "复位视野");
   btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   L.DomEvent.disableClickPropagation(div);
-  L.DomEvent.on(btn, "click", () => fitToVisible());
+  L.DomEvent.on(btn, "click", () => resetView());
   return div;
 };
 resetViewControl.addTo(map);
@@ -1235,11 +1315,6 @@ listResetEl.addEventListener("click", () => resetAllFilters());
 map.on("popupopen", (e) => {
   popupOpen = true;
   if (timelineOpen) setTimelineOpen(false);
-  const closeBtn = e.popup.getElement()?.querySelector(".leaflet-popup-close-button");
-  if (closeBtn) {
-    closeBtn.setAttribute("aria-label", "关闭详情");
-    closeBtn.setAttribute("title", "关闭");
-  }
   const popupNode = e.popup.getElement()?.querySelector(".popup");
   const isCluster = !!popupNode?.classList.contains("cluster-popup");
   if (narrowLayout() && popupNode) showMobileCard(popupNode);
@@ -1327,7 +1402,26 @@ function readViewParams(params) {
   return { lat, lng, z };
 }
 
+// 首屏 fitBounds / 深链定位也会触发 moveend：只在真实用户交互之后才把视野写进地址栏
+let viewUrlArmed = false;
+const viewUrlArmEvents = ["pointerdown", "mousedown", "touchstart", "wheel", "keydown"];
+function armViewUrl(e) {
+  if (!e || !e.isTrusted) return;
+  viewUrlArmed = true;
+  for (const type of viewUrlArmEvents) document.removeEventListener(type, armViewUrl, true);
+}
+for (const type of viewUrlArmEvents) document.addEventListener(type, armViewUrl, { capture: true, passive: true });
+
+// 复位视野清掉 lat/lng/z 后，跳过复位 fitBounds 收尾的 moveend / zoomend 回写（Leaflet 同任务连发，事件链结束后即解除）
+let resetViewUrlPending = false;
+let resetViewUrlTimer = 0;
+
 function syncViewUrl() {
+  if (!viewUrlArmed) return;
+  if (resetViewUrlPending) {
+    syncUrlParams({ lat: null, lng: null, z: null });
+    return;
+  }
   const c = map.getCenter();
   syncUrlParams({
     lat: c.lat.toFixed(4),
@@ -1512,11 +1606,11 @@ function updateProvinceOptions() {
 }
 
 // 视野复位到可见点位：省份 / 人物 / 年份等筛选后最多到省级视野（maxZoom 7），不放大到单个市街
-function fitToVisible({ maxZoom = 7 } = {}) {
+function fitToVisible({ maxZoom = 7, animate = canAnimate() } = {}) {
   const visible = allFeatures.filter((it) => it.layer._visible);
-  if (!visible.length) return;
+  if (!visible.length) return false;
   const bounds = L.latLngBounds(visible.map((it) => [it.feature.properties.lat, it.feature.properties.lng]));
-  if (!bounds.isValid()) return;
+  if (!bounds.isValid()) return false;
   map.invalidateSize();
   const narrow = narrowLayout();
   const topH = narrow ? Math.round(topbarEl.getBoundingClientRect().height) : 0;
@@ -1524,7 +1618,8 @@ function fitToVisible({ maxZoom = 7 } = {}) {
   if (narrow && map.getContainer().clientHeight - topH - sheetH < 240) {
     pendingMobileFit = true;
     pendingFitZoom = maxZoom;
-    return;
+    pendingFitAnimate = animate;
+    return false;
   }
   const pad = themeMode ? 36 : 24;
   const opts = narrow
@@ -1532,14 +1627,45 @@ function fitToVisible({ maxZoom = 7 } = {}) {
         paddingTopLeft: [16, 16 + topH],
         paddingBottomRight: [16, 56 + sheetH],
         maxZoom,
-        animate: canAnimate(),
+        animate,
         duration: 0.5,
       }
-    : { padding: [pad, pad], maxZoom, animate: canAnimate(), duration: 0.5 };
+    : { padding: [pad, pad], maxZoom, animate, duration: 0.5 };
   map.fitBounds(bounds, opts);
+  return true;
 }
 
-function setThemeMode(on, { fit = true } = {}) {
+// 复位视野：收起点位弹窗 / 移动端卡片（恢复打开前抽屉态），清掉 ?site= 与视野参数；筛选参数保留
+function resetView() {
+  if (popupOpen) popupCloseIntent = "restore";
+  map.closePopup();
+  if (activeId) {
+    setActiveList(null);
+    applyActivePin();
+  }
+  syncUrlParams({ site: null, lat: null, lng: null, z: null });
+  resetViewUrlPending = true;
+  clearTimeout(resetViewUrlTimer);
+  let fitStarted = false;
+  const cleanupViewUrlReset = () => {
+    resetViewUrlPending = false;
+    clearTimeout(resetViewUrlTimer);
+    map.off("movestart", onFitStart);
+    map.off("moveend", onFitEnd);
+  };
+  const onFitStart = () => { fitStarted = true; };
+  const onFitEnd = () => {
+    if (!fitStarted) return;
+    syncUrlParams({ lat: null, lng: null, z: null });
+    cleanupViewUrlReset();
+  };
+  map.on("movestart", onFitStart);
+  map.on("moveend", onFitEnd);
+  resetViewUrlTimer = setTimeout(cleanupViewUrlReset, 900);
+  if (!fitToVisible()) cleanupViewUrlReset();
+}
+
+function setThemeMode(on, { fit = true, fitAnimate = canAnimate() } = {}) {
   themeMode = on;
   activeId = null;
   syncSiteUrl();
@@ -1566,7 +1692,7 @@ function setThemeMode(on, { fit = true } = {}) {
   updateFactionChips();
   applyFilter();
   syncSheetLegend();
-  if (fit) fitToVisible();
+  if (fit) fitToVisible({ animate: fitAnimate });
   if (!on) updateStats();
   document.title = on ? "三国名人墓 · 三国遗迹舆图" : "三国遗迹舆图 · sanguo-atlas";
 }
@@ -1694,6 +1820,7 @@ let sheetState = "peek";
 let filtersOpen = false;
 let pendingMobileFit = false;
 let pendingFitZoom = 7;
+let pendingFitAnimate = false;
 let sheetQueue = [];
 let sheetTimer = 0;
 let sheetDrag = null;
@@ -1744,7 +1871,7 @@ mobileCardCloseEl.addEventListener("click", () => {
   } else hideMobileCard();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || !popupOpen || !mobileCardEl || mobileCardEl.hidden) return;
+  if (e.key !== "Escape" || !popupOpen) return;
   if (e.target.closest && e.target.closest("input, textarea, select")) return;
   popupCloseIntent = "restore";
   map.closePopup();
@@ -2023,7 +2150,7 @@ function flushSheetQueue() {
     const visibleH = map.getContainer().clientHeight - topbarEl.getBoundingClientRect().height - sidebarEl.getBoundingClientRect().height;
     if (visibleH >= 240) {
       pendingMobileFit = false;
-      fitToVisible({ maxZoom: pendingFitZoom });
+      fitToVisible({ maxZoom: pendingFitZoom, animate: pendingFitAnimate });
     }
   }
   if (popupOpen) centerMapForPopup({ animate: canAnimate() });
@@ -3013,7 +3140,7 @@ document.addEventListener("keydown", (e) => {
     const deepLink = !!(wantSite && !sitePicked && itemById.has(wantSite));
     const savedView = !deepLink ? readViewParams(params) : null;
     // 深链直达时跳过初始 fitBounds，避免与 flyTo 抢 moveend 导致弹窗居中失效
-    setThemeMode(location.hash === "#tombs", { fit: !deepLink && !savedView });
+    setThemeMode(location.hash === "#tombs", { fit: !deepLink && !savedView, fitAnimate: false });
     if (savedView) map.setView([savedView.lat, savedView.lng], savedView.z, { animate: false });
     if (deepLink) {
       focusSiteById(wantSite);

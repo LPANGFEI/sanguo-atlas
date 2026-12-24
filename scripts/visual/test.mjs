@@ -2346,7 +2346,7 @@ try {
   check("18.7 closing detail clears selection everywhere (handle label/list highlight/pin ring/?site=); X restores half sheet, map gesture keeps peek", m7.opened.state === "peek" && m7.opened.label === m7.name && m7.opened.cardShown && !!m7.opened.urlSite && m7.opened.activeRows === 1 && m7.closed.state === "half" && m7.closed.sheetH >= Math.round(m7.vh * 0.35) && m7.closed.sheetH <= Math.round(m7.vh * 0.55) && m7.closed.label.startsWith("点位 · ") && !m7.closed.label.includes(m7.name) && !m7.closed.cardShown && m7.closed.cardBody === 0 && m7.closed.urlSite === null && m7.closed.activeRows === 0 && m7.closed.activePins === 0 && m7.closed.capsulesVisible && !m7.closed.bodyCardOpen && m7.gest.state === "peek" && m7.gest.sheetH <= 60 && m7.gest.label.startsWith("点位 · ") && !m7.gest.cardShown && m7.gest.urlSite === null && m7.gest.activeRows === 0, JSON.stringify(m7));
   check("18.8 mobile unified timeline: opens on peek, header title/tabs/close vertically aligned, hidden resets display none, events tab lists all rows, keyboard inset CSS lifts sidebar & clears without focused input", m8.vw === 390 && m8.open && m8.state === "peek" && Math.abs(m8.titleY - m8.tabsY) <= 2 && Math.abs(m8.closeY - m8.tabsY) <= 2 && m8.yearDisplay === "none" && m8.eventDisplay === "none" && m8.tabsFit && m8.capsuleText.includes("全部年代") && m8.eventsRows === eventsData.length && m8.activeTab === "true" && m8.tlTabHidden && m8.closed && m8.kbBottom === "300px" && m8.kbMaxH > 0 && m8.kbMaxH <= 500 && m8.kbClearedNonInput, JSON.stringify(m8));
 
-  // 18.9 点位卡片弹窗材质统一：移动底部卡片与底部抽屉同档玻璃（--sheet-glass-bg 0.58 + blur18）、桌面悬浮弹窗为全站玻璃（0.45 + blur24）；双端无左侧朱砂边、关闭钮统一玻璃圆钮 + 线描 × + 中文 aria
+  // 18.9 点位卡片弹窗材质统一：移动底部卡片与底部抽屉同档玻璃（--sheet-glass-bg 0.58 + blur18）、桌面悬浮弹窗为全站玻璃（0.45 + blur24）；双端无左侧朱砂边；移动底部卡片关闭钮为玻璃圆钮 + 线描 × + 中文 aria；桌面弹窗无关闭钮，点地图或 ESC 关闭
   await setMobile(390, 844);
   await nav(BASE + "?site=nmg-byne-shuofangjungucheng");
   await sleep(300);
@@ -2373,26 +2373,32 @@ try {
   await sleep(400);
   const pcD = await ev(`(() => {
     const wrap = document.querySelector(".leaflet-popup-content-wrapper");
-    const btn = document.querySelector(".leaflet-popup-close-button");
-    if (!wrap || !btn) return { missing: true };
+    if (!wrap) return { missing: true };
     const cs = getComputedStyle(wrap);
-    const b = getComputedStyle(btn);
-    const line = getComputedStyle(btn, "::before");
-    const r = btn.getBoundingClientRect();
     return {
       glass: __T.glassStyle(cs),
       bg: cs.backgroundColor,
       blur: cs.backdropFilter || cs.webkitBackdropFilter || "",
       left: cs.borderLeftWidth + " " + cs.borderLeftColor,
       top: cs.borderTopWidth + " " + cs.borderTopColor,
-      btn: { w: Math.round(r.width), h: Math.round(r.height), bg: b.backgroundColor, blur: b.backdropFilter || b.webkitBackdropFilter || "", radius: b.borderRadius, fontSize: b.fontSize, lineW: line.width, lineBg: line.backgroundColor, color: b.color, content: line.content, aria: btn.getAttribute("aria-label"), title: btn.getAttribute("title") },
+      closeBtn: !!document.querySelector(".leaflet-popup-close-button"),
     };
   })()`);
   const sheetGlassOk = (c) => c.bg === "rgba(250, 250, 248, 0.58)" && c.blur.includes("blur(18px)") && c.blur.includes("saturate(1.6)");
   const panelGlassOk = (c) => c.glass;
   const popupCardOk = (c, size, glassOk) => !!c && !!c.btn && glassOk(c) && !/2px/.test(c.left) && !/178, 58, 46/.test(c.left + " " + c.top) && c.btn.w === size && c.btn.h === size && c.btn.bg === "rgba(250, 250, 248, 0.58)" && c.btn.blur.includes("blur(12px)") && c.btn.radius === "50%" && c.btn.fontSize === "0px" && c.btn.lineW === "14px" && c.btn.lineBg === c.btn.color && c.btn.content === '""' && c.btn.aria === "关闭详情" && c.btn.title === "关闭";
   check("18.9 mobile bottom card uses sheet glass (0.58 + blur18) & no left accent border; close btn is 40px glass round with line X icon + zh aria", popupCardOk(pcM, 40, sheetGlassOk), JSON.stringify(pcM));
-  check("18.9 desktop popup uses unified panel glass (0.45 + blur24) & no left accent border; close btn is 32px glass round with same line X icon + zh aria", popupCardOk(pcD, 32, panelGlassOk), JSON.stringify(pcD));
+  check("18.9 desktop popup uses unified panel glass (0.45 + blur24), no left accent border, no close button", !!pcD && !pcD.missing && panelGlassOk(pcD) && !/2px/.test(pcD.left) && !/178, 58, 46/.test(pcD.left + " " + pcD.top) && pcD.closeBtn === false, JSON.stringify(pcD));
+  const pcEsc = await ev(`(async () => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await __T.waitFor(() => !document.querySelector(".leaflet-popup"), 800);
+    return {
+      popups: document.querySelectorAll(".leaflet-popup").length,
+      activeRows: document.querySelectorAll("#site-list li.active").length,
+      site: __T.param("site"),
+    };
+  })()`);
+  check("18.9b desktop popup closes on ESC & clears selection/?site=", pcEsc.popups === 0 && pcEsc.activeRows === 0 && pcEsc.site === null, JSON.stringify(pcEsc));
 
   // 18.10 320px 极窄屏：时间线页眉隐藏标题、无溢出、清除年份可见
   await setMobile(320, 700);
@@ -2673,6 +2679,12 @@ try {
   })()`);
   check("19.5 list sorting: sticky province groups & tier ascending, restores name", n5.headCount > 2 && n5.sticky === "sticky" && n5.firstHead.includes("个") && n5.li === TOTAL && n5.tierSorted && n5.tierN === TOTAL, JSON.stringify(n5));
 
+  const n6pre = await ev(`({ lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z") })`);
+  await ev(`(() => { map.setView([29.5, 103.5], 8, { animate: false }); return true; })()`);
+  await sleep(80);
+  const n6prog = await ev(`({ lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z") })`);
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Shift", code: "ShiftLeft", windowsVirtualKeyCode: 16, nativeVirtualKeyCode: 16 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Shift", code: "ShiftLeft", windowsVirtualKeyCode: 16, nativeVirtualKeyCode: 16 });
   await ev(`(() => { map.setView([30.1234, 104.5678], 9, { animate: false }); return true; })()`);
   await sleep(80);
   const n6a = await ev(`({ lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z") })`);
@@ -2683,7 +2695,66 @@ try {
     const c = map.getCenter();
     return { lat: Number(__T.param("lat")), zoom: map.getZoom(), dist: Math.abs(c.lat - 30.1234) + Math.abs(c.lng - 104.5678), paramOk: !!__T.param("lat") && !!__T.param("z") };
   })()`);
-  check("19.6 map view persisted in URL lat/lng/z & restored after reload", n6a.lat && n6a.z === "9" && n6.paramOk && n6.zoom === 9 && n6.dist < 0.02, JSON.stringify({ n6a, n6 }));
+  check("19.6 map view URL: silent before user interaction, written after interaction & restored on reload", !n6pre.lat && !n6pre.lng && !n6pre.z && !n6prog.lat && !n6prog.z && n6a.lat && n6a.z === "9" && n6.paramOk && n6.zoom === 9 && n6.dist < 0.02, JSON.stringify({ n6pre, n6prog, n6a, n6 }));
+
+  await nav(BASE + "?province=" + encodeURIComponent("四川省") + "&site=sc-chengdu-wuhouci");
+  await ev(`__T.waitFor(() => !!document.querySelector(".leaflet-popup .popup"), 2000)`);
+  const n6bPre = await ev(`({
+    site: __T.param("site"), province: __T.param("province"),
+    popup: document.querySelectorAll(".leaflet-popup").length,
+    active: document.querySelectorAll("#site-list li.active").length,
+    lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z"),
+    btn: (() => { const r = document.querySelector(".leaflet-control-reset-view button").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })(),
+  })`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: n6bPre.btn.x, y: n6bPre.btn.y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: n6bPre.btn.x, y: n6bPre.btn.y, button: "left", clickCount: 1 });
+  await ev(`__T.waitFor(() => !document.querySelector(".leaflet-popup"), 800)`);
+  await sleep(80);
+  const n6b = await ev(`({
+    site: __T.param("site"), province: __T.param("province"),
+    lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z"),
+    popup: document.querySelectorAll(".leaflet-popup").length,
+    activeId: activeId, activeRows: document.querySelectorAll("#site-list li.active").length,
+    cardHidden: document.getElementById("mobile-card")?.hidden !== false,
+    armed: viewUrlArmed,
+  })`);
+  check("19.6b reset-view closes popup/card, clears site & view params (keeps filters), reset fit does not re-write view", n6bPre.site === "sc-chengdu-wuhouci" && n6bPre.province === "四川省" && n6bPre.popup === 1 && n6bPre.active === 1 && !n6bPre.lat && n6bPre.btn.y > 0 && n6b.site === null && n6b.province === "四川省" && !n6b.lat && !n6b.lng && !n6b.z && n6b.popup === 0 && n6b.activeId === null && n6b.activeRows === 0 && n6b.cardHidden && n6b.armed === true, JSON.stringify({ n6bPre: { ...n6bPre, btn: undefined }, n6b }));
+
+  await ev(`(() => { map.setView([31.5, 104.2], 8, { animate: false }); return true; })()`);
+  await sleep(80);
+  const n6c = await ev(`({ lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z") })`);
+  check("19.6c view writes resume immediately after reset (no leftover suppression window)", n6c.lat === "31.5000" && n6c.lng === "104.2000" && n6c.z === "8", JSON.stringify(n6c));
+
+  await setMobile(390, 844);
+  await nav(BASE);
+  const n6dPre = await ev(`(async () => {
+    document.getElementById("sheet-handle").click();
+    await new Promise((r) => setTimeout(r, 40));
+    document.querySelector("#site-list li[data-id]").click();
+    await new Promise((r) => setTimeout(r, 80));
+    const btn = document.querySelector(".leaflet-control-reset-view button").getBoundingClientRect();
+    return {
+      state: document.body.dataset.sheet,
+      restoreTarget: sheetBeforePopup,
+      cardShown: !document.getElementById("mobile-card").hidden,
+      site: __T.param("site"),
+      btn: { x: btn.left + btn.width / 2, y: btn.top + btn.height / 2 },
+    };
+  })()`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: n6dPre.btn.x, y: n6dPre.btn.y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: n6dPre.btn.x, y: n6dPre.btn.y, button: "left", clickCount: 1 });
+  await ev(`__T.waitFor(() => document.getElementById("mobile-card").hidden && !document.body.classList.contains("mobile-card-open"), 800)`);
+  await sleep(80);
+  const n6d = await ev(`({
+    state: document.body.dataset.sheet,
+    cardHidden: document.getElementById("mobile-card").hidden,
+    popupOpen: popupOpen,
+    site: __T.param("site"), lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z"),
+    activeId: activeId,
+    activeRows: document.querySelectorAll("#site-list li.active").length,
+  })`);
+  await setMobile();
+  check("19.6d mobile reset closes bottom card, restores pre-detail sheet (half), clears site & view params", n6dPre.state === "peek" && n6dPre.restoreTarget === "half" && n6dPre.cardShown && !!n6dPre.site && n6dPre.btn.y > 0 && n6d.state === "half" && n6d.cardHidden && !n6d.popupOpen && n6d.site === null && !n6d.lat && !n6d.lng && !n6d.z && n6d.activeId === null && n6d.activeRows === 0, JSON.stringify({ n6dPre: { ...n6dPre, btn: undefined }, n6d }));
 
   await nav(BASE + "?year=208");
   const n7 = await ev(`(async () => {
@@ -2752,9 +2823,12 @@ try {
     const id = tripBtn?.dataset.id;
     if (tripBtn) tripBtn.click();
     const favOn = tripBtn.classList.contains("active") && JSON.parse(localStorage.getItem("sanguo-atlas:trip-favorites") || "[]").includes(id);
-    return { sections, hasBtn: !!btn, hasHint: !!pop.querySelector(".popup-scroll-hint"), scrollable, scrollClass, atEnd, lbOpen, lbClosed, favOn, id };
+    const cs = getComputedStyle(pop);
+    const noScrollbar = cs.scrollbarWidth === "none";
+    const noHScroll = pop.scrollWidth <= pop.clientWidth;
+    return { sections, hasBtn: !!btn, hasHint: !!pop.querySelector(".popup-scroll-hint"), scrollable, scrollClass, atEnd, lbOpen, lbClosed, favOn, id, noScrollbar, noHScroll };
   })()`);
-  check("19.10 popup sections fold, scroll hint tracks overflow, image lightbox opens/closes, trip favorite persists", n10.sections >= 2 && n10.hasBtn && n10.hasHint && n10.scrollClass === n10.scrollable && n10.atEnd && n10.lbOpen && n10.lbClosed && n10.favOn, JSON.stringify(n10));
+  check("19.10 popup sections fold, scroll hint tracks overflow, scrollbar hidden & no horizontal overflow, image lightbox opens/closes, trip favorite persists", n10.sections >= 2 && n10.hasBtn && n10.hasHint && n10.scrollClass === n10.scrollable && n10.atEnd && n10.lbOpen && n10.lbClosed && n10.favOn && n10.noScrollbar && n10.noHScroll, JSON.stringify(n10));
   await ev(`(() => { const b = document.querySelector('.popup-trip-btn[data-trip-toggle="favorites"]'); if (b) b.click(); localStorage.removeItem("sanguo-atlas:trip-favorites"); return true; })()`);
 
   await nav(BASE);
@@ -2806,14 +2880,36 @@ try {
 
   const n13 = await ev(`(() => {
     const initial = map.hasLayer(histLayer);
+    const note0 = document.getElementById("hist-note");
+    const noteHidden0 = note0.hidden;
     map.addLayer(histLayer);
     const labels = document.querySelectorAll(".hist-label").length;
     const circles = histLayer.getLayers().filter((l) => l instanceof L.CircleMarker).length;
+    const polys = histLayer.getLayers().filter((l) => l instanceof L.Polygon);
+    const cellsOk = polys.length === 16 && polys.every((p) => p.getLatLngs()[0].length >= 3);
+    const noteShown = !note0.hidden && note0.textContent.includes("非史实疆界");
     map.removeLayer(histLayer);
     const after = document.querySelectorAll(".hist-label").length;
-    return { initial, labels, circles, after };
+    const noteHidden1 = note0.hidden;
+    return { initial, labels, circles, polys: polys.length, cellsOk, noteHidden0, noteShown, after, noteHidden1 };
   })()`);
-  check("19.13 historical commandery schematic overlay off by default & togglable (labels + nodes)", !n13.initial && n13.labels > 10 && n13.circles > 10 && n13.after === 0, JSON.stringify(n13));
+  check("19.13 historical commandery schematic overlay off by default (16 nodes + Voronoi cells + note) & togglable", !n13.initial && n13.labels > 10 && n13.circles > 10 && n13.polys === 16 && n13.cellsOk && n13.noteHidden0 && n13.noteShown && n13.after === 0 && n13.noteHidden1, JSON.stringify(n13));
+
+  await setMobile(390, 844);
+  await nav(BASE);
+  const n13b = await ev(`(() => {
+    map.addLayer(histLayer);
+    const noteEl = document.getElementById("hist-note");
+    const shown = !noteEl.hidden;
+    const rect = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+    const note = rect("#hist-note");
+    const cap = rect(".timeline-capsule");
+    const overlap = note.l < cap.r && note.r > cap.l && note.t < cap.b && note.b > cap.t;
+    map.removeLayer(histLayer);
+    return { shown, note: [Math.round(note.l), Math.round(note.t), Math.round(note.r), Math.round(note.b)], cap: [Math.round(cap.l), Math.round(cap.t), Math.round(cap.r), Math.round(cap.b)], overlap };
+  })()`);
+  await setMobile();
+  check("19.13b mobile hist note sits above timeline capsule without overlap", n13b.shown && !n13b.overlap && n13b.note[1] < n13b.cap[1], JSON.stringify(n13b));
 
   await ev(`localStorage.removeItem("sanguo-atlas:legend-collapsed")`);
   await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 700, deviceScaleFactor: 1, mobile: false });

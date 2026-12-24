@@ -59,8 +59,7 @@ body {
 #site-list,
 .events-line-list,
 .timeline-events,
-.timeline-panel,
-.popup {
+.timeline-panel {
   scrollbar-width: thin;
   scrollbar-color: #cfccc3 transparent;
 }
@@ -835,7 +834,7 @@ body.theme-tombs .leaflet-tile-pane {
 #loading.hidden { display: none; }
 
 /* ---------- 弹窗 ---------- */
-.leaflet-popup-content { margin: 16px 5px 16px 18px; }
+.leaflet-popup-content { margin: 16px 5px 10px 18px; }
 .leaflet-popup-content-wrapper {
   color: var(--ink);
   border-radius: 2px;
@@ -846,8 +845,7 @@ body.theme-tombs .leaflet-tile-pane {
 }
 .leaflet-popup-tip { background: var(--glass-bg); }
 
-/* 弹窗关闭钮：桌面悬浮弹窗与移动底部卡片共用同一套玻璃圆钮 + 线描 × 图标 */
-.leaflet-container a.leaflet-popup-close-button,
+/* 移动底部卡片关闭钮：玻璃圆钮 + 线描 × 图标（桌面弹窗无关闭钮，点地图或 ESC 关闭） */
 .mobile-card-close {
   position: absolute;
   top: 8px;
@@ -873,8 +871,6 @@ body.theme-tombs .leaflet-tile-pane {
   text-decoration: none;
   cursor: pointer;
 }
-.leaflet-container a.leaflet-popup-close-button::before,
-.leaflet-container a.leaflet-popup-close-button::after,
 .mobile-card-close::before,
 .mobile-card-close::after {
   content: "";
@@ -887,23 +883,24 @@ body.theme-tombs .leaflet-tile-pane {
   background: currentColor;
   transform: translate(-50%, -50%) rotate(45deg);
 }
-.leaflet-container a.leaflet-popup-close-button::after,
 .mobile-card-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
-.leaflet-container a.leaflet-popup-close-button:hover,
 .mobile-card-close:hover { color: var(--accent); border-color: var(--accent); }
-.leaflet-container a.leaflet-popup-close-button:active,
 .mobile-card-close:active { background: rgba(250, 250, 248, .62); }
 
 .popup {
   width: 440px;
   max-width: calc(100vw - 76px);
   max-height: min(48vh, 420px);
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   overscroll-behavior: contain;
   line-height: 1.7;
   font-size: 14px;
 }
-.popup h3 { font-size: 20px; margin-bottom: 3px; letter-spacing: 1px; padding-right: 44px; }
+.popup::-webkit-scrollbar { display: none; }
+.popup h3 { font-size: 20px; margin-bottom: 3px; letter-spacing: 1px; }
 .popup .aliases { color: var(--ink-soft); font-size: 13px; margin-bottom: 6px; }
 .popup .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .popup .badges .badge { font-size: 12px; padding: 2px 7px; }
@@ -1448,7 +1445,6 @@ body.theme-tombs .leaflet-tile-pane {
 .sheet-handle:focus-visible,
 .filter-toggle:focus-visible,
 .sheet-legend summary:focus-visible,
-.leaflet-container a.leaflet-popup-close-button:focus-visible,
 .mobile-card-close:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1662,14 +1658,13 @@ mark { background: rgba(226, 191, 122, .45); color: inherit; padding: 0 1px; bor
 .popup { position: relative; }
 .popup-scroll-hint {
   position: sticky;
-  bottom: -2px;
+  bottom: -8px;
   z-index: 1;
   display: none;
   align-items: center;
   justify-content: center;
   height: 26px;
-  margin: -26px -2px 0;
-  background: linear-gradient(to bottom, rgba(250, 250, 248, 0), rgba(250, 250, 248, .96) 62%);
+  margin: -26px 0 0;
   color: var(--ink-soft);
   font-size: 11px;
   pointer-events: none;
@@ -1771,6 +1766,27 @@ mark { background: rgba(226, 191, 122, .45); color: inherit; padding: 0 1px; bor
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+#hist-note {
+  position: absolute;
+  left: calc(var(--sidebar-w, 320px) + 16px);
+  bottom: 64px;
+  z-index: 1100;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--glass-ctl-bg);
+  backdrop-filter: var(--glass-ctl-blur);
+  -webkit-backdrop-filter: var(--glass-ctl-blur);
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+body.sidebar-collapsed #hist-note { left: 12px; }
+#hist-note[hidden] { display: none; }
+@media (max-width: 760px) {
+  #hist-note { left: 12px; bottom: calc(var(--sheet-h, var(--sheet-peek, 46px)) + 22px + 35px + 8px); }
 }
 
 /* 数据口径弹层 / 图片灯箱 */
@@ -2127,12 +2143,15 @@ mark { background: rgba(226, 191, 122, .45); color: inherit; padding: 0 1px; bor
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     padding: 14px 16px 14px;
   }
+  .mobile-card-body::-webkit-scrollbar { display: none; }
   .mobile-card .popup { width: auto; max-width: none; max-height: none; overflow: visible; }
-  .mobile-card .popup h3 { font-size: 19px; }
+  .mobile-card .popup h3 { font-size: 19px; padding-right: 44px; }
   .mobile-card .popup.cluster-popup { width: auto; }
   .mobile-card .popup-media { max-height: 180px; }
   .mobile-card .cluster-item { min-width: 0; }

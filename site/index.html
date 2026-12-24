@@ -22,7 +22,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="style.css?v=20261224b">
+<link rel="stylesheet" href="style.css?v=20261224c">
 </head>
 <body data-sheet="peek">
 <header id="topbar">
@@ -165,6 +165,7 @@
   <div id="map-wrap">
     <div id="map"></div>
     <div id="tile-warning" role="status" hidden><span>底图瓦片加载受限</span><button type="button" id="tile-warning-switch">切换备用底图</button></div>
+    <div id="hist-note" role="note" hidden>历史州郡示意 · 几何分区，非史实疆界</div>
     <div id="legend">
       <button type="button" class="legend-toggle" aria-expanded="true" aria-controls="legend-body" aria-label="收起图例" title="收起图例">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -263,7 +264,7 @@
       <section><h3>证据等级</h3><ul><li><b>A 考古实证</b>：遗址、墓葬或出土文物本身可证三国时期及关联。</li><li><b>B 正史明确</b>：《三国志》等正史有明确记载，且地点对应基本可靠。</li><li><b>C 方志</b>：地方志、族谱或后世考证记载，正史无直接对应。</li><li><b>D 地方传说</b>：地方传说与纪念性附会，缺乏早期文献或考古确证。</li></ul></section>
       <section><h3>实体性质与示意点</h3><p>「原址真迹 / 原址重建 / 迁建 / 纪念性」区分遗存与原真性；坐标状态为「无法核实 / 待复核」的点位为示意点，仅定位到乡镇、村或道路，不代表本体精确位置。</p></section>
       <section><h3>争议与来源</h3><p>存在学术争议的条目以并列方式呈现不同立场与依据，不下结论；每条点位附出处、数据来源与纠错入口。数据采用 CC BY-SA 4.0，底图来自 OpenStreetMap 及其镜像/替代服务。</p></section>
-      <section><h3>历史地理图层</h3><p>图层菜单中的「历史州郡示意（参考）」为按史籍州治大致方位绘制的示意点，不构成疆域边界，仅供空间参照；正式历史图层待完成数据版权与审图合规后接入。</p></section>
+      <section><h3>历史地理图层</h3><p>图层菜单中的「历史州郡示意（参考）」为按史籍州治 / 郡治大致方位绘制的示意点，以及以这些点为种子按几何距离生成的 Voronoi 示意分区（虚线轮廓）；分区纯属几何示意，不代表任何历史时期的政区或疆域边界，仅供空间参照；正式历史图层待完成数据版权与审图合规后接入。</p></section>
     </div>
   </div>
 </div>
@@ -275,6 +276,6 @@
   </figure>
 </div>
 <script src="vendor/leaflet.js"></script>
-<script src="app.js?v=20261224a"></script>
+<script src="app.js?v=20261224i"></script>
 </body>
 </html>
