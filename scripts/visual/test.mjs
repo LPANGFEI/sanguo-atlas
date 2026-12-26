@@ -1404,7 +1404,7 @@ try {
     tg.click();
     await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed") && getComputedStyle(sb).visibility === "visible" && Math.abs(sb.getBoundingClientRect().width - w0) <= 1, 1500);
     const expanded = { cls: document.body.classList.contains("sidebar-collapsed"), w: Math.round(sb.getBoundingClientRect().width), mapW: Math.round(document.getElementById("map-wrap").getBoundingClientRect().width), vis: getComputedStyle(sb).visibility, label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded") };
-    localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
+    sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed");
     return { w0, mapW0, layoutW0, overlay, bgAlpha, blur, anim, fixed, collapsed, expanded };
   })()`);
   check("sidebar translucent overlay & map fills full layout width", y3.overlay && y3.bgAlpha < 1 && y3.blur && y3.mapW0 === y3.layoutW0, JSON.stringify({ overlay: y3.overlay, bgAlpha: y3.bgAlpha, blur: y3.blur, mapW0: y3.mapW0, layoutW0: y3.layoutW0 }));
@@ -2137,7 +2137,7 @@ try {
   await sleep(200);
   const u2 = await ev(`(() => ({ popups: document.querySelectorAll(".leaflet-popup").length, search: location.search, active: document.querySelectorAll("#site-list li.active").length }))()`);
   check("reload after picking a site does not auto-open popup & cleans ?site=", /site=/.test(u1.search) && u1.picked && u2.popups === 0 && !/site=/.test(u2.search) && u2.active === 0, JSON.stringify({ u1, u2 }));
-  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   await nav(BASE + "?site=" + encodeURIComponent(u1.id));
   await sleep(450);
   const u3 = await ev(`(() => {
@@ -2163,7 +2163,7 @@ try {
 
   // 16.7b 侧栏收起时弹窗按整屏地图可见区域居中
   await nav(BASE);
-  await ev(`localStorage.setItem("sanguo-atlas:sidebar-collapsed", "1")`);
+  await ev(`sessionStorage.setItem("sanguo-atlas:sidebar-collapsed", "1")`);
   await nav(BASE + "?site=" + encodeURIComponent(u1.id));
   await sleep(450);
   const u3b = await ev(`(() => {
@@ -2179,11 +2179,11 @@ try {
     };
   })()`);
   check("fresh deep link with collapsed sidebar centers popup in full map viewport (below topbar)", u3b.open && u3b.collapsed && Math.abs(u3b.dx) <= 3 && Math.abs(u3b.dy) <= 3, JSON.stringify(u3b));
-  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
 
   // 16.7c 时间轴展开（自动收起侧栏）时打开点位：关时间轴、恢复侧栏，弹窗按恢复后的可见区域居中（不受侧栏滑入过渡影响）
   await nav(BASE);
-  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   const u3c = await ev(`(async () => {
     document.getElementById("timeline-toggle").click();
     const opened = await __T.waitFor(() => document.body.classList.contains("timeline-open") && document.body.classList.contains("sidebar-collapsed"));
@@ -2239,6 +2239,7 @@ try {
       pos: cs.position, glass: __T.glassStyle(cs), z: Number(cs.zIndex),
       vh: window.innerHeight,
       earlyTopbar: !!earlyScript && /--topbar-h/.test(earlyScript.textContent || ""),
+      earlySidebar: !!earlyScript && /sanguo-atlas:sidebar-collapsed/.test(earlyScript.textContent || ""),
       listScroll,
       mapTop: Math.round(mr.top), layoutH: Math.round(lr.height), mapH: Math.round(mr.height),
       overlap: tb.bottom > mr.top + 10,
@@ -2248,6 +2249,51 @@ try {
     };
   })()`);
   check("18.1 topbar is glass overlay above full-height map (map starts y=0, sidebar & leaflet controls offset below topbar, list scrollbar red)", g5.pos === "absolute" && g5.glass && g5.z > 1500 && g5.mapTop === 0 && g5.layoutH === g5.vh && g5.mapH === g5.vh && g5.overlap && g5.earlyTopbar && g5.listScroll.includes("rgb(178, 58, 46)") && Math.abs(g5.sidebarTop - g5.tbBottom) <= 1 && parseInt(g5.rootVar) >= g5.tbH - 1 && parseInt(g5.rootVar) <= g5.tbH + 1 && g5.zoomTop >= g5.tbBottom - 1 && g5.resetTop >= g5.tbBottom - 1 && g5.layersTop >= g5.tbBottom - 1, JSON.stringify(g5));
+
+  // 18.1b 刷新首帧即恢复侧栏收起状态（内联脚本位于侧栏之前，先于 app.js 生效；避免先展开再滑出）
+  await ev(`sessionStorage.setItem("sanguo-atlas:sidebar-collapsed", "1")`);
+  await send("Page.reload");
+  await waitReady();
+  const g5b = await ev(`(() => {
+    const earlyScript = document.querySelector("#topbar + script");
+    const sb = document.getElementById("sidebar");
+    const toggleScript = document.getElementById("sidebar-toggle")?.nextElementSibling;
+    return {
+      beforeSidebar: !!earlyScript && !!(earlyScript.compareDocumentPosition(sb) & Node.DOCUMENT_POSITION_FOLLOWING),
+      earlySidebar: !!earlyScript && /sanguo-atlas:sidebar-collapsed/.test(earlyScript.textContent || "") && /sessionStorage/.test(earlyScript.textContent || "") && /max-width: 760px/.test(earlyScript.textContent || ""),
+      toggleScript: !!toggleScript && toggleScript.tagName === "SCRIPT" && /aria-expanded/.test(toggleScript.textContent || ""),
+      collapsed: document.body.classList.contains("sidebar-collapsed"),
+      label: document.getElementById("sidebar-toggle").getAttribute("aria-label"),
+      expanded: document.getElementById("sidebar-toggle").getAttribute("aria-expanded"),
+    };
+  })()`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  check("18.1b collapsed sidebar restored before first paint (early inline script precedes sidebar; reload keeps collapsed & toggle label synced)", g5.earlySidebar && g5b.beforeSidebar && g5b.earlySidebar && g5b.toggleScript && g5b.collapsed && g5b.label === "展开" && g5b.expanded === "false", JSON.stringify(g5b));
+
+  // 18.1b2 旧版 localStorage 残留收起标记不生效（升级路径：无 sessionStorage 记录即展开）
+  await ev(`localStorage.setItem("sanguo-atlas:sidebar-collapsed", "1")`);
+  await send("Page.reload");
+  await waitReady();
+  const g5b2 = await ev(`({ collapsed: document.body.classList.contains("sidebar-collapsed"), storedSession: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed"), storedLocal: localStorage.getItem("sanguo-atlas:sidebar-collapsed"), label: document.getElementById("sidebar-toggle").getAttribute("aria-label"), expanded: document.getElementById("sidebar-toggle").getAttribute("aria-expanded") })`);
+  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  check("18.1b2 legacy localStorage sidebar flag ignored (no sessionStorage record expands with toggle label 收起)", !g5b2.collapsed && g5b2.storedSession === null && g5b2.storedLocal === "1" && g5b2.label === "收起" && g5b2.expanded === "true", JSON.stringify(g5b2));
+
+  // 18.1c 侧栏收起态只存 sessionStorage：无记录展开 → 收起记住并刷新保持 → 展开记住并刷新保持
+  await send("Page.reload");
+  await waitReady();
+  const g5c0 = await ev(`({ collapsed: document.body.classList.contains("sidebar-collapsed"), stored: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed"), legacy: localStorage.getItem("sanguo-atlas:sidebar-collapsed") })`);
+  await ev(`document.getElementById("sidebar-toggle").click()`);
+  const g5c1 = await ev(`({ collapsed: document.body.classList.contains("sidebar-collapsed"), stored: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed"), legacy: localStorage.getItem("sanguo-atlas:sidebar-collapsed") })`);
+  await send("Page.reload");
+  await waitReady();
+  const g5c2 = await ev(`({ collapsed: document.body.classList.contains("sidebar-collapsed"), stored: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed") })`);
+  await ev(`document.getElementById("sidebar-toggle").click()`);
+  const g5c3 = await ev(`({ collapsed: document.body.classList.contains("sidebar-collapsed"), stored: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed") })`);
+  await send("Page.reload");
+  await waitReady();
+  const g5c4 = await ev(`({ collapsed: document.body.classList.contains("sidebar-collapsed"), stored: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed") })`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed"); localStorage.removeItem("sanguo-atlas:sidebar-collapsed"); true`);
+  check("18.1c sidebar collapse persisted in sessionStorage only (fresh expands; collapse stores 1 & survives reload; expand stores 0 & survives reload)", !g5c0.collapsed && g5c0.stored === null && g5c0.legacy === null && g5c1.collapsed && g5c1.stored === "1" && g5c1.legacy === null && g5c2.collapsed && g5c2.stored === "1" && !g5c3.collapsed && g5c3.stored === "0" && !g5c4.collapsed && g5c4.stored === "0", JSON.stringify({ g5c0, g5c1, g5c2, g5c3, g5c4 }));
 
   const g6 = await ev(`(() => {
     const glass = __T.glass;
@@ -2562,7 +2608,7 @@ try {
     const dragged = { state: document.body.dataset.sheet, sheetH: Math.round(sb.getBoundingClientRect().height) };
     return { open, closed, peek, back, dragged, vh: window.innerHeight };
   })()`);
-  await ev(`localStorage.setItem("sanguo-atlas:sidebar-collapsed", "1")`);
+  await ev(`sessionStorage.setItem("sanguo-atlas:sidebar-collapsed", "1")`);
   await nav(BASE);
   await sleep(150);
   const m5c = await ev(`(() => ({
@@ -2570,9 +2616,9 @@ try {
     state: document.body.dataset.sheet,
     sheetH: Math.round(document.getElementById("sidebar").getBoundingClientRect().height),
     vh: window.innerHeight,
-    stored: localStorage.getItem("sanguo-atlas:sidebar-collapsed"),
+    stored: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed"),
   }))()`);
-  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   await nav(BASE);
   await sleep(200);
   const m6 = await ev(`(async () => {
@@ -2779,14 +2825,14 @@ try {
   check("18.10 320px narrow: timeline header hides title, fits panel without overflow while clear-year visible", m9.vw === 320 && m9.open && m9.titleDisplay === "none" && m9.headOverflow <= 1 && m9.actionsFit && m9.headInPanel && m9.resetShown, JSON.stringify(m9));
 
   // 18.11 桌面时间轴展开自动临时收起侧栏，关闭恢复；手动展开侧栏时面板让位不叠压
-  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   await nav(BASE);
   const s11a = await ev(`(async () => {
     document.getElementById("timeline-toggle").click();
     const collapsed = await __T.waitFor(() => document.body.classList.contains("sidebar-collapsed") && document.body.classList.contains("timeline-open") && getComputedStyle(document.getElementById("sidebar")).visibility === "hidden");
     const pr = document.getElementById("timeline-panel").getBoundingClientRect();
     const sr = document.getElementById("sidebar").getBoundingClientRect();
-    const stored = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    const stored = sessionStorage.getItem("sanguo-atlas:sidebar-collapsed");
     document.getElementById("timeline-close").click();
     const restored = await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed") && !document.body.classList.contains("timeline-open") && getComputedStyle(document.getElementById("sidebar")).visibility !== "hidden");
     return { collapsed, panelLeft: Math.round(pr.left), sidebarRight: Math.round(sr.right), centerDelta: Math.abs((pr.left + pr.right) / 2 - window.innerWidth / 2), stored, restored, label: document.getElementById("sidebar-toggle").getAttribute("aria-label") };
@@ -2795,15 +2841,15 @@ try {
 
   const s11b = await ev(`(async () => {
     document.getElementById("sidebar-toggle").click();
-    const before = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    const before = sessionStorage.getItem("sanguo-atlas:sidebar-collapsed");
     document.getElementById("timeline-toggle").click();
     await __T.waitFor(() => document.body.classList.contains("timeline-open"));
     const openCollapsed = document.body.classList.contains("sidebar-collapsed");
     document.getElementById("timeline-close").click();
     await __T.waitFor(() => !document.body.classList.contains("timeline-open"));
-    const after = { collapsed: document.body.classList.contains("sidebar-collapsed"), stored: localStorage.getItem("sanguo-atlas:sidebar-collapsed") };
+    const after = { collapsed: document.body.classList.contains("sidebar-collapsed"), stored: sessionStorage.getItem("sanguo-atlas:sidebar-collapsed") };
     document.getElementById("sidebar-toggle").click();
-    localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
+    sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed");
     return { before, openCollapsed, after };
   })()`);
   check("18.11b manually collapsed sidebar stays collapsed after timeline close (preference preserved)", s11b.before === "1" && s11b.openCollapsed && s11b.after.collapsed && s11b.after.stored === "1", JSON.stringify(s11b));
@@ -2820,18 +2866,18 @@ try {
     document.getElementById("timeline-close").click();
     const closed = await __T.waitFor(() => !document.body.classList.contains("timeline-open"));
     const staysExpanded = !document.body.classList.contains("sidebar-collapsed");
-    const stored = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
-    localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
+    const stored = sessionStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed");
     return { expanded, layout, closed, staysExpanded, stored };
   })()`);
   check("18.11c manually reopening sidebar during timeline shifts/constrains panel beside sidebar and keeps user choice", s11c.expanded && s11c.layout.width >= 600 && s11c.layout.gap >= 8 && s11c.layout.rightGap >= 8 && s11c.closed && s11c.staysExpanded && s11c.stored === "0", JSON.stringify(s11c));
 
-  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   await nav(BASE + "?year=208");
   const s11d = await ev(`(async () => {
     const collapsed = await __T.waitFor(() => document.body.classList.contains("sidebar-collapsed"));
     const open = document.body.classList.contains("timeline-open");
-    const stored = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
+    const stored = sessionStorage.getItem("sanguo-atlas:sidebar-collapsed");
     document.getElementById("timeline-close").click();
     const restored = await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed"));
     return { collapsed, open, stored, restored };
@@ -2840,7 +2886,7 @@ try {
 
   // 18.12 桌面端点位聚合：低缩放聚合、聚合弹窗居中与成员跳转、阈值散开、筛选联动
   await setMotion("reduce");
-  await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   await nav(BASE);
   await sleep(150);
   const d12a = await ev(`(async () => {

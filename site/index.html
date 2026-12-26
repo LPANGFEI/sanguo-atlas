@@ -51,6 +51,11 @@
 (() => {
   const topbar = document.getElementById("topbar");
   if (topbar) document.documentElement.style.setProperty("--topbar-h", `${Math.round(topbar.getBoundingClientRect().height)}px`);
+  try {
+    if (!window.matchMedia("(max-width: 760px)").matches && sessionStorage.getItem("sanguo-atlas:sidebar-collapsed") === "1") {
+      document.body.classList.add("sidebar-collapsed");
+    }
+  } catch {}
 })();
 </script>
 
@@ -316,6 +321,13 @@
   <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-expanded="true" aria-controls="sidebar" aria-label="收起" title="收起">
     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
+  <script>
+  (() => {
+    if (!document.body.classList.contains("sidebar-collapsed")) return;
+    const btn = document.getElementById("sidebar-toggle");
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.title = "展开"; btn.setAttribute("aria-label", "展开"); }
+  })();
+  </script>
 </div>
 
 <div class="list-preview" id="list-preview" aria-hidden="true" hidden></div>
@@ -346,6 +358,6 @@
   </figure>
 </div>
 <script src="vendor/leaflet.js"></script>
-<script src="app.js?v=20261226x5"></script>
+<script src="app.js?v=20261226x6"></script>
 </body>
 </html>

@@ -2025,7 +2025,9 @@ function setToggleButton(btn, collapsed, labels) {
 function setSidebarCollapsed(collapsed, { persist = true } = {}) {
   document.body.classList.toggle("sidebar-collapsed", collapsed);
   setToggleButton(sidebarToggleEl, collapsed, { expand: "展开", collapse: "收起" });
-  if (persist) storeLocal(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
+  if (persist) {
+    try { sessionStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0"); } catch {}
+  }
 }
 
 let sidebarAutoCollapsed = false;
@@ -2047,7 +2049,7 @@ sidebarToggleEl.addEventListener("click", () => {
 });
 
 try {
-  if (!narrowLayout() && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1") setSidebarCollapsed(true, { persist: false });
+  if (!narrowLayout() && sessionStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1") setSidebarCollapsed(true, { persist: false });
 } catch {}
 
 // ---------- 移动端底部抽屉（bottom sheet）与筛选抽屉 ----------
