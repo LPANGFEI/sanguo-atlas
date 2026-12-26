@@ -91,6 +91,9 @@ export function buildMirror() {
   const mediaSrc = path.join(ROOT, "site", "media");
   if (fs.existsSync(mediaSrc)) copyDir(mediaSrc, path.join(MIRROR, "media"));
 
+  const histSrc = path.join(ROOT, "site", "hist");
+  if (fs.existsSync(histSrc)) copyDir(histSrc, path.join(MIRROR, "hist"));
+
   copyDir(VENDOR, path.join(MIRROR, "vendor"));
   return MIRROR;
 }

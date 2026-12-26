@@ -3282,38 +3282,132 @@ try {
   })()`);
   check("19.12 nearby locate sorts by distance, cancel restores sort, distance option removed, trip action buttons outside dropdown & CSV export", n12.sorted && n12.n === TOTAL && n12.nearest === "北京市" && n12.noDistanceOption && n12.near.sortDisplay === "距离" && n12.near.cancelShown && n12.near.cancelText === "取消定位" && n12.near.status.includes("已定位") && !n12.near.rowHidden && n12.canceled.sortDisplay === "拼音" && n12.canceled.sortVal === "name" && n12.canceled.cancelHidden && n12.canceled.status === "" && n12.canceled.rowHidden && !n12.canceled.located && n12.status.includes("已导出") && n12.exportOutside, JSON.stringify(n12));
 
-  const n13 = await ev(`(() => {
-    const initial = map.hasLayer(histLayer);
-    const note0 = document.getElementById("hist-note");
-    const noteHidden0 = note0.hidden;
-    map.addLayer(histLayer);
-    const labels = document.querySelectorAll(".hist-label").length;
-    const circles = histLayer.getLayers().filter((l) => l instanceof L.CircleMarker).length;
-    const polys = histLayer.getLayers().filter((l) => l instanceof L.Polygon);
-    const cellsOk = polys.length === 16 && polys.every((p) => p.getLatLngs()[0].length >= 3);
-    const noteShown = !note0.hidden && note0.textContent.includes("非史实疆界");
-    map.removeLayer(histLayer);
-    const after = document.querySelectorAll(".hist-label").length;
-    const noteHidden1 = note0.hidden;
-    return { initial, labels, circles, polys: polys.length, cellsOk, noteHidden0, noteShown, after, noteHidden1 };
+  const n13 = await ev(`(async () => {
+    const cb = document.querySelector('input[data-hist-toggle]');
+    const initial = {
+      on: map.hasLayer(histLayer),
+      noteHidden: document.getElementById('hist-note').hidden,
+      status: histLoad.status,
+      checkbox: !!cb,
+      checked: cb ? cb.checked : null,
+      legendHidden: [...document.querySelectorAll('[data-hist-legend]')].every((el) => el.hidden),
+      legendCount: document.querySelectorAll('[data-hist-legend]').length,
+    };
+    cb.click();
+    const loaded = await __T.waitFor(() => histLoad.status === 'ready' && map.hasLayer(histLayer) && document.querySelectorAll('.hist-state-label').length === 16, 2500);
+    const d262 = {
+      loaded,
+      on: map.hasLayer(histLayer),
+      stateLabels: document.querySelectorAll('.hist-state-label').length,
+      regimeLabels: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent),
+      capLabels: [...document.querySelectorAll('.hist-cap-label')].map((e) => e.textContent),
+      polygons: histLayer.getLayers().filter((l) => l instanceof L.Polygon).length,
+      borders: histLayer.getLayers().filter((l) => l instanceof L.Polyline && !(l instanceof L.Polygon)).length,
+      note: document.getElementById('hist-note').textContent,
+      legendShown: [...document.querySelectorAll('[data-hist-legend]')].filter((el) => !el.hidden).length,
+      legendHtmlOk: [...document.querySelectorAll('[data-hist-legend]')].every((el) => !el.hidden && el.textContent.includes('262 基准') && el.textContent.includes('粗墨线')),
+      checked: cb.checked,
+      stateNames: [...document.querySelectorAll('.hist-state-label')].map((e) => e.textContent),
+    };
+    setTimelineYear(200, { fit: false });
+    const ok184 = await __T.waitFor(() => document.querySelectorAll('.hist-state-label').length === 13, 1200);
+    const d184 = {
+      ok: ok184,
+      stateLabels: document.querySelectorAll('.hist-state-label').length,
+      seatLabels: document.querySelectorAll('.hist-seat-label').length,
+      stateNames: [...document.querySelectorAll('.hist-state-label')].map((e) => e.textContent),
+      note: document.getElementById('hist-note').textContent,
+      legend: (document.querySelectorAll('.hist-legend:not([hidden])')[0] || {}).textContent || '',
+      polygons: histLayer.getLayers().filter((l) => l instanceof L.Polygon).length,
+    };
+    map.setView([35, 110], 6, { animate: false });
+    const okZ6 = await __T.waitFor(() => histLayer.hasLayer(histCmdDots) && !histLayer.hasLayer(histCmdLabels), 1200);
+    const z6 = { ok: okZ6, dots: histCmdDots.getLayers().length, hasDots: histLayer.hasLayer(histCmdDots), hasNames: histLayer.hasLayer(histCmdLabels) };
+    map.setView([35, 110], 7, { animate: false });
+    const okZ7 = await __T.waitFor(() => histLayer.hasLayer(histCmdLabels) && document.querySelectorAll('.hist-cmd-label').length === 105, 1200);
+    const z7 = { ok: okZ7, cmdLabels: document.querySelectorAll('.hist-cmd-label').length, hasNames: histLayer.hasLayer(histCmdLabels) };
+    setTimelineYear(264, { fit: false });
+    const ok264 = await __T.waitFor(() => document.querySelectorAll('.hist-state-label').length === 0 && document.querySelectorAll('.hist-regime-label').length === 2, 1200);
+    const t264 = { ok: ok264, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent), note: document.getElementById('hist-note').textContent, marks: histLayer.getLayers().filter((l) => l instanceof L.CircleMarker).length };
+    setTimelineYear(270, { fit: false });
+    const ok270 = await __T.waitFor(() => [...document.querySelectorAll('.hist-regime-label')].some((e) => e.textContent === '晋'), 1200);
+    const t270 = { ok: ok270, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent) };
+    setTimelineYear(280, { fit: false });
+    const ok280 = await __T.waitFor(() => document.querySelectorAll('.hist-regime-label').length === 1, 1200);
+    const t280 = { ok: ok280, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent), note: document.getElementById('hist-note').textContent };
+    setTimelineYear(null, { fit: false });
+    const okDefault = await __T.waitFor(() => document.querySelectorAll('.hist-state-label').length === 16, 1200);
+    const back = { ok: okDefault, note: document.getElementById('hist-note').textContent };
+    const inGeom = (pt, geom) => {
+      const [x, y] = pt;
+      return geom.coordinates.some((poly) => {
+        const r = poly[0];
+        let inside = false;
+        for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+          const [x1, y1] = r[i], [x2, y2] = r[j];
+          if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) inside = !inside;
+        }
+        return inside;
+      });
+    };
+    const s262 = Object.fromEntries(histLoad.d262.states.map((s) => [s.id, s]));
+    const s184 = Object.fromEntries(histLoad.d184.states.map((s) => [s.id, s]));
+    const geo = {
+      yongRings: s262.wei_yong.geometry.coordinates.length,
+      jiaoRings: s262.wu_jiao.geometry.coordinates.length,
+      longyouInYong: inGeom([106.0, 35.0], s262.wei_yong.geometry),
+      hainanInJiao: inGeom([109.8, 19.4], s262.wu_jiao.geometry),
+      wuchangWu: inGeom([114.89, 30.4], s262.wu_yang.geometry) && !inGeom([114.89, 30.4], s262.wei_yang.geometry),
+      hefeiWei: inGeom([117.28, 31.86], s262.wei_yang.geometry),
+      fuzhou184: inGeom([119.3, 26.08], s184.yang.geometry),
+      fuzhou262: inGeom([119.3, 26.08], s262.wu_yang.geometry),
+      ningbo184: inGeom([121.55, 29.87], s184.yang.geometry),
+      wenzhou184: inGeom([120.7, 28.0], s184.yang.geometry),
+      hanshou: s184.jing.seat.coord,
+      longbian: s184.jiao.seat.coord,
+    };
+    cb.click();
+    const off = await __T.waitFor(() => !map.hasLayer(histLayer) && document.getElementById('hist-note').hidden && [...document.querySelectorAll('[data-hist-legend]')].every((el) => el.hidden), 800);
+    cb.click();
+    const on2 = await __T.waitFor(() => map.hasLayer(histLayer) && document.querySelectorAll('.hist-state-label').length === 16, 1200);
+    return { initial, d262, d184, z6, z7, t264, t270, t280, back, geo, re: { off, on2, checked: cb.checked } };
   })()`);
-  check("19.13 historical commandery schematic overlay off by default (16 nodes + Voronoi cells + note) & togglable", !n13.initial && n13.labels > 10 && n13.circles > 10 && n13.polys === 16 && n13.cellsOk && n13.noteHidden0 && n13.noteShown && n13.after === 0 && n13.noteHidden1, JSON.stringify(n13));
+  const n13ok = !n13.initial.on && n13.initial.noteHidden && n13.initial.status === "idle" && n13.initial.checkbox && n13.initial.checked === false && n13.initial.legendHidden && n13.initial.legendCount >= 2
+    && n13.d262.loaded && n13.d262.on && n13.d262.stateLabels === 16 && n13.d262.polygons === 19 && n13.d262.borders >= 5
+    && n13.d262.regimeLabels.length === 3 && n13.d262.capLabels.length === 3 && n13.d262.note.includes("262 基准") && n13.d262.note.includes("非精确疆界")
+    && n13.d262.legendShown >= 2 && n13.d262.legendHtmlOk && n13.d262.checked && n13.d262.stateNames.includes("魏荆州") && n13.d262.stateNames.includes("吴扬州")
+    && n13.d184.ok && n13.d184.stateLabels === 13 && n13.d184.stateNames.includes("司隶") && n13.d184.polygons === 14 && n13.d184.seatLabels === 13
+    && n13.d184.note.includes("184 基准") && n13.d184.legend.includes("州界")
+    && n13.z6.ok && n13.z6.dots === 105 && n13.z6.hasDots && !n13.z6.hasNames
+    && n13.z7.ok && n13.z7.cmdLabels === 105 && n13.z7.hasNames
+    && n13.t264.ok && n13.t264.regimes.includes("魏") && n13.t264.regimes.includes("孙吴") && n13.t264.note.includes("264 魏/吴") && n13.t264.marks === 16
+    && n13.t270.ok && n13.t270.regimes.includes("晋") && n13.t270.regimes.includes("孙吴")
+    && n13.t280.ok && n13.t280.regimes[0] === "晋" && n13.t280.note.includes("晋统一")
+    && n13.back.ok && n13.back.note.includes("262 基准")
+    && n13.geo.yongRings === 2 && n13.geo.jiaoRings === 2 && n13.geo.longyouInYong && n13.geo.hainanInJiao
+    && n13.geo.wuchangWu && n13.geo.hefeiWei && n13.geo.fuzhou184 && n13.geo.fuzhou262 && n13.geo.ningbo184 && n13.geo.wenzhou184
+    && n13.geo.hanshou[0] === 112.0 && n13.geo.hanshou[1] === 28.95 && n13.geo.longbian[0] === 105.95
+    && n13.re.off && n13.re.on2 && n13.re.checked;
+  check("19.13 history layer: off by default + lazy load, 262 base/184 base/tail derived, state/commandery zoom thresholds, legend & note & toggle, geometry fixes (multi-poly/魏扬/沿海/汉寿/龙编)", n13ok, JSON.stringify(n13));
 
   await setMobile(390, 844);
   await nav(BASE);
-  const n13b = await ev(`(() => {
-    map.addLayer(histLayer);
-    const noteEl = document.getElementById("hist-note");
+  const n13b = await ev(`(async () => {
+    const cb = document.querySelector('input[data-hist-toggle]');
+    cb.click();
+    const loaded = await __T.waitFor(() => histLoad.status === 'ready' && map.hasLayer(histLayer) && document.querySelectorAll('.hist-state-label').length === 16, 2500);
+    const noteEl = document.getElementById('hist-note');
     const shown = !noteEl.hidden;
     const rect = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
     const note = rect("#hist-note");
     const cap = rect(".timeline-capsule");
     const overlap = note.l < cap.r && note.r > cap.l && note.t < cap.b && note.b > cap.t;
-    map.removeLayer(histLayer);
-    return { shown, note: [Math.round(note.l), Math.round(note.t), Math.round(note.r), Math.round(note.b)], cap: [Math.round(cap.l), Math.round(cap.t), Math.round(cap.r), Math.round(cap.b)], overlap };
+    cb.click();
+    const off = await __T.waitFor(() => !map.hasLayer(histLayer) && noteEl.hidden, 800);
+    return { loaded, shown, off, note: [Math.round(note.l), Math.round(note.t), Math.round(note.r), Math.round(note.b)], cap: [Math.round(cap.l), Math.round(cap.t), Math.round(cap.r), Math.round(cap.b)], overlap };
   })()`);
   await setMobile();
-  check("19.13b mobile hist note sits above timeline capsule without overlap", n13b.shown && !n13b.overlap && n13b.note[1] < n13b.cap[1], JSON.stringify(n13b));
+  check("19.13b mobile hist note sits above timeline capsule without overlap", n13b.loaded && n13b.shown && n13b.off && !n13b.overlap && n13b.note[1] < n13b.cap[1], JSON.stringify(n13b));
 
   await ev(`localStorage.removeItem("sanguo-atlas:legend-collapsed"); sessionStorage.removeItem("sanguo-atlas:legend-more-open"); true`);
   await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 700, deviceScaleFactor: 1, mobile: false });

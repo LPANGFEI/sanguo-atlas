@@ -1777,6 +1777,22 @@ mark { background: rgba(226, 191, 122, .45); color: inherit; padding: 0 1px; bor
   font-size: 11px;
   line-height: 1.5;
   pointer-events: none;
+  max-width: min(520px, calc(100vw - 120px));
+}
+#hist-note.error {
+  pointer-events: auto;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#hist-note button {
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
 }
 body.sidebar-collapsed #hist-note { left: 12px; }
 #hist-note[hidden] { display: none; }
@@ -1854,17 +1870,84 @@ body.sidebar-collapsed #hist-note { left: 12px; }
 }
 .media-lightbox-fig figcaption { max-width: 80vw; color: #eee; font-size: 13px; text-align: center; line-height: 1.5; }
 
+.hist-icon { background: none; border: 0; }
 .hist-label {
-  padding: 0 4px;
-  border: 1px solid rgba(120, 90, 60, .35);
-  border-radius: 3px;
-  background: rgba(250, 250, 248, .82);
-  color: #5c4634;
-  font-family: inherit;
-  font-size: 11px;
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
+  font-family: inherit;
+  white-space: nowrap;
+  color: #40342a;
+  text-shadow: 0 1px 0 rgba(250, 250, 248, .95), 0 0 4px rgba(250, 250, 248, .95), 0 0 8px rgba(250, 250, 248, .85);
+  transform: translate(-50%, -50%);
 }
 .hist-label::before { display: none; }
+.hist-state-label { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
+.hist-regime-label {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: rgba(52, 44, 36, .72);
+}
+.hist-seat-label { font-size: 10.5px; color: #5b4a3a; transform: translate(9px, -50%); }
+.hist-cap-label { font-size: 12px; font-weight: 700; color: #3a2f26; transform: translate(10px, -50%); }
+.hist-cmd-label { font-size: 9.5px; color: #6b5a48; transform: translate(-50%, -150%); }
+.hist-xiyu-label { font-size: 11px; color: #6f6a60; letter-spacing: 1px; }
+
+/* 历史州郡图例（默认 hidden，图层开启才显；不改变首屏视觉基线） */
+#legend .legend-body > .hist-legend,
+#theme-legend .legend-body > .hist-legend,
+#sheet-legend-body > .hist-legend {
+  display: block;
+  justify-self: auto;
+}
+#legend .legend-body > .hist-legend[hidden],
+#theme-legend .legend-body > .hist-legend[hidden],
+#sheet-legend-body > .hist-legend[hidden] { display: none; }
+.hist-legend {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-soft);
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.hist-legend[hidden] { display: none; }
+.hist-legend-title { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.hist-legend-grid { display: flex; flex-wrap: wrap; gap: 3px 8px; margin-bottom: 5px; }
+.hist-chip { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.hist-chip i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, .18);
+}
+.hist-rule { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 3px 0; }
+.hist-rule-line { display: inline-block; width: 18px; height: 0; }
+.hist-rule-line.thin { border-top: 1.5px solid #6f665b; }
+.hist-rule-line.thick { border-top: 3px solid #3f3a33; }
+.hist-symbol-cap {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #3f3a33;
+  border-radius: 50%;
+  background: #fafaf8;
+  vertical-align: -1px;
+}
+.hist-symbol-seat {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6f665b;
+  vertical-align: 1px;
+}
+.hist-legend-note { margin-top: 4px; font-size: 10px; line-height: 1.45; color: var(--ink-soft); }
 
 /* 移动端专属结构（桌面隐藏） */
 .sheet-handle,

@@ -126,6 +126,21 @@ CANONICAL_FILES = set(DATA_FILES)
 
 CANDIDATE_DIR = Path("data/candidates")
 
+# 历史州郡示意层（docs/10）：独立前端资产 site/hist/，不计入遗迹条数
+HIST_DIR = Path("site/hist")
+HIST_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+HIST_LNG_MIN, HIST_LNG_MAX = 70.0, 140.0
+HIST_LAT_MIN, HIST_LAT_MAX = 0.0, 55.0
+HIST_CMD_STATUSES = {"示意", "已核"}
+HIST_STATE184 = {"司隶", "豫州", "冀州", "兖州", "徐州", "青州", "荆州", "扬州", "益州", "凉州", "并州", "幽州", "交州"}
+HIST_STAGE_GROUPS = {
+    "three": {"wei": 12, "shu": 1, "wu": 3},
+    "wei_wu": {"wei": 13, "wu": 3},
+    "jin_wu": {"jin": 13, "wu": 3},
+    "jin": {"jin": 16},
+}
+HIST_STAGE_RANGES = {"three": (220, 263), "wei_wu": (264, 264), "jin_wu": (265, 279), "jin": (280, 280)}
+
 # README 当前数字锚点：『当前 N 条，一级 A、二级 B』（2026-12-20 起只收一级/二级）
 README_ANCHOR = re.compile(r"当前 (\d+) 条，一级 (\d+)、二级 (\d+)")
 # README 其余可机读数字：名人墓主题座数 + 目录树分文件条数
@@ -165,6 +180,7 @@ class Report:
         self.events_stats: dict | None = None
         self.people_stats: dict | None = None
         self.alias_stats: dict | None = None
+        self.hist_stats: dict | None = None
 
     def error(self, where: str, message: str) -> None:
         self.errors.append(f"{where}: {message}")
@@ -1208,6 +1224,343 @@ def check_event_aliases(report: Report) -> None:
     report.alias_stats = {"count": len(aliases)}
 
 
+def check_history(report: Report) -> None:
+    """历史州郡示意层 site/hist/ 校验（docs/10）：两档基准 + 派生映射 + 色板/点位/边界闭合。"""
+    def check_coord(coord: object, where: str) -> None:
+        if isinstance(coord, (list, tuple)) and len(coord) == 2 and all(is_number(v) for v in coord):
+            lon, lat = float(coord[0]), float(coord[1])
+            if not (HIST_LNG_MIN <= lon <= HIST_LNG_MAX and HIST_LAT_MIN <= lat <= HIST_LAT_MAX):
+                report.error(where, f"坐标超出历史示意范围：{coord}")
+        else:
+            report.error(where, f"坐标应为 [lon, lat]，实际 {coord!r}")
+
+    def check_ring(ring: object, where: str, min_pts: int = 3) -> None:
+        if not isinstance(ring, list) or len(ring) < min_pts:
+            report.error(where, f"折线/环至少 {min_pts} 个点")
+            return
+        for i, pt in enumerate(ring):
+            check_coord(pt, f"{where}[{i}]")
+
+    def check_multipolygon(geom: object, where: str) -> int:
+        if not isinstance(geom, dict) or geom.get("type") != "MultiPolygon":
+            report.error(where, "geometry 应为 MultiPolygon")
+            return 0
+        coords = geom.get("coordinates")
+        if not isinstance(coords, list) or not coords:
+            report.error(where, "MultiPolygon coordinates 不能为空")
+            return 0
+        n = 0
+        for i, poly in enumerate(coords):
+            if not isinstance(poly, list) or not poly:
+                report.error(f"{where}.coordinates[{i}]", "多边形不能为空")
+                continue
+            if len(poly) != 1:
+                report.error(f"{where}.coordinates[{i}]", "每个 polygon 应仅含 1 个外环（多块请拆成多个 polygon）")
+            n += 1
+            for j, ring in enumerate(poly):
+                check_ring(ring, f"{where}.coordinates[{i}][{j}]")
+        return n
+
+    def point_in_geom(coord: object, geom: object) -> bool:
+        if not (isinstance(coord, (list, tuple)) and len(coord) == 2 and all(is_number(v) for v in coord)):
+            return False
+        if not isinstance(geom, dict) or geom.get("type") != "MultiPolygon":
+            return False
+        x, y = float(coord[0]), float(coord[1])
+        coords = geom.get("coordinates")
+        if not isinstance(coords, list):
+            return False
+        for poly in coords:
+            if not isinstance(poly, list) or not poly or not isinstance(poly[0], list):
+                continue
+            ring = poly[0]
+            inside = False
+            n = len(ring)
+            for k in range(n):
+                p1, p2 = ring[k], ring[(k + 1) % n]
+                if not (isinstance(p1, (list, tuple)) and len(p1) == 2 and isinstance(p2, (list, tuple)) and len(p2) == 2):
+                    continue
+                x1, y1 = float(p1[0]), float(p1[1])
+                x2, y2 = float(p2[0]), float(p2[1])
+                if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                    inside = not inside
+            if inside:
+                return True
+        return False
+
+    for name in ("index.json", "184.json", "262.json"):
+        if not (HIST_DIR / name).is_file():
+            report.error(str(HIST_DIR / name), f"缺少历史州郡数据 {name}（docs/10）")
+            return
+    index, err = read_json(HIST_DIR / "index.json")
+    if err:
+        report.error(str(HIST_DIR / "index.json"), err); return
+    data184, err = read_json(HIST_DIR / "184.json")
+    if err:
+        report.error(str(HIST_DIR / "184.json"), err); return
+    data262, err = read_json(HIST_DIR / "262.json")
+    if err:
+        report.error(str(HIST_DIR / "262.json"), err); return
+    if not isinstance(index, dict) or not isinstance(data184, dict) or not isinstance(data262, dict):
+        report.error(str(HIST_DIR), "历史州郡 JSON 顶层应为对象"); return
+
+    # index / 年份映射
+    ip = str(HIST_DIR / "index.json")
+    if is_blank(index.get("version")):
+        report.error(ip, "缺少 version")
+    if index.get("default") != "262":
+        report.error(ip, "default 应为 262")
+    snaps = index.get("snapshots")
+    if not isinstance(snaps, dict) or snaps.get("184") != "184.json" or snaps.get("262") != "262.json":
+        report.error(ip, "snapshots 应映射 184→184.json、262→262.json")
+    yrows = index.get("yearMap")
+    if not isinstance(yrows, list) or not yrows:
+        report.error(ip, "yearMap 应为非空数组")
+    else:
+        covered: set[int] = set()
+        expect_from = 184
+        for i, row in enumerate(yrows):
+            w = f"{ip} yearMap[{i}]"
+            if not isinstance(row, dict):
+                report.error(w, "应为对象"); continue
+            fr, to = row.get("from"), row.get("to")
+            if not (is_int(fr) and is_int(to)) or fr > to:
+                report.error(w, f"from/to 非法：{fr!r}—{to!r}"); continue
+            if fr != expect_from:
+                report.error(w, f"年份映射应从 {expect_from} 连续开始，实际 {fr}")
+            expect_from = to + 1
+            snapshot, stage = row.get("snapshot"), row.get("stage")
+            if snapshot not in {"184", "262"}:
+                report.error(w, f"snapshot 非法：{snapshot!r}")
+            elif snapshot == "184":
+                if stage is not None or fr < 184 or to > 219 or row.get("baseYear") != 184:
+                    report.error(w, "184 档应覆盖 184—219、stage 为 null、baseYear=184")
+            else:
+                if stage not in HIST_STAGE_GROUPS:
+                    report.error(w, f"262 档 stage 非法：{stage!r}")
+                else:
+                    lo, hi = HIST_STAGE_RANGES[stage]
+                    if fr < lo or to > hi:
+                        report.error(w, f"stage {stage} 应覆盖 {lo}—{hi}，实际 {fr}—{to}")
+                if row.get("baseYear") != 262:
+                    report.error(w, "262 档 baseYear 应为 262")
+            if is_blank(row.get("label")):
+                report.error(w, "缺少 label")
+        if expect_from != 281:
+            report.error(ip, f"年份映射应覆盖至 280，实际止于 {expect_from - 1}")
+
+    # 184
+    p184 = str(HIST_DIR / "184.json")
+    if data184.get("id") != "184" or data184.get("baseYear") != 184:
+        report.error(p184, "id 应为 184、baseYear 应为 184")
+    st184 = data184.get("states")
+    if not isinstance(st184, list) or len(st184) != 13:
+        report.error(p184, f"states 应为 13 个州，实际 {len(st184) if isinstance(st184, list) else type(st184).__name__}")
+        st184 = st184 if isinstance(st184, list) else []
+    names184 = [s.get("name") for s in st184 if isinstance(s, dict)]
+    if set(names184) != HIST_STATE184 or len(names184) != 13:
+        report.error(p184, f"十三州名单不全或重复：{sorted(names184)}")
+    colors184 = [s.get("color") for s in st184 if isinstance(s, dict)]
+    for i, c in enumerate(colors184):
+        if not isinstance(c, str) or not HIST_HEX.match(c):
+            report.error(f"{p184} states[{i}]", f"color 应为 #RRGGBB，实际 {c!r}")
+    if len(set(colors184)) != len(colors184):
+        report.error(p184, "十三州 color 存在重复")
+    state_ids184: set[str] = set()
+    state_geoms184: dict[str, object] = {}
+    for i, s in enumerate(st184):
+        if not isinstance(s, dict):
+            report.error(f"{p184} states[{i}]", "应为对象"); continue
+        w = f"{p184} states[{i}] ({s.get('name')})"
+        sid = s.get("id")
+        if is_blank(sid) or sid in state_ids184:
+            report.error(w, f"id 缺失或重复：{sid!r}")
+        else:
+            state_ids184.add(sid)
+            if isinstance(s.get("geometry"), dict):
+                state_geoms184[str(sid)] = s.get("geometry")
+        geom = s.get("geometry")
+        check_multipolygon(geom, f"{w}.geometry")
+        check_coord(s.get("label"), f"{w}.label")
+        if not point_in_geom(s.get("label"), geom):
+            report.error(w, "state.label 应落在本州界内")
+        seat = s.get("seat")
+        if not isinstance(seat, dict):
+            report.error(w, "缺少 seat")
+        else:
+            if is_blank(seat.get("name")): report.error(w, "seat.name 缺失")
+            if is_blank(seat.get("modern")): report.error(w, "seat.modern 缺失")
+            check_coord(seat.get("coord"), f"{w}.seat.coord")
+            if not point_in_geom(seat.get("coord"), geom):
+                report.error(w, "seat.coord 应落在本州界内")
+            if is_blank(seat.get("source")): report.error(w, "seat.source 缺失")
+    cmds = data184.get("commanderies")
+    if not isinstance(cmds, list) or len(cmds) != 105:
+        report.error(p184, f"commanderies 应为 105 处可考郡国治所，实际 {len(cmds) if isinstance(cmds, list) else type(cmds).__name__}")
+        cmds = cmds if isinstance(cmds, list) else []
+    cmd_keys: set[tuple[str, str]] = set()
+    for i, c in enumerate(cmds):
+        if not isinstance(c, dict):
+            report.error(f"{p184} commanderies[{i}]", "应为对象"); continue
+        w = f"{p184} commanderies[{i}] ({c.get('name')})"
+        if is_blank(c.get("name")) or is_blank(c.get("seat")):
+            report.error(w, "name / seat 不能为空")
+        if c.get("state") not in state_ids184:
+            report.error(w, f"state 引用不存在：{c.get('state')!r}")
+        key = (str(c.get("state")), str(c.get("name")))
+        if key in cmd_keys:
+            report.error(w, "同州郡国名重复")
+        cmd_keys.add(key)
+        check_coord(c.get("coord"), f"{w}.coord")
+        cstate = c.get("state")
+        if isinstance(cstate, str) and cstate in state_geoms184 and not point_in_geom(c.get("coord"), state_geoms184[cstate]):
+            report.error(w, "coord 应落在所属州界内")
+        if c.get("status") not in HIST_CMD_STATUSES:
+            report.error(w, f"status 应为 {sorted(HIST_CMD_STATUSES)}，实际 {c.get('status')!r}")
+        if is_blank(c.get("source")):
+            report.error(w, "source 缺失")
+
+    # 262
+    p262 = str(HIST_DIR / "262.json")
+    if data262.get("id") != "262" or data262.get("baseYear") != 262:
+        report.error(p262, "id 应为 262、baseYear 应为 262")
+    regs = data262.get("regimes")
+    reg_ids: set[str] = set()
+    if not isinstance(regs, list):
+        report.error(p262, "regimes 应为数组"); regs = []
+    for i, r in enumerate(regs):
+        w = f"{p262} regimes[{i}]"
+        if not isinstance(r, dict) or is_blank(r.get("id")) or is_blank(r.get("name")):
+            report.error(w, "regime 应有 id / name"); continue
+        if r["id"] in reg_ids: report.error(w, f"regime id 重复：{r['id']}")
+        reg_ids.add(r["id"])
+        if not isinstance(r.get("color"), str) or not HIST_HEX.match(r["color"]):
+            report.error(w, f"color 非法：{r.get('color')!r}")
+    if not {"wei", "shu", "wu", "jin"} <= reg_ids:
+        report.error(p262, "regimes 应包含 wei / shu / wu / jin")
+    st262 = data262.get("states")
+    if not isinstance(st262, list) or len(st262) != 16:
+        report.error(p262, f"states 应为 16 个州域，实际 {len(st262) if isinstance(st262, list) else type(st262).__name__}")
+        st262 = st262 if isinstance(st262, list) else []
+    canon_counts: Counter = Counter()
+    state_ids262: set[str] = set()
+    state_geoms262: dict[str, object] = {}
+    state_by_regime: Counter = Counter()
+    seat_names: set[str] = set()
+    for i, s in enumerate(st262):
+        if not isinstance(s, dict):
+            report.error(f"{p262} states[{i}]", "应为对象"); continue
+        w = f"{p262} states[{i}] ({s.get('name')})"
+        sid = s.get("id")
+        if is_blank(sid) or sid in state_ids262:
+            report.error(w, f"id 缺失或重复：{sid!r}")
+        else:
+            state_ids262.add(sid)
+            if isinstance(s.get("geometry"), dict):
+                state_geoms262[str(sid)] = s.get("geometry")
+        if is_blank(s.get("name")) or is_blank(s.get("canonical")):
+            report.error(w, "name / canonical 不能为空")
+        canon_counts[str(s.get("canonical"))] += 1
+        regime = s.get("regime")
+        if regime not in {"wei", "shu", "wu"}:
+            report.error(w, f"regime 应为 wei/shu/wu，实际 {regime!r}")
+        else:
+            state_by_regime[regime] += 1
+        geom = s.get("geometry")
+        check_multipolygon(geom, f"{w}.geometry")
+        check_coord(s.get("label"), f"{w}.label")
+        if not point_in_geom(s.get("label"), geom):
+            report.error(w, "state.label 应落在本州域界内")
+        seat = s.get("seat")
+        if not isinstance(seat, dict):
+            report.error(w, "缺少 seat")
+        else:
+            if is_blank(seat.get("name")): report.error(w, "seat.name 缺失")
+            else: seat_names.add(str(seat.get("name")))
+            check_coord(seat.get("coord"), f"{w}.seat.coord")
+            if not point_in_geom(seat.get("coord"), geom):
+                report.error(w, "seat.coord 应落在本州域界内")
+            if not isinstance(seat.get("capital"), bool):
+                report.error(w, "seat.capital 应为布尔")
+    if dict(state_by_regime) != {"wei": 12, "shu": 1, "wu": 3}:
+        report.error(p262, f"262 政权州域数应为 魏12/蜀1/吴3，实际 {dict(state_by_regime)}")
+    if canon_counts.get("荆州") != 2 or canon_counts.get("扬州") != 2:
+        report.error(p262, "262 应有 14 个州名、16 个州域（荆州/扬州各魏吴并置）")
+    xiyu = data262.get("xiyu")
+    if not isinstance(xiyu, dict):
+        report.error(p262, "缺少 xiyu")
+    else:
+        if is_blank(xiyu.get("name")): report.error(p262, "xiyu.name 缺失")
+        check_coord(xiyu.get("label"), f"{p262} xiyu.label")
+        check_multipolygon(xiyu.get("geometry"), f"{p262} xiyu.geometry")
+        if not point_in_geom(xiyu.get("label"), xiyu.get("geometry")):
+            report.error(p262, "xiyu.label 应落在西域长史府范围内")
+    stages = data262.get("stages")
+    if not isinstance(stages, dict) or set(stages) != set(HIST_STAGE_GROUPS):
+        report.error(p262, f"stages 键应为 {sorted(HIST_STAGE_GROUPS)}")
+        stages = stages if isinstance(stages, dict) else {}
+    for key, expect in HIST_STAGE_GROUPS.items():
+        st = stages.get(key)
+        w = f"{p262} stages.{key}"
+        if not isinstance(st, dict):
+            report.error(w, "应为对象"); continue
+        groups = st.get("groups")
+        gmap = st.get("groupByState")
+        if not isinstance(groups, list) or not groups:
+            report.error(w, "groups 不能为空"); groups = []
+        gids = {g.get("id") for g in groups if isinstance(g, dict)}
+        for g in groups:
+            if not isinstance(g, dict) or g.get("id") not in reg_ids or is_blank(g.get("name")):
+                report.error(w, f"group 非法：{g!r}")
+        if not isinstance(gmap, dict) or set(gmap) != state_ids262:
+            report.error(w, "groupByState 必须覆盖全部 16 个州域")
+        else:
+            cnt = Counter(gmap.values())
+            bad = {g: cnt.get(g, 0) for g in gids if cnt.get(g, 0) != expect.get(g, -1)}
+            if set(cnt) != set(expect) or bad:
+                report.error(w, f"分组州域数应为 {expect}，实际 {dict(cnt)}")
+        borders = st.get("borders")
+        if not isinstance(borders, list) or not borders:
+            report.error(w, "borders 不能为空")
+        else:
+            for i, chain in enumerate(borders):
+                check_ring(chain, f"{w}.borders[{i}]", 2)
+        labels = st.get("labels")
+        if not isinstance(labels, list) or not labels:
+            report.error(w, "labels 不能为空")
+        else:
+            for i, lb in enumerate(labels):
+                if not isinstance(lb, dict) or is_blank(lb.get("text")) or lb.get("group") not in gids:
+                    report.error(f"{w}.labels[{i}]", f"label 非法：{lb!r}")
+                else:
+                    check_coord(lb.get("coord"), f"{w}.labels[{i}].coord")
+                    if isinstance(gmap, dict):
+                        allowed = [sid for sid, gid in gmap.items() if gid == lb.get("group") and sid in state_geoms262]
+                        if allowed and not any(point_in_geom(lb.get("coord"), state_geoms262[sid]) for sid in allowed):
+                            report.error(f"{w}.labels[{i}]", "label 应落在所属政权州域范围内")
+        caps = st.get("capitals")
+        if not isinstance(caps, list) or not caps:
+            report.error(w, "capitals 不能为空")
+        else:
+            for cap in caps:
+                if cap not in seat_names:
+                    report.error(w, f"capitals 引用不存在的州治/都城：{cap!r}")
+    colors = data262.get("colors")
+    if not isinstance(colors, dict):
+        report.error(p262, "缺少 colors")
+    else:
+        for k in ("xiyu", "regimeLine", "stateLine"):
+            if not isinstance(colors.get(k), str) or not HIST_HEX.match(colors[k]):
+                report.error(p262, f"colors.{k} 应为 #RRGGBB")
+
+    report.hist_stats = {
+        "states184": len(st184),
+        "commanderies": len(cmds),
+        "states262": len(st262),
+        "stages": len(stages),
+    }
+
+
 def print_status_section(report: Report) -> None:
     print("\n—— 看板 ——")
     for name, stats in report.file_stats.items():
@@ -1265,6 +1618,12 @@ def print_status_section(report: Report) -> None:
         f"  媒体层：{totals['media_points']} 条配图｜{totals['media_total']} 张"
         "（site/media/，docs/09 §2，只读统计）"
     )
+    if report.hist_stats:
+        hs = report.hist_stats
+        print(
+            f"  历史州郡：184 十三州 {hs['states184']} 州 / {hs['commanderies']} 郡国治所｜"
+            f"262 十六州域 {hs['states262']} / {hs['stages']} 派生态（site/hist/，docs/10，只读统计）"
+        )
     if provinces:
         prov_line = "、".join(f"{p}{n}" for p, n in provinces.most_common())
         print(f"  省份覆盖（条）：{prov_line}")
@@ -1431,6 +1790,7 @@ def main(argv: list[str] | None = None) -> int:
         check_event_aliases(report)
         check_readme(report)
         check_site_counts(report)
+        check_history(report)
 
     for message in report.errors:
         print(f"ERROR  {message}")

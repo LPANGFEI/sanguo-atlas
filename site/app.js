@@ -128,110 +128,325 @@ map.on("baselayerchange", (e) => {
   hideTileWarning();
 });
 const HIST_LAYER_NAME = "历史州郡示意（参考）";
-const HIST_SEEDS = [
-  ["冀州 · 邺", 36.33, 114.20], ["幽州 · 蓟", 39.90, 116.40], ["并州 · 晋阳", 37.87, 112.55],
-  ["青州 · 临淄", 36.85, 118.30], ["兖州 · 濮阳", 35.76, 115.02], ["徐州 · 下邳", 34.30, 117.96],
-  ["扬州 · 建业", 32.06, 118.80], ["荆州 · 襄阳", 32.02, 112.13], ["益州 · 成都", 30.66, 104.06],
-  ["凉州 · 姑臧", 37.93, 102.64], ["交州 · 龙编", 21.05, 105.85], ["雍州 · 长安", 34.26, 108.94],
-  ["司隶 · 洛阳", 34.62, 112.45], ["豫州 · 许", 34.03, 113.85], ["吴郡 · 吴", 31.30, 120.62],
-  ["汉中 · 南郑", 33.07, 107.03],
-];
-
-function convexHull(points) {
-  const pts = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
-  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const lower = [];
-  for (const p of pts) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-    lower.push(p);
-  }
-  const upper = [];
-  for (let i = pts.length - 1; i >= 0; i--) {
-    const p = pts[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-    upper.push(p);
-  }
-  lower.pop();
-  upper.pop();
-  return lower.concat(upper);
-}
-
-function clipByBisector(poly, a, b) {
-  const nx = b.x - a.x;
-  const ny = b.y - a.y;
-  const mx = (a.x + b.x) / 2;
-  const my = (a.y + b.y) / 2;
-  const side = (p) => (p.x - mx) * nx + (p.y - my) * ny;
-  const out = [];
-  for (let i = 0; i < poly.length; i++) {
-    const cur = poly[i];
-    const prev = poly[(i + poly.length - 1) % poly.length];
-    const dc = side(cur);
-    const dp = side(prev);
-    const curIn = dc <= 0;
-    const prevIn = dp <= 0;
-    if (curIn !== prevIn) {
-      const t = dp / (dp - dc);
-      out.push({ x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t });
-    }
-    if (curIn) out.push(cur);
-  }
-  return out;
-}
-
-// 几何示意分区：以州治点为种子生成 Voronoi 邻域（凸包外扩 18% 作范围），不取自任何历史舆图
-function histSchematicCells() {
-  const crs = L.CRS.EPSG3857;
-  const seeds = HIST_SEEDS.map(([name, lat, lng]) => ({ name, p: crs.project(L.latLng(lat, lng)) }));
-  const hull = convexHull(seeds.map((s) => s.p));
-  const cx = hull.reduce((sum, p) => sum + p.x, 0) / hull.length;
-  const cy = hull.reduce((sum, p) => sum + p.y, 0) / hull.length;
-  const extent = hull.map((p) => ({ x: cx + (p.x - cx) * 1.18, y: cy + (p.y - cy) * 1.18 }));
-  return seeds.map((seed, i) => {
-    let poly = extent;
-    seeds.forEach((other, j) => {
-      if (i !== j) poly = clipByBisector(poly, seed.p, other.p);
-    });
-    return poly.map((p) => crs.unproject(L.point(p.x, p.y)));
-  });
-}
-
+const HIST_DATA_VERSION = "20261226b";
+const HIST_CMD_DOT_ZOOM = 6;
+const HIST_CMD_LABEL_ZOOM = 7;
 const histLayer = L.layerGroup();
-histSchematicCells().forEach((cell) => {
-  histLayer.addLayer(L.polygon(cell, {
-    color: "#7a5c3e",
-    weight: 1.5,
-    opacity: 0.55,
-    dashArray: "6 5",
-    fillColor: "#e8d9b8",
-    fillOpacity: 0.18,
-    interactive: false,
-  }));
-});
-HIST_SEEDS.forEach(([name, lat, lng]) => {
-  histLayer.addLayer(L.circleMarker([lat, lng], {
-    radius: 4,
-    color: "#7a5c3e",
-    weight: 1.5,
-    fillColor: "#e8d9b8",
-    fillOpacity: 0.9,
-    interactive: false,
-  }));
-  const label = L.divIcon({
+const histCmdDots = L.layerGroup();
+const histCmdLabels = L.layerGroup();
+const histLoad = { status: "idle", index: null, d184: null, d262: null, error: "" };
+let histWanted = false;
+let histRenderKey = "";
+let histContext = null;
+
+function histLatLng(c) { return [c[1], c[0]]; }
+function histRings(geometry) {
+  if (!geometry || geometry.type !== "MultiPolygon") return [];
+  return geometry.coordinates.map((poly) => (poly[0] || []).map(([lon, lat]) => [lat, lon]));
+}
+function histIcon(text, cls) {
+  return L.divIcon({
     className: "hist-icon",
-    html: `<span class="hist-label" style="white-space:nowrap">${name}</span>`,
+    html: `<span class="hist-label ${cls}">${esc(text)}</span>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   });
-  histLayer.addLayer(L.marker([lat, lng], { icon: label, interactive: false, keyboard: false }));
-});
-const histNoteEl = document.getElementById("hist-note");
-function syncHistNote() {
-  if (histNoteEl) histNoteEl.hidden = !map.hasLayer(histLayer);
 }
-map.on("layeradd layerremove", (e) => {
-  if (e.layer === histLayer) syncHistNote();
+function histAddLabel(coord, text, cls) {
+  histLayer.addLayer(L.marker(histLatLng(coord), { icon: histIcon(text, cls), interactive: false, keyboard: false }));
+}
+function histContextForYear(year) {
+  const idx = histLoad.index;
+  if (!idx || !Array.isArray(idx.yearMap)) return null;
+  const rows = idx.yearMap;
+  if (year === null || year === undefined) {
+    const row = rows.find((r) => r.snapshot === "262" && r.stage === "three") || rows[0];
+    return row ? { ...row, year: null } : null;
+  }
+  const n = Number(year);
+  const row = rows.find((r) => n >= r.from && n <= r.to) || rows.find((r) => r.snapshot === "262");
+  return row ? { ...row, year: n } : null;
+}
+function histKey(ctx) { return ctx ? `${ctx.snapshot}:${ctx.stage || ""}` : ""; }
+
+function histRender184(d) {
+  d.states.forEach((state) => {
+    histRings(state.geometry).forEach((ring) => {
+      histLayer.addLayer(L.polygon(ring, {
+        color: state.color,
+        weight: 1.05,
+        opacity: 0.8,
+        fillColor: state.color,
+        fillOpacity: 0.28,
+        interactive: false,
+      }));
+    });
+    histAddLabel(state.label, state.name, "hist-state-label");
+    const seat = state.seat;
+    histLayer.addLayer(L.circleMarker(histLatLng(seat.coord), {
+      radius: 3.8,
+      color: "#6f665b",
+      weight: 1.4,
+      fillColor: "#fafaf8",
+      fillOpacity: 1,
+      interactive: false,
+    }));
+    histAddLabel(seat.coord, seat.name, "hist-seat-label");
+  });
+  (d.commanderies || []).forEach((c) => {
+    histCmdDots.addLayer(L.circleMarker(histLatLng(c.coord), {
+      radius: 2.0,
+      color: "#7a6a58",
+      weight: 0.8,
+      fillColor: "#8a7a66",
+      fillOpacity: 0.82,
+      interactive: false,
+    }));
+    histCmdLabels.addLayer(L.marker(histLatLng(c.coord), {
+      icon: histIcon(c.name, "hist-cmd-label"),
+      interactive: false,
+      keyboard: false,
+    }));
+  });
+}
+
+function histRender262(d, stageKey) {
+  const stage = d.stages && d.stages[stageKey];
+  if (!stage) return;
+  const regimeColors = Object.fromEntries((d.regimes || []).map((r) => [r.id, r.color]));
+  const isThree = stageKey === "three";
+  d.states.forEach((state) => {
+    const gid = stage.groupByState[state.id];
+    const color = regimeColors[gid] || "#8c877c";
+    histRings(state.geometry).forEach((ring) => {
+      histLayer.addLayer(L.polygon(ring, {
+        stroke: isThree,
+        color: isThree ? (d.colors.stateLine || "#6f665b") : color,
+        weight: isThree ? 1.0 : 0,
+        opacity: isThree ? 0.62 : 0,
+        fillColor: color,
+        fillOpacity: isThree ? 0.22 : 0.26,
+        interactive: false,
+      }));
+    });
+    if (isThree) histAddLabel(state.label, state.name, "hist-state-label");
+  });
+  histRings(d.xiyu.geometry).forEach((ring) => {
+    histLayer.addLayer(L.polygon(ring, {
+      color: d.colors.xiyu || "#8c877c",
+      weight: 1,
+      opacity: 0.65,
+      fillColor: d.colors.xiyu || "#8c877c",
+      fillOpacity: 0.18,
+      dashArray: "4 3",
+      interactive: false,
+    }));
+  });
+  histAddLabel(d.xiyu.label, d.xiyu.name, "hist-xiyu-label");
+  (stage.borders || []).forEach((chain) => {
+    histLayer.addLayer(L.polyline(chain.map(histLatLng), {
+      color: d.colors.regimeLine || "#3f3a33",
+      weight: 2.4,
+      opacity: 0.85,
+      lineJoin: "round",
+      interactive: false,
+    }));
+  });
+  (stage.labels || []).forEach((l) => histAddLabel(l.coord, l.text, "hist-regime-label"));
+  const capNames = new Set(stage.capitals || []);
+  d.states.forEach((state) => {
+    const seat = state.seat;
+    const isCap = capNames.has(seat.name);
+    histLayer.addLayer(L.circleMarker(histLatLng(seat.coord), {
+      radius: isCap ? 4.2 : 2.6,
+      color: "#3f3a33",
+      weight: isCap ? 1.8 : 1,
+      fillColor: isCap ? "#fafaf8" : "#6f665b",
+      fillOpacity: 1,
+      interactive: false,
+    }));
+    histAddLabel(seat.coord, seat.name, isCap ? "hist-cap-label" : "hist-seat-label");
+  });
+}
+
+function histSyncZoom() {
+  if (!map.hasLayer(histLayer)) return;
+  const is184 = histContext && histContext.snapshot === "184";
+  const z = map.getZoom();
+  const wantDots = is184 && z >= HIST_CMD_DOT_ZOOM;
+  const wantLabels = is184 && z >= HIST_CMD_LABEL_ZOOM;
+  if (wantDots && !histLayer.hasLayer(histCmdDots)) histLayer.addLayer(histCmdDots);
+  if (!wantDots && histLayer.hasLayer(histCmdDots)) histLayer.removeLayer(histCmdDots);
+  if (wantLabels && !histLayer.hasLayer(histCmdLabels)) histLayer.addLayer(histCmdLabels);
+  if (!wantLabels && histLayer.hasLayer(histCmdLabels)) histLayer.removeLayer(histCmdLabels);
+}
+
+function histNoteText(ctx) {
+  const yearTag = ctx.year === null ? "全部年代" : `公元 ${ctx.year} 年`;
+  if (ctx.snapshot === "184") return `历史州郡示意 · ${yearTag} · 184 基准（汉末十三州）· 史实参照自绘，非精确疆界`;
+  if (ctx.stage === "three") return `历史州郡示意 · ${yearTag} · 262 基准（三国鼎立）· 史实参照自绘，非精确疆界`;
+  const tail = ctx.stage === "wei_wu" ? "264 魏/吴" : ctx.stage === "jin_wu" ? "265—279 晋/吴" : "280 晋统一";
+  return `历史州郡示意 · ${yearTag} · ${tail}（262 派生示意）· 史实参照自绘，非精确疆界`;
+}
+
+function histLegendHtml(ctx) {
+  const chip = (color, name) => `<span class="hist-chip"><i style="background:${esc(color)}"></i>${esc(name)}</span>`;
+  if (ctx.snapshot === "184" && histLoad.d184) {
+    return `<div class="hist-legend-title">历史州郡 · 184 基准</div>`
+      + `<div class="hist-legend-grid">${histLoad.d184.states.map((s) => chip(s.color, s.name)).join("")}</div>`
+      + `<div class="hist-rule"><span class="hist-rule-line thin"></span>细实线＝州界</div>`
+      + `<div class="hist-legend-note">6 级显郡治点 · 7 级显郡治名；史实参照自绘，非精确疆界</div>`;
+  }
+  const d = histLoad.d262;
+  if (!d) return "";
+  const stage = d.stages[ctx.stage] || d.stages.three;
+  const regimeColors = Object.fromEntries((d.regimes || []).map((r) => [r.id, r.color]));
+  const groups = (stage.groups || []).map((g) => chip(regimeColors[g.id] || "#8c877c", g.name)).join("");
+  if (ctx.stage === "three") {
+    return `<div class="hist-legend-title">历史州郡 · 262 基准</div>`
+      + `<div class="hist-legend-grid">${groups}</div>`
+      + `<div class="hist-rule"><span class="hist-rule-line thick"></span>粗墨线＝政权界　<span class="hist-rule-line thin"></span>细实线＝州界</div>`
+      + `<div class="hist-rule"><span class="hist-symbol-cap"></span>都城　<span class="hist-symbol-seat"></span>州治点／州域</div>`
+      + `<div class="hist-legend-note">220—263 按 262 基准示意（非逐年）；荆扬魏吴并置；史实参照自绘，非精确疆界</div>`;
+  }
+  const tail = ctx.stage === "wei_wu" ? "264 魏／吴" : ctx.stage === "jin_wu" ? "265—279 晋／吴" : "280 晋统一";
+  return `<div class="hist-legend-title">历史州郡 · ${tail}</div>`
+    + `<div class="hist-legend-grid">${groups}</div>`
+    + `<div class="hist-rule"><span class="hist-rule-line thick"></span>粗墨线＝政权界</div>`
+    + `<div class="hist-legend-note">由 262 基准块面归并派生，不画州界与州名；非精确疆界</div>`;
+}
+
+function syncHistCheckbox() {
+  const cb = document.querySelector('input[data-hist-toggle]');
+  if (cb) cb.checked = histLoad.status === "loading" ? histWanted : map.hasLayer(histLayer);
+}
+function syncHistLegend(show) {
+  const html = show && histContext ? histLegendHtml(histContext) : "";
+  document.querySelectorAll("[data-hist-legend]").forEach((el) => {
+    el.hidden = !show;
+    el.innerHTML = html;
+  });
+  if (typeof syncSheetLegend === "function") syncSheetLegend();
+}
+function syncHistNote() {
+  const el = document.getElementById("hist-note");
+  if (!el) return;
+  const on = map.hasLayer(histLayer);
+  if (!histWanted && !on) {
+    el.classList.remove("error");
+    el.hidden = true;
+    el.textContent = "";
+    syncHistLegend(false);
+    syncHistCheckbox();
+    return;
+  }
+  if (histLoad.status === "loading") {
+    el.hidden = false;
+    el.classList.remove("error");
+    el.textContent = "历史州郡数据加载中…";
+    syncHistLegend(false);
+    syncHistCheckbox();
+    return;
+  }
+  if (histLoad.status === "error") {
+    el.hidden = false;
+    el.classList.add("error");
+    el.innerHTML = '历史州郡数据加载失败，<button type="button" data-hist-retry>重试</button>';
+    syncHistLegend(false);
+    syncHistCheckbox();
+    return;
+  }
+  el.classList.remove("error");
+  el.hidden = !on;
+  if (on && histContext) el.textContent = histNoteText(histContext);
+  syncHistLegend(on);
+  syncHistCheckbox();
+}
+
+function histRenderForContext(ctx, force = false) {
+  if (histLoad.status !== "ready" || !ctx) return;
+  histContext = ctx;
+  const key = histKey(ctx);
+  if (force || key !== histRenderKey) {
+    histRenderKey = key;
+    histLayer.clearLayers();
+    histCmdDots.clearLayers();
+    histCmdLabels.clearLayers();
+    if (ctx.snapshot === "184" && histLoad.d184) histRender184(histLoad.d184);
+    else if (ctx.snapshot === "262" && histLoad.d262) histRender262(histLoad.d262, ctx.stage || "three");
+  }
+  histSyncZoom();
+  syncHistNote();
+}
+function syncHistForTimeline() {
+  if (histLoad.status !== "ready") return;
+  const ctx = histContextForYear(timelineYear);
+  if (!ctx) return;
+  histContext = ctx;
+  if (map.hasLayer(histLayer)) histRenderForContext(ctx);
+  else syncHistNote();
+}
+
+function histJsonOrThrow(r) {
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+function setHistWanted(on) {
+  histWanted = !!on;
+  if (!histWanted) {
+    if (map.hasLayer(histLayer)) map.removeLayer(histLayer);
+    syncHistNote();
+    return;
+  }
+  if (histLoad.status === "ready") {
+    const ctx = histContextForYear(timelineYear);
+    if (ctx) histRenderForContext(ctx);
+    if (!map.hasLayer(histLayer)) histLayer.addTo(map);
+    syncHistNote();
+    return;
+  }
+  if (histLoad.status === "loading") { syncHistNote(); return; }
+  histLoad.status = "loading";
+  histLoad.error = "";
+  syncHistNote();
+  const v = encodeURIComponent(HIST_DATA_VERSION);
+  Promise.all([
+    fetch(`hist/index.json?v=${v}`).then(histJsonOrThrow),
+    fetch(`hist/184.json?v=${v}`).then(histJsonOrThrow),
+    fetch(`hist/262.json?v=${v}`).then(histJsonOrThrow),
+  ]).then(([index, d184, d262]) => {
+    histLoad.index = index;
+    histLoad.d184 = d184;
+    histLoad.d262 = d262;
+    histLoad.status = "ready";
+    if (histWanted) {
+      const ctx = histContextForYear(timelineYear);
+      if (ctx) histRenderForContext(ctx, true);
+      if (!map.hasLayer(histLayer)) histLayer.addTo(map);
+    }
+    syncHistNote();
+  }).catch((err) => {
+    histLoad.status = "error";
+    histLoad.error = String((err && err.message) || err);
+    syncHistNote();
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest && e.target.closest("[data-hist-retry]");
+  if (!btn) return;
+  histLoad.status = "idle";
+  setHistWanted(true);
 });
+map.on("layeradd layerremove", (e) => {
+  if (e.layer !== histLayer) return;
+  if (map.hasLayer(histLayer) && histLoad.status === "ready") {
+    const ctx = histContextForYear(timelineYear);
+    if (ctx) histRenderForContext(ctx);
+  }
+  syncHistNote();
+});
+
 const layersControl = L.control({ position: "topright" });
 layersControl.onAdd = () => {
   const div = L.DomUtil.create("div", "leaflet-control-layers leaflet-control");
@@ -243,7 +458,7 @@ layersControl.onAdd = () => {
     <section class="leaflet-control-layers-list" id="map-layers-panel" aria-label="图层选择">
       <div class="leaflet-control-layers-base">${baseInputs}</div>
       <div class="leaflet-control-layers-separator"></div>
-      <div class="leaflet-control-layers-overlays"><label><span><input type="checkbox" class="leaflet-control-layers-selector"${map.hasLayer(histLayer) ? " checked" : ""}><span> ${esc(HIST_LAYER_NAME)}</span></span></label></div>
+      <div class="leaflet-control-layers-overlays"><label><span><input type="checkbox" data-hist-toggle class="leaflet-control-layers-selector"${map.hasLayer(histLayer) ? " checked" : ""}><span> ${esc(HIST_LAYER_NAME)}</span></span></label></div>
     </section>`;
   const btn = div.querySelector(".leaflet-control-layers-toggle");
   const list = div.querySelector(".leaflet-control-layers-list");
@@ -269,8 +484,7 @@ layersControl.onAdd = () => {
       hideTileWarning();
       map.fire("baselayerchange", { layer: tileLayers[name], name });
     } else if (input.type === "checkbox") {
-      if (input.checked) histLayer.addTo(map);
-      else map.removeLayer(histLayer);
+      setHistWanted(input.checked);
     }
   });
   map.on("click", () => setOpen(false));
@@ -279,11 +493,6 @@ layersControl.onAdd = () => {
   });
   map.on("baselayerchange", () => {
     list.querySelectorAll('input[type="radio"]').forEach((input) => { input.checked = input.value === baseLayerName; });
-  });
-  map.on("layeradd layerremove", (e) => {
-    if (e.layer !== histLayer) return;
-    const input = list.querySelector('input[type="checkbox"]');
-    if (input) input.checked = map.hasLayer(histLayer);
   });
   return div;
 };
@@ -1037,6 +1246,7 @@ function applyFilter() {
   }
   updateFilterBadge();
   updateSheetLabel();
+  syncHistForTimeline();
 }
 
 function thumbUrlFor(p) {
@@ -1617,6 +1827,7 @@ factionEl.addEventListener("click", (e) => {
 map.on("zoomend moveend", scheduleThemeRender);
 map.on("zoomend", () => {
   if (!themeMode && siteClusterNeedsRender()) scheduleSiteRender();
+  histSyncZoom();
 });
 map.on("resize", () => {
   scheduleThemeRender();
