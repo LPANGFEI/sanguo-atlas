@@ -1241,6 +1241,55 @@ def check_history(report: Report) -> None:
         for i, pt in enumerate(ring):
             check_coord(pt, f"{where}[{i}]")
 
+    def ring_self_intersects(ring: object) -> bool:
+        if not isinstance(ring, list) or len(ring) < 4:
+            return False
+        pts = []
+        for pt in ring:
+            if not (isinstance(pt, (list, tuple)) and len(pt) == 2 and all(is_number(v) for v in pt)):
+                return False
+            pts.append((float(pt[0]), float(pt[1])))
+        if len(pts) > 1 and pts[0] == pts[-1]:
+            pts.pop()
+        if len(pts) < 4:
+            return False
+        n = len(pts)
+        eps = 1e-12
+
+        def cross(a: tuple, b: tuple, c: tuple) -> float:
+            return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+        def on_seg(a: tuple, b: tuple, p: tuple) -> bool:
+            return (min(a[0], b[0]) - eps <= p[0] <= max(a[0], b[0]) + eps
+                    and min(a[1], b[1]) - eps <= p[1] <= max(a[1], b[1]) + eps)
+
+        def seg_hit(a: tuple, b: tuple, c: tuple, d: tuple) -> bool:
+            d1, d2 = cross(a, b, c), cross(a, b, d)
+            d3, d4 = cross(c, d, a), cross(c, d, b)
+            if ((d1 > eps and d2 < -eps) or (d1 < -eps and d2 > eps)) and (
+                (d3 > eps and d4 < -eps) or (d3 < -eps and d4 > eps)
+            ):
+                return True
+            if abs(d1) <= eps and on_seg(a, b, c): return True
+            if abs(d2) <= eps and on_seg(a, b, d): return True
+            if abs(d3) <= eps and on_seg(c, d, a): return True
+            if abs(d4) <= eps and on_seg(c, d, b): return True
+            return False
+
+        for i in range(n):
+            a, b = pts[i], pts[(i + 1) % n]
+            if a == b:
+                continue
+            for j in range(i + 1, n):
+                if j == i + 1 or (i == 0 and j == n - 1):
+                    continue
+                c, d = pts[j], pts[(j + 1) % n]
+                if c == d:
+                    continue
+                if seg_hit(a, b, c, d):
+                    return True
+        return False
+
     def check_multipolygon(geom: object, where: str) -> int:
         if not isinstance(geom, dict) or geom.get("type") != "MultiPolygon":
             report.error(where, "geometry 应为 MultiPolygon")
@@ -1258,7 +1307,10 @@ def check_history(report: Report) -> None:
                 report.error(f"{where}.coordinates[{i}]", "每个 polygon 应仅含 1 个外环（多块请拆成多个 polygon）")
             n += 1
             for j, ring in enumerate(poly):
-                check_ring(ring, f"{where}.coordinates[{i}][{j}]")
+                rw = f"{where}.coordinates[{i}][{j}]"
+                check_ring(ring, rw)
+                if ring_self_intersects(ring):
+                    report.error(rw, "外环存在自交")
         return n
 
     def point_in_geom(coord: object, geom: object) -> bool:
@@ -1398,6 +1450,17 @@ def check_history(report: Report) -> None:
     if not isinstance(cmds, list) or len(cmds) != 105:
         report.error(p184, f"commanderies 应为 105 处可考郡国治所，实际 {len(cmds) if isinstance(cmds, list) else type(cmds).__name__}")
         cmds = cmds if isinstance(cmds, list) else []
+    xiyu184 = data184.get("xiyu")
+    if not isinstance(xiyu184, dict):
+        report.error(p184, "缺少 xiyu")
+    else:
+        if is_blank(xiyu184.get("name")): report.error(p184, "xiyu.name 缺失")
+        if not isinstance(xiyu184.get("color"), str) or not HIST_HEX.match(xiyu184["color"]):
+            report.error(p184, f"xiyu.color 非法：{xiyu184.get('color')!r}")
+        check_coord(xiyu184.get("label"), f"{p184} xiyu.label")
+        check_multipolygon(xiyu184.get("geometry"), f"{p184} xiyu.geometry")
+        if not point_in_geom(xiyu184.get("label"), xiyu184.get("geometry")):
+            report.error(p184, "xiyu.label 应落在西域长史府范围内")
     cmd_keys: set[tuple[str, str]] = set()
     for i, c in enumerate(cmds):
         if not isinstance(c, dict):
@@ -1487,6 +1550,7 @@ def check_history(report: Report) -> None:
     if canon_counts.get("荆州") != 2 or canon_counts.get("扬州") != 2:
         report.error(p262, "262 应有 14 个州名、16 个州域（荆州/扬州各魏吴并置）")
     xiyu = data262.get("xiyu")
+    aff = None
     if not isinstance(xiyu, dict):
         report.error(p262, "缺少 xiyu")
     else:
@@ -1495,6 +1559,10 @@ def check_history(report: Report) -> None:
         check_multipolygon(xiyu.get("geometry"), f"{p262} xiyu.geometry")
         if not point_in_geom(xiyu.get("label"), xiyu.get("geometry")):
             report.error(p262, "xiyu.label 应落在西域长史府范围内")
+        aff = xiyu.get("affiliation")
+        if not isinstance(aff, dict) or set(aff) != set(HIST_STAGE_GROUPS):
+            report.error(p262, f"xiyu.affiliation 应覆盖 {sorted(HIST_STAGE_GROUPS)}")
+            aff = None
     stages = data262.get("stages")
     if not isinstance(stages, dict) or set(stages) != set(HIST_STAGE_GROUPS):
         report.error(p262, f"stages 键应为 {sorted(HIST_STAGE_GROUPS)}")
@@ -1512,6 +1580,8 @@ def check_history(report: Report) -> None:
         for g in groups:
             if not isinstance(g, dict) or g.get("id") not in reg_ids or is_blank(g.get("name")):
                 report.error(w, f"group 非法：{g!r}")
+        if aff is not None and aff.get(key) not in gids:
+            report.error(f"{p262} xiyu.affiliation.{key}", f"应归属本阶段政权分组 {sorted(gids)}")
         if not isinstance(gmap, dict) or set(gmap) != state_ids262:
             report.error(w, "groupByState 必须覆盖全部 16 个州域")
         else:
@@ -1549,7 +1619,7 @@ def check_history(report: Report) -> None:
     if not isinstance(colors, dict):
         report.error(p262, "缺少 colors")
     else:
-        for k in ("xiyu", "regimeLine", "stateLine"):
+        for k in ("regimeLine", "stateLine"):
             if not isinstance(colors.get(k), str) or not HIST_HEX.match(colors[k]):
                 report.error(p262, f"colors.{k} 应为 #RRGGBB")
 

@@ -3351,7 +3351,9 @@ try {
       borders: histLayer.getLayers().filter((l) => l instanceof L.Polyline && !(l instanceof L.Polygon)).length,
       note: document.getElementById('hist-note').textContent,
       legendShown: [...document.querySelectorAll('[data-hist-legend]')].filter((el) => !el.hidden).length,
-      legendHtmlOk: [...document.querySelectorAll('[data-hist-legend]')].every((el) => !el.hidden && el.textContent.includes('262 基准') && el.textContent.includes('粗墨线')),
+      legendHtmlOk: [...document.querySelectorAll('[data-hist-legend]')].every((el) => !el.hidden && el.textContent.includes('262 基准') && el.textContent.includes('粗虚线') && el.textContent.includes('西域长史府隶魏')),
+      xiyuLabel: (document.querySelector('.hist-xiyu-label') || {}).textContent,
+      regimeStyle: (() => { const el = document.querySelector('.hist-regime-label'); if (!el) return null; const cs = getComputedStyle(el); return { color: cs.color, fontSize: parseFloat(cs.fontSize) }; })(),
       checked: cb.checked,
       stateNames: [...document.querySelectorAll('.hist-state-label')].map((e) => e.textContent),
     };
@@ -3365,6 +3367,7 @@ try {
       note: document.getElementById('hist-note').textContent,
       legend: (document.querySelectorAll('.hist-legend:not([hidden])')[0] || {}).textContent || '',
       polygons: histLayer.getLayers().filter((l) => l instanceof L.Polygon).length,
+      xiyuLabel: (document.querySelector('.hist-xiyu-label') || {}).textContent,
     };
     map.setView([35, 110], 6, { animate: false });
     const okZ6 = await __T.waitFor(() => histLayer.hasLayer(histCmdDots) && !histLayer.hasLayer(histCmdLabels), 1200);
@@ -3374,13 +3377,13 @@ try {
     const z7 = { ok: okZ7, cmdLabels: document.querySelectorAll('.hist-cmd-label').length, hasNames: histLayer.hasLayer(histCmdLabels) };
     setTimelineYear(264, { fit: false });
     const ok264 = await __T.waitFor(() => document.querySelectorAll('.hist-state-label').length === 0 && document.querySelectorAll('.hist-regime-label').length === 2, 1200);
-    const t264 = { ok: ok264, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent), note: document.getElementById('hist-note').textContent, marks: histLayer.getLayers().filter((l) => l instanceof L.CircleMarker).length };
+    const t264 = { ok: ok264, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent), xiyuLabel: (document.querySelector('.hist-xiyu-label') || {}).textContent, note: document.getElementById('hist-note').textContent, marks: histLayer.getLayers().filter((l) => l instanceof L.CircleMarker).length };
     setTimelineYear(270, { fit: false });
     const ok270 = await __T.waitFor(() => [...document.querySelectorAll('.hist-regime-label')].some((e) => e.textContent === '晋'), 1200);
-    const t270 = { ok: ok270, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent) };
+    const t270 = { ok: ok270, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent), xiyuLabel: (document.querySelector('.hist-xiyu-label') || {}).textContent };
     setTimelineYear(280, { fit: false });
     const ok280 = await __T.waitFor(() => document.querySelectorAll('.hist-regime-label').length === 1, 1200);
-    const t280 = { ok: ok280, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent), note: document.getElementById('hist-note').textContent };
+    const t280 = { ok: ok280, regimes: [...document.querySelectorAll('.hist-regime-label')].map((e) => e.textContent), xiyuLabel: (document.querySelector('.hist-xiyu-label') || {}).textContent, note: document.getElementById('hist-note').textContent };
     setTimelineYear(null, { fit: false });
     const okDefault = await __T.waitFor(() => document.querySelectorAll('.hist-state-label').length === 16, 1200);
     const back = { ok: okDefault, note: document.getElementById('hist-note').textContent };
@@ -3411,6 +3414,14 @@ try {
       wenzhou184: inGeom([120.7, 28.0], s184.yang.geometry),
       hanshou: s184.jing.seat.coord,
       longbian: s184.jiao.seat.coord,
+      xiyuKashgar: inGeom([75.99, 39.47], histLoad.d262.xiyu.geometry),
+      xiyuTurpan: inGeom([89.19, 42.95], histLoad.d262.xiyu.geometry),
+      xiyuHami: inGeom([93.51, 42.82], histLoad.d262.xiyu.geometry),
+      dunhuangNotXiyu: !inGeom([94.66, 40.14], histLoad.d262.xiyu.geometry),
+      xiyu184Kashgar: inGeom([75.99, 39.47], histLoad.d184.xiyu.geometry),
+      shanghaiWu: inGeom([121.5, 31.2], s262.wu_yang.geometry),
+      nampoWei: inGeom([125.2, 38.8], s262.wei_you.geometry),
+      hainanSouth: inGeom([109.5, 18.4], s262.wu_jiao.geometry),
     };
     cb.click();
     const off = await __T.waitFor(() => !map.hasLayer(histLayer) && document.getElementById('hist-note').hidden && [...document.querySelectorAll('[data-hist-legend]')].every((el) => el.hidden), 800);
@@ -3422,19 +3433,22 @@ try {
     && n13.d262.loaded && n13.d262.on && n13.d262.stateLabels === 16 && n13.d262.polygons === 19 && n13.d262.borders >= 5
     && n13.d262.regimeLabels.length === 3 && n13.d262.capLabels.length === 3 && n13.d262.note.includes("262 基准") && n13.d262.note.includes("非精确疆界")
     && n13.d262.legendShown >= 2 && n13.d262.legendHtmlOk && n13.d262.checked && n13.d262.stateNames.includes("魏荆州") && n13.d262.stateNames.includes("吴扬州")
-    && n13.d184.ok && n13.d184.stateLabels === 13 && n13.d184.stateNames.includes("司隶") && n13.d184.polygons === 14 && n13.d184.seatLabels === 13
-    && n13.d184.note.includes("184 基准") && n13.d184.legend.includes("州界")
+    && n13.d262.xiyuLabel === "魏 · 西域长史府" && n13.d262.regimeStyle && n13.d262.regimeStyle.color === "rgb(178, 58, 46)" && n13.d262.regimeStyle.fontSize >= 26
+    && n13.d184.ok && n13.d184.stateLabels === 13 && n13.d184.stateNames.includes("司隶") && n13.d184.polygons === 15 && n13.d184.seatLabels === 13
+    && n13.d184.note.includes("184 基准") && n13.d184.legend.includes("州界") && n13.d184.legend.includes("西域长史府") && n13.d184.xiyuLabel === "汉 · 西域长史府"
     && n13.z6.ok && n13.z6.dots === 105 && n13.z6.hasDots && !n13.z6.hasNames
     && n13.z7.ok && n13.z7.cmdLabels === 105 && n13.z7.hasNames
-    && n13.t264.ok && n13.t264.regimes.includes("魏") && n13.t264.regimes.includes("孙吴") && n13.t264.note.includes("264 魏/吴") && n13.t264.marks === 16
-    && n13.t270.ok && n13.t270.regimes.includes("晋") && n13.t270.regimes.includes("孙吴")
-    && n13.t280.ok && n13.t280.regimes[0] === "晋" && n13.t280.note.includes("晋统一")
+    && n13.t264.ok && n13.t264.regimes.includes("魏") && n13.t264.regimes.includes("孙吴") && n13.t264.xiyuLabel === "魏 · 西域长史府" && n13.t264.note.includes("264 魏/吴") && n13.t264.marks === 16
+    && n13.t270.ok && n13.t270.regimes.includes("晋") && n13.t270.regimes.includes("孙吴") && n13.t270.xiyuLabel === "晋 · 西域长史府"
+    && n13.t280.ok && n13.t280.regimes[0] === "晋" && n13.t280.xiyuLabel === "晋 · 西域长史府" && n13.t280.note.includes("晋统一")
     && n13.back.ok && n13.back.note.includes("262 基准")
     && n13.geo.yongRings === 2 && n13.geo.jiaoRings === 2 && n13.geo.longyouInYong && n13.geo.hainanInJiao
     && n13.geo.wuchangWu && n13.geo.hefeiWei && n13.geo.fuzhou184 && n13.geo.fuzhou262 && n13.geo.ningbo184 && n13.geo.wenzhou184
     && n13.geo.hanshou[0] === 112.0 && n13.geo.hanshou[1] === 28.95 && n13.geo.longbian[0] === 105.95
+    && n13.geo.xiyuKashgar && n13.geo.xiyuTurpan && n13.geo.xiyuHami && n13.geo.dunhuangNotXiyu
+    && n13.geo.xiyu184Kashgar && n13.geo.shanghaiWu && n13.geo.nampoWei && n13.geo.hainanSouth
     && n13.re.off && n13.re.on2 && n13.re.checked;
-  check("19.13 history layer: off by default + lazy load, 262 base/184 base/tail derived, state/commandery zoom thresholds, legend & note & toggle, geometry fixes (multi-poly/魏扬/沿海/汉寿/龙编)", n13ok, JSON.stringify(n13));
+  check("19.13 history layer: off by default + lazy load, 262 base/184 base/tail derived, state/commandery zoom thresholds, legend & note & toggle, geometry fixes (multi-poly/魏扬/沿海/汉寿/龙编), xiyu affiliation & red regime labels, 184 xiyu & coast alignment", n13ok, JSON.stringify(n13));
 
   await setMobile(390, 844);
   await nav(BASE);

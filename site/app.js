@@ -128,7 +128,7 @@ map.on("baselayerchange", (e) => {
   hideTileWarning();
 });
 const HIST_LAYER_NAME = "历史州郡示意（参考）";
-const HIST_DATA_VERSION = "20261226b";
+const HIST_DATA_VERSION = "20261226g";
 const HIST_CMD_DOT_ZOOM = 6;
 const HIST_CMD_LABEL_ZOOM = 7;
 const histLayer = L.layerGroup();
@@ -175,9 +175,10 @@ function histRender184(d) {
       histLayer.addLayer(L.polygon(ring, {
         color: state.color,
         weight: 1.05,
-        opacity: 0.8,
+        opacity: 0.7,
         fillColor: state.color,
-        fillOpacity: 0.28,
+        fillOpacity: 0.15,
+        dashArray: "5 4",
         interactive: false,
       }));
     });
@@ -193,6 +194,21 @@ function histRender184(d) {
     }));
     histAddLabel(seat.coord, seat.name, "hist-seat-label");
   });
+  if (d.xiyu) {
+    const xiyuColor = d.xiyu.color || "#8c877c";
+    histRings(d.xiyu.geometry).forEach((ring) => {
+      histLayer.addLayer(L.polygon(ring, {
+        color: xiyuColor,
+        weight: 1.05,
+        opacity: 0.7,
+        fillColor: xiyuColor,
+        fillOpacity: 0.15,
+        dashArray: "4 3",
+        interactive: false,
+      }));
+    });
+    histAddLabel(d.xiyu.label, `汉 · ${d.xiyu.name}`, "hist-xiyu-label");
+  }
   (d.commanderies || []).forEach((c) => {
     histCmdDots.addLayer(L.circleMarker(histLatLng(c.coord), {
       radius: 2.0,
@@ -214,6 +230,7 @@ function histRender262(d, stageKey) {
   const stage = d.stages && d.stages[stageKey];
   if (!stage) return;
   const regimeColors = Object.fromEntries((d.regimes || []).map((r) => [r.id, r.color]));
+  const regimeNames = Object.fromEntries((stage.groups || []).map((g) => [g.id, g.name]));
   const isThree = stageKey === "three";
   d.states.forEach((state) => {
     const gid = stage.groupByState[state.id];
@@ -223,31 +240,38 @@ function histRender262(d, stageKey) {
         stroke: isThree,
         color: isThree ? (d.colors.stateLine || "#6f665b") : color,
         weight: isThree ? 1.0 : 0,
-        opacity: isThree ? 0.62 : 0,
+        opacity: isThree ? 0.55 : 0,
         fillColor: color,
-        fillOpacity: isThree ? 0.22 : 0.26,
+        fillOpacity: isThree ? 0.11 : 0.13,
+        dashArray: isThree ? "5 4" : null,
         interactive: false,
       }));
     });
     if (isThree) histAddLabel(state.label, state.name, "hist-state-label");
   });
+  const xiyuGroup = (d.xiyu.affiliation || {})[stageKey] || "wei";
+  const xiyuColor = regimeColors[xiyuGroup] || "#8c877c";
   histRings(d.xiyu.geometry).forEach((ring) => {
     histLayer.addLayer(L.polygon(ring, {
-      color: d.colors.xiyu || "#8c877c",
-      weight: 1,
-      opacity: 0.65,
-      fillColor: d.colors.xiyu || "#8c877c",
-      fillOpacity: 0.18,
-      dashArray: "4 3",
+      stroke: isThree,
+      color: isThree ? (d.colors.stateLine || "#6f665b") : xiyuColor,
+      weight: isThree ? 1.0 : 0,
+      opacity: isThree ? 0.55 : 0,
+      fillColor: xiyuColor,
+      fillOpacity: isThree ? 0.11 : 0.13,
+      dashArray: isThree ? "5 4" : null,
       interactive: false,
     }));
   });
-  histAddLabel(d.xiyu.label, d.xiyu.name, "hist-xiyu-label");
+  const xiyuName = regimeNames[xiyuGroup];
+  histAddLabel(d.xiyu.label, xiyuName ? `${xiyuName} · ${d.xiyu.name}` : d.xiyu.name, "hist-xiyu-label");
   (stage.borders || []).forEach((chain) => {
     histLayer.addLayer(L.polyline(chain.map(histLatLng), {
-      color: d.colors.regimeLine || "#3f3a33",
-      weight: 2.4,
-      opacity: 0.85,
+      color: d.colors.regimeLine || "#5c5348",
+      weight: 2.2,
+      opacity: 0.72,
+      dashArray: "8 6",
+      lineCap: "round",
       lineJoin: "round",
       interactive: false,
     }));
@@ -292,9 +316,14 @@ function histNoteText(ctx) {
 function histLegendHtml(ctx) {
   const chip = (color, name) => `<span class="hist-chip"><i style="background:${esc(color)}"></i>${esc(name)}</span>`;
   if (ctx.snapshot === "184" && histLoad.d184) {
+    const d184 = histLoad.d184;
+    const xiyuChip = d184.xiyu
+      ? `<div class="hist-rule"><span class="hist-chip"><i style="background:${esc(d184.xiyu.color || "#8c877c")}"></i>西域长史府（非州，隶汉）</span></div>`
+      : "";
     return `<div class="hist-legend-title">历史州郡 · 184 基准</div>`
-      + `<div class="hist-legend-grid">${histLoad.d184.states.map((s) => chip(s.color, s.name)).join("")}</div>`
-      + `<div class="hist-rule"><span class="hist-rule-line thin"></span>细实线＝州界</div>`
+      + `<div class="hist-legend-grid">${d184.states.map((s) => chip(s.color, s.name)).join("")}</div>`
+      + `<div class="hist-rule"><span class="hist-rule-line thin"></span>细虚线＝州界</div>`
+      + xiyuChip
       + `<div class="hist-legend-note">6 级显郡治点 · 7 级显郡治名；史实参照自绘，非精确疆界</div>`;
   }
   const d = histLoad.d262;
@@ -302,18 +331,20 @@ function histLegendHtml(ctx) {
   const stage = d.stages[ctx.stage] || d.stages.three;
   const regimeColors = Object.fromEntries((d.regimes || []).map((r) => [r.id, r.color]));
   const groups = (stage.groups || []).map((g) => chip(regimeColors[g.id] || "#8c877c", g.name)).join("");
+  const xiyuGroup = (d.xiyu.affiliation || {})[ctx.stage] || "wei";
+  const xiyuName = ((stage.groups || []).find((g) => g.id === xiyuGroup) || {}).name || "";
   if (ctx.stage === "three") {
     return `<div class="hist-legend-title">历史州郡 · 262 基准</div>`
       + `<div class="hist-legend-grid">${groups}</div>`
-      + `<div class="hist-rule"><span class="hist-rule-line thick"></span>粗墨线＝政权界　<span class="hist-rule-line thin"></span>细实线＝州界</div>`
+      + `<div class="hist-rule"><span class="hist-rule-line thick"></span>粗虚线＝政权界　<span class="hist-rule-line thin"></span>细虚线＝州界</div>`
       + `<div class="hist-rule"><span class="hist-symbol-cap"></span>都城　<span class="hist-symbol-seat"></span>州治点／州域</div>`
-      + `<div class="hist-legend-note">220—263 按 262 基准示意（非逐年）；荆扬魏吴并置；史实参照自绘，非精确疆界</div>`;
+      + `<div class="hist-legend-note">220—263 按 262 基准示意（非逐年）；荆扬魏吴并置；西域长史府隶${esc(xiyuName)}；史实参照自绘，非精确疆界</div>`;
   }
   const tail = ctx.stage === "wei_wu" ? "264 魏／吴" : ctx.stage === "jin_wu" ? "265—279 晋／吴" : "280 晋统一";
   return `<div class="hist-legend-title">历史州郡 · ${tail}</div>`
     + `<div class="hist-legend-grid">${groups}</div>`
-    + `<div class="hist-rule"><span class="hist-rule-line thick"></span>粗墨线＝政权界</div>`
-    + `<div class="hist-legend-note">由 262 基准块面归并派生，不画州界与州名；非精确疆界</div>`;
+    + `<div class="hist-rule"><span class="hist-rule-line thick"></span>粗虚线＝政权界</div>`
+    + `<div class="hist-legend-note">由 262 基准块面归并派生，不画州界与州名；西域长史府隶${esc(xiyuName)}；非精确疆界</div>`;
 }
 
 function syncHistCheckbox() {

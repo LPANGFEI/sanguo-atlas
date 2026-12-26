@@ -1071,7 +1071,7 @@ body:not(.data-ready) #site-list { display: none; }
 .timeline {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 38px;
   transform: translateX(-50%);
   z-index: 1300;
   display: flex;
@@ -1764,25 +1764,28 @@ mark { background: rgba(226, 191, 122, .45); color: inherit; padding: 0 1px; bor
 }
 #hist-note {
   position: absolute;
-  left: calc(var(--sidebar-w, 320px) + 16px);
-  bottom: 64px;
+  right: calc(var(--legend-w, 234px) + 12px);
+  bottom: 0;
   z-index: 1100;
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--glass-ctl-bg);
-  backdrop-filter: var(--glass-ctl-blur);
-  -webkit-backdrop-filter: var(--glass-ctl-blur);
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   color: var(--ink-soft);
-  font-size: 11px;
-  line-height: 1.5;
+  font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 15px;
+  white-space: nowrap;
   pointer-events: none;
-  max-width: min(520px, calc(100vw - 120px));
+  max-width: min(520px, calc(100vw - var(--sidebar-w, 320px) - var(--legend-w, 234px) - 24px));
 }
 #hist-note.error {
   pointer-events: auto;
-  border-color: var(--accent);
   color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 #hist-note button {
   margin-left: 4px;
@@ -1794,10 +1797,13 @@ mark { background: rgba(226, 191, 122, .45); color: inherit; padding: 0 1px; bor
   font: inherit;
   cursor: pointer;
 }
-body.sidebar-collapsed #hist-note { left: 12px; }
 #hist-note[hidden] { display: none; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  .timeline { bottom: 48px; }
+  #hist-note { right: 12px; bottom: 24px; font-size: 10px; max-width: min(520px, calc(100vw - var(--sidebar-w, 360px) - 24px)); }
+}
 @media (max-width: 760px) {
-  #hist-note { left: 12px; bottom: calc(var(--sheet-h, var(--sheet-peek, 46px)) + 22px + 35px + 8px); }
+  #hist-note { left: 12px; right: auto; bottom: calc(var(--sheet-h, var(--sheet-peek, 46px)) + 22px + 35px + 8px); font-size: 11px; white-space: normal; text-wrap: balance; max-width: min(520px, calc(100vw - 120px)); }
 }
 
 /* 数据口径弹层 / 图片灯箱 */
@@ -1887,15 +1893,16 @@ body.sidebar-collapsed #hist-note { left: 12px; }
 .hist-label::before { display: none; }
 .hist-state-label { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
 .hist-regime-label {
-  font-size: 21px;
+  font-size: 27px;
   font-weight: 800;
-  letter-spacing: 4px;
-  color: rgba(52, 44, 36, .72);
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-shadow: 0 1px 0 rgba(250, 250, 248, .98), 0 0 5px rgba(250, 250, 248, .98), 0 0 10px rgba(250, 250, 248, .9);
 }
 .hist-seat-label { font-size: 10.5px; color: #5b4a3a; transform: translate(9px, -50%); }
 .hist-cap-label { font-size: 12px; font-weight: 700; color: #3a2f26; transform: translate(10px, -50%); }
 .hist-cmd-label { font-size: 9.5px; color: #6b5a48; transform: translate(-50%, -150%); }
-.hist-xiyu-label { font-size: 11px; color: #6f6a60; letter-spacing: 1px; }
+.hist-xiyu-label { font-size: 12px; font-weight: 600; color: #5b4a3a; letter-spacing: .5px; }
 
 /* 历史州郡图例（默认 hidden，图层开启才显；不改变首屏视觉基线） */
 #legend .legend-body > .hist-legend,
@@ -1928,8 +1935,8 @@ body.sidebar-collapsed #hist-note { left: 12px; }
 }
 .hist-rule { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 3px 0; }
 .hist-rule-line { display: inline-block; width: 18px; height: 0; }
-.hist-rule-line.thin { border-top: 1.5px solid #6f665b; }
-.hist-rule-line.thick { border-top: 3px solid #3f3a33; }
+.hist-rule-line.thin { border-top: 1.5px dashed #6f665b; }
+.hist-rule-line.thick { border-top: 2.5px dashed #5c5348; }
 .hist-symbol-cap {
   display: inline-block;
   width: 10px;
