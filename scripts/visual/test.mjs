@@ -484,7 +484,7 @@ try {
     const h0 = history.length;
     const s = document.getElementById("year-slider");
     s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
-    await new Promise(r => setTimeout(r, 90));
+    await __T.waitFor(() => __T.param("year") === "220" && document.getElementById("year-label").textContent === "公元 220 年" && __T.meta().startsWith("公元 220 年"), 1500);
     const after = { param: __T.param("year"), label: document.getElementById("year-label").textContent, meta: __T.meta(), hist: [h0, history.length] };
     document.getElementById("year-reset").click();
     return { after, reset: { param: __T.param("year"), label: document.getElementById("year-label").textContent, meta: __T.meta() } };
@@ -503,44 +503,71 @@ try {
   const gyHenan = allData.filter((f) => gyIds.has(f.properties.id) && f.properties.province === "河南省").length;
   const kongzi = peopleByName.get("孔子");
 
-  // 12.1 默认态：侧栏只剩人物线；事件线胶囊在地图底部、面板关闭
+  // 12.1 默认态：更多筛选折叠；人物与事件选择器都在更多筛选内；时间线胶囊只含时间轴
   await nav(BASE);
-  const q1 = await ev(`(() => ({
-    peopleOptions: document.querySelectorAll("#people-list .people-option").length,
-    peopleAlpha: (() => { const ns = [...document.querySelectorAll("#people-list .people-option .po-name")].map(e => e.textContent); return ns.length > 0 && ns.every((n, i) => i === 0 || String(ns[i - 1]).localeCompare(String(n), "zh") <= 0); })(),
-    menuHidden: document.getElementById("people-list").hidden,
-    searchType: document.getElementById("person-search").type,
-    hasListAttr: document.getElementById("person-search").hasAttribute("list"),
-    eventsCount: document.getElementById("events-line-count").textContent,
-    linesTitle: document.querySelector("#storylines .timeline-title")?.textContent || "",
-    eventsToggleInSidebar: !!document.querySelector("#sidebar #events-line-toggle"),
-    eventsPanelInSidebar: !!document.querySelector("#sidebar #events-panel"),
-    label: document.getElementById("person-label").textContent,
-    labelHidden: document.getElementById("person-label").hidden,
-    chipPreset: !!document.getElementById("people-chips"),
-    personLineBox: !!document.getElementById("person-line"),
-    resetHidden: document.getElementById("person-reset").hidden,
-    resetDisplay: getComputedStyle(document.getElementById("person-reset")).display,
-    evCap: {
-      inTimeline: document.getElementById("timeline").contains(document.getElementById("timeline-toggle")),
-      label: document.querySelector("#timeline-toggle .capsule-label").textContent,
-      value: document.getElementById("capsule-value").textContent,
-      expanded: document.getElementById("timeline-toggle").getAttribute("aria-expanded"),
-      panelShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
-      tabs: document.querySelectorAll(".timeline-tabs .timeline-tab").length,
-      tabActive: document.getElementById("tab-timeline").classList.contains("active"),
-      eventsTabText: document.getElementById("tab-events").textContent,
-      yearResetHidden: document.getElementById("year-reset").hidden,
-      eventResetHidden: document.getElementById("event-reset").hidden,
-      capsuleClears: document.querySelectorAll(".timeline-capsule-clear").length,
-    },
-  }))()`);
-  check(`storylines default: no person, no "未选择人物" placeholder, sidebar holds person line only`, q1.labelHidden === true && q1.label === "" && q1.resetHidden === true && q1.resetDisplay === "none" && q1.linesTitle === "人物线" && !q1.eventsToggleInSidebar && !q1.eventsPanelInSidebar, `${q1.label}|${q1.linesTitle}|${q1.resetDisplay}`);
+  const q1 = await ev(`(() => {
+    const more = {
+      collapsed: document.getElementById("more-filters").classList.contains("collapsed"),
+      expanded: document.getElementById("more-filters-toggle").getAttribute("aria-expanded"),
+      panelHidden: getComputedStyle(document.getElementById("more-filters-panel")).display === "none",
+      summaryHidden: document.getElementById("more-filters-summary").hidden,
+      countHidden: document.getElementById("more-filters-count").hidden,
+    };
+    document.body.classList.remove("data-ready");
+    const initHiding = [".list-meta-row", ".list-tools", ".filter-chips", "#site-list"].every((sel) => getComputedStyle(document.querySelector(sel)).display === "none");
+    document.body.classList.add("data-ready");
+    const out = {
+      peopleOptions: document.querySelectorAll("#people-list .people-option").length,
+      peopleAlpha: (() => { const ns = [...document.querySelectorAll("#people-list .people-option .po-name")].map(e => e.textContent); return ns.length > 0 && ns.every((n, i) => i === 0 || String(ns[i - 1]).localeCompare(String(n), "zh") <= 0); })(),
+      menuHidden: document.getElementById("people-list").hidden,
+      searchType: document.getElementById("person-search").type,
+      hasListAttr: document.getElementById("person-search").hasAttribute("list"),
+      eventOptions: document.querySelectorAll("#event-list .people-option").length,
+      eventPlaceholder: document.getElementById("event-search").placeholder,
+      eventInSidebar: !!document.querySelector("#sidebar #events-line #event-picker"),
+      eventInMoreFilters: document.getElementById("more-filters-panel").contains(document.getElementById("event-picker")),
+      linesTitle: document.querySelector("#storylines .timeline-title")?.textContent || "",
+      personAfterCategory: (document.getElementById("category-picker").compareDocumentPosition(document.getElementById("person-picker")) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      timelineTabs: document.querySelectorAll(".timeline-tabs, .timeline-tab").length,
+      label: document.getElementById("person-label").textContent,
+      labelHidden: document.getElementById("person-label").hidden,
+      chipPreset: !!document.getElementById("people-chips"),
+      personLineBox: !!document.getElementById("person-line"),
+      resetHidden: document.getElementById("person-reset").hidden,
+      resetDisplay: getComputedStyle(document.getElementById("person-reset")).display,
+      eventClearHidden: document.getElementById("event-clear").hidden,
+      eventLabelHidden: document.getElementById("event-label").hidden,
+      more,
+      initHiding,
+      evCap: {
+        inTimeline: document.getElementById("timeline").contains(document.getElementById("timeline-toggle")),
+        label: document.querySelector("#timeline-toggle .capsule-label").textContent,
+        value: document.getElementById("capsule-value").textContent,
+        expanded: document.getElementById("timeline-toggle").getAttribute("aria-expanded"),
+        panelShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+        title: document.querySelector("#timeline-panel .timeline-title")?.textContent || "",
+        body: !!document.querySelector("#timeline-panel .timeline-body"),
+        tabs: document.querySelectorAll(".timeline-tabs").length,
+        yearResetHidden: document.getElementById("year-reset").hidden,
+        eventResetHidden: document.getElementById("event-reset").hidden,
+        capsuleClears: document.querySelectorAll(".timeline-capsule-clear").length,
+      },
+    };
+    const toggle = document.getElementById("more-filters-toggle");
+    toggle.click();
+    out.opened = {
+      collapsed: document.getElementById("more-filters").classList.contains("collapsed"),
+      expanded: toggle.getAttribute("aria-expanded"),
+      panelShown: getComputedStyle(document.getElementById("more-filters-panel")).display !== "none",
+    };
+    return out;
+  })()`);
+  check(`storylines default: no person, no 人物线 heading, person picker under category, more-filters collapsed default & expands on click, list area hidden before data-ready`, q1.labelHidden === true && q1.label === "" && q1.resetHidden === true && q1.resetDisplay === "none" && q1.linesTitle === "" && q1.personAfterCategory && q1.more.collapsed && q1.more.expanded === "false" && q1.more.panelHidden && q1.more.summaryHidden && q1.more.countHidden && q1.initHiding && !q1.opened.collapsed && q1.opened.expanded === "true" && q1.opened.panelShown && q1.eventInSidebar && q1.eventInMoreFilters && q1.timelineTabs === 0, `${q1.label}|${q1.linesTitle}|${q1.personAfterCategory}|${JSON.stringify({ more: q1.more, opened: q1.opened, ev: [q1.eventInSidebar, q1.eventInMoreFilters, q1.timelineTabs], initHiding: q1.initHiding })}`);
   check("no preset people chips & no separate person-line box (dropdown only)", !q1.chipPreset && !q1.personLineBox, `${q1.chipPreset}|${q1.personLineBox}`);
   check(`people dropdown options = ${peopleData.length} (custom list, alphabetical, no native datalist)`, q1.peopleOptions === peopleData.length && q1.peopleAlpha && q1.menuHidden === true && q1.searchType === "text" && !q1.hasListAttr, `${q1.peopleOptions}|alpha=${q1.peopleAlpha}|${q1.searchType}|${q1.hasListAttr}`);
-  check(`events line count = ${eventsData.length}`, q1.eventsCount === String(eventsData.length), q1.eventsCount);
-  check(`unified timeline capsule at bottom bar, default shows all years + event count, panel closed`, q1.evCap.inTimeline && q1.evCap.label === "时间线" && q1.evCap.value === `全部年代 · ${eventsData.length} 个事件` && q1.evCap.expanded === "false" && !q1.evCap.panelShown && q1.evCap.tabs === 2 && q1.evCap.tabActive, JSON.stringify(q1.evCap));
-  check("timeline reset buttons hidden by default, no capsule clear buttons, events tab carries count", q1.evCap.yearResetHidden && q1.evCap.eventResetHidden && q1.evCap.capsuleClears === 0 && q1.evCap.eventsTabText.includes(String(eventsData.length)), JSON.stringify(q1.evCap));
+  check(`events picker inside more-filters lists all ${eventsData.length} events; placeholder reads 请选择事件`, q1.eventOptions === eventsData.length && q1.eventPlaceholder === "请选择事件", `${q1.eventOptions}|${q1.eventPlaceholder}`);
+  check(`unified timeline capsule at bottom bar shows all years only (no event line/count), panel closed`, q1.evCap.inTimeline && q1.evCap.label === "时间线" && q1.evCap.value === "全部年代" && q1.evCap.expanded === "false" && !q1.evCap.panelShown && q1.evCap.tabs === 0 && q1.evCap.title === "时间轴" && q1.evCap.body, JSON.stringify(q1.evCap));
+  check("timeline reset buttons & event picker clear hidden by default, no capsule clear buttons", q1.evCap.yearResetHidden && q1.evCap.eventResetHidden && q1.evCap.capsuleClears === 0 && q1.eventClearHidden && q1.eventLabelHidden, JSON.stringify({ ...q1.evCap, ec: q1.eventClearHidden, el: q1.eventLabelHidden }));
 
   // 12.1b 人物下拉：点开菜单、输入过滤、点选、键盘上下选中、清除 × 与箭头都在输入框右侧
   const q1b = await ev(`(() => {
@@ -577,24 +604,30 @@ try {
   check("picker clear × & chevron sit inside input right side", q1b.geom.clearInInput, JSON.stringify(q1b.geom));
   check("keyboard ArrowDown+Enter selects first alphabetical option", q1b.kbSel.kbName.length > 0 && q1b.kbSel.param === q1b.kbSel.kbName && q1b.kbSel.val === q1b.kbSel.kbName && q1b.kbSel.menuHidden === true, JSON.stringify(q1b.kbSel));
 
-  // 12.1c 选中后点箭头：输入框获焦且全选，直接打字即过滤（搜索生效）
+  // 12.1c 选中后点箭头：输入框获焦但不全选（光标落在末尾），打字仍可过滤；只读排序下拉同样不触发选择
   await nav(BASE + "?person=" + encodeURIComponent("曹操"));
   const q1c = await ev(`(() => {
+    document.getElementById("more-filters-toggle").click();
     const inp = document.getElementById("person-search");
     const menu = document.getElementById("people-list");
     const chev = document.getElementById("person-chevron");
     chev.click();
     const focused = document.activeElement === inp;
-    const selAll = inp.selectionStart === 0 && inp.selectionEnd === inp.value.length && inp.value === "曹操";
+    const noSelect = inp.value === "曹操" && inp.selectionStart === inp.selectionEnd && inp.selectionStart === inp.value.length;
     inp.value = "诸"; inp.dispatchEvent(new Event("input", { bubbles: true }));
     const names = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
-    return { focused, selAll, names, count: names.length };
+    const sortInp = document.getElementById("sort-display");
+    document.getElementById("sort-chevron").click();
+    const sortNoSelect = document.activeElement === sortInp && sortInp.selectionStart === sortInp.selectionEnd && sortInp.selectionStart === sortInp.value.length && !document.getElementById("sort-list").hidden;
+    document.getElementById("sort-chevron").click();
+    return { focused, noSelect, names, count: names.length, sortNoSelect };
   })()`);
-  check("chevron opens & focuses input with text selected so typing filters", q1c.focused && q1c.selAll && q1c.count >= 1 && q1c.names.includes("诸葛亮") && !q1c.names.includes("曹操"), JSON.stringify(q1c));
+  check("chevron opens & focuses input at caret end without selecting text; typing filters; readonly sort picker same", q1c.focused && q1c.noSelect && q1c.count >= 1 && q1c.names.includes("诸葛亮") && !q1c.names.includes("曹操") && q1c.sortNoSelect, JSON.stringify(q1c));
 
   // 12.1d 搜索框 + 省份/类别选择器：与人物线选择框等高、叠加各占一行、原生 select 隐藏、清除 ×
   await nav(BASE);
   const q1d = await ev(`(() => {
+    document.getElementById("more-filters-toggle").click();
     const s = document.getElementById("search");
     const sc = document.getElementById("search-clear");
     const pd = document.getElementById("province-display");
@@ -603,10 +636,22 @@ try {
     const h = (el) => Math.round(el.getBoundingClientRect().height);
     const pr = document.getElementById("province-picker").getBoundingClientRect();
     const cr = document.getElementById("category-picker").getBoundingClientRect();
+    const labels = [...document.querySelectorAll("#more-filters-panel .filter-label")].map(e => e.textContent.trim());
+    const labelRows = [...document.querySelectorAll("#more-filters-panel .filter-field")].map(f => {
+      const l = f.querySelector(".filter-label").getBoundingClientRect();
+      const p = f.querySelector(".person-picker").getBoundingClientRect();
+      return { sameRow: Math.abs((l.top + l.height / 2) - (p.top + p.height / 2)) <= 2 && l.right <= p.left };
+    });
+    const pickerShadow = [pd, cd, document.getElementById("person-search"), document.getElementById("event-search")].map(el => getComputedStyle(el).boxShadow);
+    const placeholders = [pd, cd, document.getElementById("person-search"), document.getElementById("event-search")].map(el => el.placeholder);
     const before = {
       type: s.type,
       heights: [h(s), h(document.getElementById("person-search")), h(pd), h(cd)],
       stacked: cr.top >= pr.bottom && Math.abs(pr.left - cr.left) <= 1 && Math.abs(pr.width - cr.width) <= 1 && pr.width > 100,
+      labels,
+      labelsInline: labelRows.length === 4 && labelRows.every(x => x.sameRow),
+      placeholders,
+      noShadow: pickerShadow.every(x => x === "none"),
       nativeHidden: h(ps) <= 1 && getComputedStyle(ps).opacity === "0",
       clearDisplay: getComputedStyle(sc).display,
       provClearDisplay: getComputedStyle(document.getElementById("province-clear")).display,
@@ -617,11 +662,11 @@ try {
     const cleared = { val: s.value, li: __T.listCount(), clearDisplay: getComputedStyle(sc).display };
     return { before, typed, cleared };
   })()`);
-  check("search & province/category pickers equal height (32px), pickers stacked one per row, native selects hidden", q1d.before.type === "text" && q1d.before.heights.every((x) => x === q1d.before.heights[0]) && q1d.before.heights[0] === 32 && q1d.before.stacked && q1d.before.nativeHidden, JSON.stringify(q1d.before));
+  check("search & province/category pickers equal height (32px), inline labels 省份/类别/人物/事件, placeholders 请选择…, stacked one per row, no input shadow, native selects hidden", q1d.before.type === "text" && q1d.before.heights.every((x) => x === q1d.before.heights[0]) && q1d.before.heights[0] === 32 && q1d.before.stacked && q1d.before.labels.join("|") === "省份|类别|人物|事件" && q1d.before.labelsInline && q1d.before.placeholders.join("|") === "请选择省份|请选择类别|请选择人物|请选择事件" && q1d.before.noShadow && q1d.before.nativeHidden, JSON.stringify(q1d.before));
   check("search clear × shows when typing, clears text & restores list", q1d.before.clearDisplay === "none" && q1d.typed.clearDisplay !== "none" && q1d.typed.li < TOTAL && q1d.cleared.val === "" && q1d.cleared.li === TOTAL && q1d.cleared.clearDisplay === "none", JSON.stringify({ typed: q1d.typed, cleared: q1d.cleared }));
 
   // 12.1e 省份/类别下拉：菜单在输入框下方、数据字母序、可搜索、可清除、选中态同人物线
-  const q1e = await ev(`(() => {
+  const q1e = await ev(`(async () => {
     const disp = document.getElementById("province-display");
     const menu = document.getElementById("province-list");
     const chev = document.getElementById("province-chevron");
@@ -629,10 +674,11 @@ try {
     const sel = document.getElementById("province-filter");
     const ir = disp.getBoundingClientRect();
     chev.click();
+    await new Promise(r => setTimeout(r, 160));
     const mr = menu.getBoundingClientRect();
     const names = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
     const rest = names.slice(1);
-    const opened = { hidden: menu.hidden, expanded: chev.getAttribute("aria-expanded"), below: mr.top >= ir.bottom - 1 && Math.abs(mr.left - ir.left) <= 1 && Math.abs(mr.width - ir.width) <= 1, count: names.length, first: names[0], alpha: rest.every((n, i) => i === 0 || String(rest[i - 1]).localeCompare(String(n), "zh") <= 0) };
+    const opened = { hidden: menu.hidden, expanded: chev.getAttribute("aria-expanded"), below: mr.top >= ir.bottom - 1 && Math.abs(mr.left - ir.left) <= 1 && Math.abs(mr.width - ir.width) <= 1, count: names.length, first: names[0], alpha: rest.every((n, i) => i === 0 || String(rest[i - 1]).localeCompare(String(n), "zh") <= 0), openBorder: getComputedStyle(disp).borderTopColor, openShadow: getComputedStyle(disp).boxShadow };
     disp.value = "河"; disp.dispatchEvent(new Event("input", { bubbles: true }));
     const filtered = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
     [...menu.querySelectorAll(".people-option")].find(b => b.querySelector(".po-name").textContent === "河南省").click();
@@ -650,14 +696,14 @@ try {
     const catRest = catNames.slice(1);
     return { opened, filtered, picked, activeRow, activeInView, cleared, cat: { first: catNames[0], count: catNames.length, alpha: catRest.every((n, i) => i === 0 || String(catRest[i - 1]).localeCompare(String(n), "zh") <= 0), menuBelow: document.getElementById("category-list").getBoundingClientRect().top >= document.getElementById("category-display").getBoundingClientRect().bottom - 1 } };
   })()`);
-  check("province picker opens menu below input with alphabetic options under 全部省份", q1e.opened.hidden === false && q1e.opened.expanded === "true" && q1e.opened.below && q1e.opened.first === "全部省份" && q1e.opened.count === provinceNames.size + 1 && q1e.opened.alpha, JSON.stringify(q1e.opened));
+  check("province picker opens menu below input with alphabetic options under 全部省份, open state = red border only (no shadow)", q1e.opened.hidden === false && q1e.opened.expanded === "true" && q1e.opened.below && q1e.opened.first === "全部省份" && q1e.opened.count === provinceNames.size + 1 && q1e.opened.alpha && q1e.opened.openBorder === "rgb(178, 58, 46)" && q1e.opened.openShadow === "none", JSON.stringify(q1e.opened));
   check("province search filters (河 → includes 河南省)", q1e.filtered.length >= 1 && q1e.filtered.includes("河南省") && q1e.filtered.every((n) => n.includes("河")), JSON.stringify(q1e.filtered));
   check("province option click selects: hidden select, display, URL, list & clear ×", q1e.picked.selVal === "河南省" && q1e.picked.dispVal === "河南省" && q1e.picked.menuHidden === true && q1e.picked.clearDisplay !== "none" && q1e.picked.param === "河南省" && q1e.picked.meta === `河南省 · 显示 ${henanTotal} / ${henanTotal} 个点位` && q1e.picked.li === henanTotal, JSON.stringify(q1e.picked));
   check("reopened province menu highlights active option & scrolls it into view", q1e.activeRow === "河南省" && q1e.activeInView, `${q1e.activeRow}|inView=${q1e.activeInView}`);
   check("province clear × resets filter, placeholder & URL", q1e.cleared.selVal === "" && q1e.cleared.dispVal === "" && q1e.cleared.clearDisplay === "none" && q1e.cleared.param === null && q1e.cleared.meta === `显示 ${TOTAL} / ${TOTAL} 个点位`, JSON.stringify(q1e.cleared));
   check("category picker menu below input, 全部类别 first & alphabetic", q1e.cat.first === "全部类别" && q1e.cat.count >= 2 && q1e.cat.alpha && q1e.cat.menuBelow, JSON.stringify(q1e.cat));
 
-  // 12.1f 分级展示统一（A+B）：三态分段按钮 + 核心点白心 + 徽标/图例/主题文案
+  // 12.1f 分级展示统一（B）：三态分段按钮 + 核心红实心 / 区域核心红空心同尺寸 + 徽标/图例/主题文案
   await nav(BASE);
   const q1f = await ev(`(() => {
     map.setView([34.5, 110.5], 8, { animate: false });
@@ -672,23 +718,30 @@ try {
     const legend = document.getElementById("legend").textContent;
     const themeLegend = document.getElementById("theme-legend").textContent;
     const lead = document.querySelector(".theme-lead").textContent;
+    const r1 = t1[0] ? t1[0].getBoundingClientRect() : null;
+    const r2 = t2[0] ? t2[0].getBoundingClientRect() : null;
+    const box1 = t1[0]?.closest(".site-icon")?.getBoundingClientRect();
+    const box2 = t2[0]?.closest(".site-icon")?.getBoundingClientRect();
     return {
       labels,
       pins: { total: pinsAll.length, t1: t1.length, t2: t2.length, approx: approx.length },
-      coreDot: !!a1 && a1.content !== "none" && a1.backgroundColor === "rgb(255, 255, 255)" && parseFloat(a1.width) >= 4,
-      t2NoDot: !!a2 && (a2.content === "none" || a2.display === "none"),
-      legend: { core: legend.includes("核心 · 全国招牌"), region: legend.includes("区域核心 · 考据党专程"), note: legend.includes("带白心") },
+      coreSolid: !!a1 && (a1.content === "none" || a1.display === "none"),
+      regionHollow: !!a2 && a2.content !== "none" && a2.backgroundColor === "rgb(255, 255, 255)" && parseFloat(a2.width) >= 4,
+      sameSize: !!r1 && !!r2 && Math.abs(r1.width - r2.width) <= 0.5 && Math.abs(r1.height - r2.height) <= 0.5,
+      sameBox: !!box1 && !!box2 && Math.abs(box1.width - box2.width) <= 0.5 && Math.abs(box1.height - box2.height) <= 0.5,
+      legend: { core: legend.includes("核心 · 全国招牌"), region: legend.includes("区域核心 · 考据党专程"), note: legend.includes("红色实心点") && legend.includes("红色空心点") },
       themeLegend: themeLegend.includes("大碑为核心，小碑为区域核心"),
       lead: lead.includes("核心墓以朱线标出"),
       tierNames: [TIER_NAMES[1], TIER_NAMES[2]],
     };
   })()`);
   check("tier segmented buttons: 全部 / 核心 / 区域核心", q1f.labels.join("|") === "全部|核心|区域核心", q1f.labels.join("|"));
-  check("map pins: 核心 has white core, 区域核心 small solid, approx dashed", q1f.pins.total === TOTAL && q1f.pins.t1 > 0 && q1f.pins.t2 > 0 && q1f.pins.t1 + q1f.pins.t2 + q1f.pins.approx === TOTAL && q1f.coreDot && q1f.t2NoDot, JSON.stringify({ pins: q1f.pins, coreDot: q1f.coreDot, t2NoDot: q1f.t2NoDot }));
+  check("map pins: 核心 solid red, 区域核心 red hollow, same size & marker box, approx dashed", q1f.pins.total === TOTAL && q1f.pins.t1 > 0 && q1f.pins.t2 > 0 && q1f.pins.t1 + q1f.pins.t2 + q1f.pins.approx === TOTAL && q1f.coreSolid && q1f.regionHollow && q1f.sameSize && q1f.sameBox, JSON.stringify({ pins: q1f.pins, coreSolid: q1f.coreSolid, regionHollow: q1f.regionHollow, sameSize: q1f.sameSize, sameBox: q1f.sameBox }));
   check("tier wording unified: TIER_NAMES, legends & theme lead", q1f.tierNames.join("|") === "核心|区域核心" && q1f.legend.core && q1f.legend.region && q1f.legend.note && q1f.themeLegend && q1f.lead, JSON.stringify(q1f));
 
   // 12.1g 三个下拉框点输入框：第一次展开，再点一次收起并失焦（去掉聚焦红框）
   const q1g = await ev(`(() => {
+    if (document.getElementById("more-filters").classList.contains("collapsed")) document.getElementById("more-filters-toggle").click();
     const seq = (inp) => { inp.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); inp.click(); };
     const res = {};
     for (const [key, inpId, menuId] of [["person", "person-search", "people-list"], ["province", "province-display", "province-list"], ["category", "category-display", "category-list"]]) {
@@ -721,9 +774,10 @@ try {
       below: !!fr && fr.top >= Math.max(rr.bottom, sr.bottom) - 1 && fr.bottom <= tb.bottom + 1,
       rightAligned: !!fr && Math.abs(fr.right - tb.right) <= 24,
       links: foot ? foot.querySelectorAll("a").length : 0,
+      sizes: [stats, repo, foot].map((el) => (el ? getComputedStyle(el).fontSize : null)),
     };
   })()`);
-  check("credit/correction footer moved under top-right stats/GitHub (not in sidebar)", q1h.inTopbar && q1h.text.includes("CC BY-SA 4.0") && q1h.text.includes("报错 / 纠错") && q1h.text.includes("sanguo-atlas") && q1h.below && q1h.rightAligned && q1h.links === 2, JSON.stringify(q1h));
+  check("credit/correction footer moved under top-right stats/GitHub (not in sidebar), top-right texts share one font size", q1h.inTopbar && q1h.text.includes("CC BY-SA 4.0") && q1h.text.includes("报错 / 纠错") && q1h.text.includes("sanguo-atlas") && q1h.text.includes("数据与口径说明") && q1h.below && q1h.rightAligned && q1h.links === 2 && q1h.sizes.every((s) => s === "12px"), JSON.stringify(q1h));
 
   // 12.2 ?person=关羽：过滤 / 主列表按名称字母序（标准点位行样式）/ 控件状态
   await nav(BASE + "?person=" + encodeURIComponent("关羽"));
@@ -742,14 +796,44 @@ try {
       allIn: vis.every(it => want.has(it.feature.properties.id)),
       rowIds: rows.map(r => r.dataset.id),
       alphabetical: names.every((n, i) => i === 0 || String(names[i - 1]).localeCompare(String(n), "zh") <= 0),
-      rowStyled: !!first && !!first.querySelector(".item-head .dot") && !!first.querySelector(".item-head .item-name") && !!first.querySelector(".item-head .badge") && !!first.querySelector(".item-sub"),
+      rowStyled: !!first && !!first.querySelector(".item-head .dot") && !!first.querySelector(".item-head .item-name") && !first.querySelector(".item-head .badge") && !!first.querySelector(".item-sub .badge") && !!first.querySelector(".item-sub"),
+      subTierBadges: rows.map(r => {
+        const dot = r.querySelector(".item-head .dot");
+        const tier = dot && dot.className.includes("t1") ? 1 : 2;
+        const sub = r.querySelector(".item-sub");
+        const badges = sub ? [...sub.querySelectorAll(".badge")] : [];
+        const b = badges[0] || null;
+        const cat = badges[1] || null;
+        return {
+          id: r.dataset.id, tier, cls: b ? b.className : "", text: b ? b.textContent : "",
+          beforeText: !!(b && sub.firstElementChild === b),
+          badgeCount: badges.length,
+          catCls: cat ? cat.className : "", catText: cat ? cat.textContent : "",
+        };
+      }),
       resetHidden: document.getElementById("person-reset").hidden,
       searchVal: document.getElementById("person-search").value,
+      moreSummary: document.getElementById("more-filters-summary").textContent,
+      moreCount: document.getElementById("more-filters-count").textContent,
+      moreCountHidden: document.getElementById("more-filters-count").hidden,
+      moreCollapsed: document.getElementById("more-filters").classList.contains("collapsed"),
     };
   })()`);
   check("?person=关羽 url/label/reset/search", q2.param === "关羽" && q2.label === `关羽 · ${gyCount} 个点位` && q2.resetHidden === false && q2.searchVal === "关羽", `${q2.param}|${q2.label}`);
+  check("more-filters summary & count show active person while collapsed", q2.moreSummary === "关羽" && q2.moreCount === "1" && !q2.moreCountHidden && q2.moreCollapsed, JSON.stringify({ summary: q2.moreSummary, count: q2.moreCount, hidden: q2.moreCountHidden, collapsed: q2.moreCollapsed }));
   check(`?person=关羽 filter = ${gyCount}`, q2.meta === `关羽 · 显示 ${gyCount} / ${gyCount} 个点位` && q2.li === gyCount && q2.visible === gyCount && q2.allIn, `${q2.meta}|li=${q2.li}`);
   check(`person list rows = ${gyCount} alphabetical in standard site-row style`, q2.rowIds.length === gyCount && q2.rowIds.every((id) => guanyu.site_ids.includes(id)) && q2.alphabetical && q2.rowStyled, `rows=${q2.rowIds.length}|alpha=${q2.alphabetical}`);
+  const subBadgeOk = q2.subTierBadges.length === gyCount && q2.subTierBadges.every((b) => {
+    const f = allData.find((x) => x.properties.id === b.id);
+    const p = f ? f.properties : {};
+    const cat = p.category || "";
+    const approx = p.coord_status === "无法核实" || p.coord_status === "待复核";
+    const firstOk = approx
+      ? (b.cls.includes("approx") && b.text === "示意点")
+      : (b.tier === 1 ? (b.cls.includes("tier1") && b.text === "核心") : (b.cls.includes("tier2") && b.text === "区域核心"));
+    return firstOk && b.beforeText && b.badgeCount === 2 && b.catCls === "badge" && b.catText === cat;
+  });
+  check("name row drops badges; sub-line starts with tier badge (示意点 replaces tier for approx points) + category matching data", q2.rowStyled && subBadgeOk, JSON.stringify(q2.subTierBadges.slice(0, 5)));
 
   // 12.3 人物 + 年份叠加
   await nav(BASE + "?person=" + encodeURIComponent("关羽") + "&year=208");
@@ -776,9 +860,11 @@ try {
       visible: vis.length,
       allIn: vis.every(it => want.has(it.feature.properties.id) && it.feature.properties.province === "河南省"),
       prov: document.getElementById("province-filter").value,
+      moreSummary: document.getElementById("more-filters-summary").textContent,
+      moreCount: document.getElementById("more-filters-count").textContent,
     };
   })()`);
-  check("person+province stack (关羽 河南)", q4.prov === "河南省" && gyHenan > 0 && q4.meta === `关羽 · 河南省 · 显示 ${gyHenan} / ${gyHenan} 个点位` && q4.visible === gyHenan && q4.allIn, `${q4.meta}|vis=${q4.visible}`);
+  check("person+province stack (关羽 河南)", q4.prov === "河南省" && gyHenan > 0 && q4.meta === `关羽 · 河南省 · 显示 ${gyHenan} / ${gyHenan} 个点位` && q4.visible === gyHenan && q4.allIn && q4.moreSummary === "河南省 · 关羽" && q4.moreCount === "2", `${q4.meta}|vis=${q4.visible}|${q4.moreSummary}|${q4.moreCount}`);
 
   // 12.5 选中人物 → 主列表按名称字母序；点 × 清除后恢复全量字母序列表
   await nav(BASE);
@@ -831,84 +917,125 @@ try {
   check("person search invalid value reverts", q6.bad.param === "刘备" && q6.bad.val === "刘备", `${q6.bad.param}|${q6.bad.val}`);
   check("person reset clears to all", q6.cleared.param === null && q6.cleared.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q6.cleared.labelHidden === true && q6.cleared.label === "", `${q6.cleared.param}|${q6.cleared.meta}`);
 
-  // 12.7 统一时间线面板：单胶囊打开、分段 时间轴｜事件线 62、事件行点击 → 切回时间轴 + 事件卡 + URL
+  // 12.7 事件线收进侧栏更多筛选：可搜索下拉按年份排序；选中跳年、更新胶囊与摘要；时间线面板不自动展开
   await nav(BASE);
+  const chibiEv = eventsData.find((e) => e.event_id === "chibi-zhizhan");
+  const chibiLabel = `${chibiEv.year} · ${chibiEv.name}`;
+  const expectedEventLabels = eventsData.slice()
+    .sort((a, b) => (a.year - b.year) || String(a.name || "").localeCompare(String(b.name || ""), "zh"))
+    .map((e) => `${e.year} · ${e.name}`);
   const q7 = await ev(`(() => {
-    const tlCap = document.getElementById("timeline-toggle");
-    const tlPanel = document.getElementById("timeline-panel");
-    const tlTabPanel = document.getElementById("timeline-tab-panel");
-    const evPanel = document.getElementById("events-panel");
-    tlCap.click();
-    const before = { open: getComputedStyle(tlPanel).display !== "none", tlOpen: !tlTabPanel.hidden, evOpen: !evPanel.hidden, expanded: tlCap.getAttribute("aria-expanded") };
-    document.getElementById("tab-events").click();
-    const list = document.getElementById("events-line-list");
-    const rows = [...list.querySelectorAll(".el-row")];
-    const first = {
-      tlOpen: !tlTabPanel.hidden,
-      evOpen: !evPanel.hidden,
-      panelOpen: getComputedStyle(tlPanel).display !== "none",
-      evSelected: document.getElementById("tab-events").getAttribute("aria-selected"),
-      tlSelected: document.getElementById("tab-timeline").getAttribute("aria-selected"),
-      eventsTabClass: getComputedStyle(tlPanel).width,
-      order: rows.map(r => r.dataset.eventOpen),
-      firstYear: list.querySelector(".el-year-head .el-year")?.textContent || "",
-      groups: list.querySelectorAll(".el-group").length,
-      sticky: getComputedStyle(list.querySelector(".el-year-head")).position,
+    const toggle = document.getElementById("more-filters-toggle");
+    if (document.getElementById("more-filters").classList.contains("collapsed")) toggle.click();
+    const inp = document.getElementById("event-search");
+    const menu = document.getElementById("event-list");
+    const chev = document.getElementById("event-chevron");
+    const ir = inp.getBoundingClientRect();
+    chev.click();
+    const mr = menu.getBoundingClientRect();
+    const opened = {
+      hidden: menu.hidden,
+      expanded: chev.getAttribute("aria-expanded"),
+      below: mr.top >= ir.bottom - 1 && Math.abs(mr.left - ir.left) <= 1 && Math.abs(mr.width - ir.width) <= 1,
+      count: menu.querySelectorAll(".people-option").length,
+      names: [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent),
     };
-    rows.find(r => r.dataset.eventOpen === "chibi-zhizhan").click();
-    return {
-      before, first,
-      year: __T.param("year"),
-      event: __T.param("event"),
-      label: document.getElementById("year-label").textContent,
+    inp.value = "赤壁"; inp.dispatchEvent(new Event("input", { bubbles: true }));
+    const filtered = [...menu.querySelectorAll(".people-option .po-name")].map(e => e.textContent);
+    inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
+    [...menu.querySelectorAll(".people-option")].find(b => b.textContent.includes(${JSON.stringify(chibiEv.name)})).click();
+    const sel = {
+      paramYear: __T.param("year"),
+      paramEvent: __T.param("event"),
+      yearLabel: document.getElementById("year-label").textContent,
       meta: __T.meta(),
+      val: inp.value,
+      clearHidden: document.getElementById("event-clear").hidden,
+      menuHidden: menu.hidden,
+      eventLabel: document.getElementById("event-label").textContent,
+      eventLabelHidden: document.getElementById("event-label").hidden,
+      summary: document.getElementById("more-filters-summary").textContent,
+      summaryHidden: document.getElementById("more-filters-summary").hidden,
+      count: document.getElementById("more-filters-count").textContent,
+      capsule: document.getElementById("capsule-value").textContent,
+      panelShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      sidebarCollapsed: document.body.classList.contains("sidebar-collapsed"),
+      expandedEvents: [...document.querySelectorAll('#timeline-events .tl-event-btn[aria-expanded="true"]')].map(b => b.dataset.eventToggle),
+      detail: !!document.querySelector("#timeline-events .tl-detail"),
+      eventChip: document.querySelector('#filter-chips .filter-chip[data-chip="event"]')?.textContent || "",
+      filterCount: document.getElementById("filter-count").hidden ? null : document.getElementById("filter-count").textContent,
+    };
+    document.getElementById("timeline-toggle").click();
+    const panel = {
+      shown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      expanded: document.getElementById("timeline-toggle").getAttribute("aria-expanded"),
       open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
       detail: !!document.querySelector("#timeline-events .tl-detail"),
-      tlShown: !tlTabPanel.hidden && getComputedStyle(tlPanel).display !== "none",
-      evShown: !evPanel.hidden,
-      expanded: tlCap.getAttribute("aria-expanded"),
-      capsule: document.getElementById("capsule-value").textContent,
-      tlCapsule: tlCap.innerText,
+      sidebarCollapsed: document.body.classList.contains("sidebar-collapsed"),
     };
+    return { opened, filtered, sel, panel };
   })()`);
-  check("unified timeline panel opens on timeline tab; events tab switches to full 62-row list", q7.before.open && q7.before.tlOpen && !q7.before.evOpen && q7.before.expanded === "true" && !q7.first.tlOpen && q7.first.evOpen && q7.first.panelOpen && q7.first.evSelected === "true" && q7.first.tlSelected === "false", JSON.stringify({ before: q7.before, first: q7.first }));
-  check(`events tab lists all ${eventsData.length} in year order with sticky year groups`, q7.first.order.length === eventsData.length && q7.first.order.join(",") === eventsData.map((e) => e.event_id).join(",") && q7.first.firstYear === String(eventsData[0].year) && q7.first.groups === new Set(eventsData.map((e) => e.year)).size && q7.first.sticky === "sticky", `n=${q7.first.order.length} groups=${q7.first.groups}`);
-  check("events row click -> year 208, switches back to timeline tab with event card & capsule event name", q7.year === "208" && q7.event === "chibi-zhizhan" && q7.label === "公元 208 年" && q7.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q7.open === "chibi-zhizhan" && q7.detail === true && q7.tlShown && !q7.evShown && q7.expanded === "true" && q7.capsule === "赤壁之战" && q7.tlCapsule.includes("赤壁之战"), `${q7.year}|${q7.event}|${q7.open}|${q7.capsule}`);
+  check(`event picker opens dropdown under input, lists all ${eventsData.length} chronologically, typing 赤壁 filters`, q7.opened.hidden === false && q7.opened.expanded === "true" && q7.opened.below && q7.opened.count === eventsData.length && q7.opened.names.join(",") === expectedEventLabels.join(",") && q7.filtered.length >= 1 && q7.filtered.some((n) => n.includes("赤壁之战")), `n=${q7.opened.count}|filtered=${q7.filtered.length}`);
+  check("picking event sets year/event, picker & clear, event label, more-filters summary/count, capsule; timeline panel stays closed & sidebar open", q7.sel.paramEvent === "chibi-zhizhan" && q7.sel.paramYear === "208" && q7.sel.yearLabel === "公元 208 年" && q7.sel.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q7.sel.val === chibiLabel && q7.sel.clearHidden === false && q7.sel.menuHidden === true && q7.sel.eventLabel === "公元 208 年" && q7.sel.eventLabelHidden === false && q7.sel.summary === chibiEv.name && q7.sel.summaryHidden === false && q7.sel.count === "1" && q7.sel.capsule === "赤壁之战" && !q7.sel.panelShown && !q7.sel.sidebarCollapsed && q7.sel.expandedEvents.includes("chibi-zhizhan") && q7.sel.detail && q7.sel.eventChip.includes("事件：赤壁之战") && q7.sel.filterCount === "1", `${q7.sel.paramYear}|${q7.sel.paramEvent}|${q7.sel.summary}|${q7.sel.count}|${q7.sel.capsule}|${q7.sel.eventChip}|${q7.sel.filterCount}`);
+  check("capsule click opens timeline panel with active event expanded & auto-collapses sidebar", q7.panel.shown && q7.panel.expanded === "true" && q7.panel.open === "chibi-zhizhan" && q7.panel.detail && q7.panel.sidebarCollapsed, JSON.stringify(q7.panel));
 
-  // 12.7b 再点事件线分段：回目录，选中行高亮且在视口内；点胶囊收起
+  // 12.7b 胶囊收起时间线面板并恢复侧栏；再开事件下拉时选中项高亮且在视口内
   const q7b = await ev(`(() => {
-    document.getElementById("tab-events").click();
-    const list = document.getElementById("events-line-list");
-    const active = list.querySelector(".el-row.active");
-    const lr = list.getBoundingClientRect();
-    const ar = active ? active.getBoundingClientRect() : null;
-    const back = {
-      active: active?.dataset.eventOpen || null,
-      inView: !!ar && ar.top >= lr.top - 1 && ar.bottom <= lr.bottom + 1,
-      evOpen: !document.getElementById("events-panel").hidden,
-      tlOpen: !document.getElementById("timeline-tab-panel").hidden,
-    };
     document.getElementById("timeline-toggle").click();
-    const closed = { open: getComputedStyle(document.getElementById("timeline-panel")).display !== "none", expanded: document.getElementById("timeline-toggle").getAttribute("aria-expanded") };
-    return { back, closed };
+    const closed = {
+      panelOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      expanded: document.getElementById("timeline-toggle").getAttribute("aria-expanded"),
+      sidebarCollapsed: document.body.classList.contains("sidebar-collapsed"),
+    };
+    if (document.getElementById("more-filters").classList.contains("collapsed")) document.getElementById("more-filters-toggle").click();
+    document.getElementById("event-chevron").click();
+    const menu = document.getElementById("event-list");
+    const active = menu.querySelector(".people-option.active");
+    const mr = menu.getBoundingClientRect();
+    const ar = active ? active.getBoundingClientRect() : null;
+    const reopened = {
+      menuShown: !menu.hidden,
+      activeText: active?.querySelector(".po-name")?.textContent || "",
+      selectedAttr: active?.getAttribute("aria-selected") || "",
+      inView: !!ar && ar.top >= mr.top - 1 && ar.bottom <= mr.bottom + 1,
+    };
+    document.getElementById("event-chevron").click();
+    return { closed, reopened };
   })()`);
-  check("events tab shows list with active row scrolled into view", q7b.back.evOpen && !q7b.back.tlOpen && q7b.back.active === "chibi-zhizhan" && q7b.back.inView, JSON.stringify(q7b.back));
-  check("capsule toggle closes unified timeline panel", !q7b.closed.open && q7b.closed.expanded === "false", JSON.stringify(q7b.closed));
+  check("capsule toggle closes timeline panel & restores sidebar", !q7b.closed.panelOpen && q7b.closed.expanded === "false" && !q7b.closed.sidebarCollapsed, JSON.stringify(q7b.closed));
+  check("event picker reopens with active option highlighted & scrolled into view", q7b.reopened.menuShown && q7b.reopened.activeText === chibiLabel && q7b.reopened.selectedAttr === "true" && q7b.reopened.inView, JSON.stringify(q7b.reopened));
 
-  // 12.7c 换年清掉选中事件：胶囊回到「全部年代 · N 个事件」
+  // 12.7c 换年清掉选中事件：胶囊回到「全部年代」，选择器与摘要同步清空
   const q7c = await ev(`(async () => {
     document.getElementById("timeline-toggle").click();
-    document.getElementById("tab-timeline").click();
     const s = document.getElementById("year-slider");
     s.value = "220"; s.dispatchEvent(new Event("input", { bubbles: true }));
-    await new Promise(r => setTimeout(r, 90));
-    return { cap: document.getElementById("capsule-value").textContent, eventParam: __T.param("event"), yearParam: __T.param("year"), tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none" && !document.getElementById("timeline-tab-panel").hidden };
+    await __T.waitFor(() => document.getElementById("capsule-value").textContent === "公元 220 年" && __T.param("year") === "220" && __T.param("event") === null && document.getElementById("event-search").value === "", 1500);
+    return {
+      cap: document.getElementById("capsule-value").textContent,
+      eventParam: __T.param("event"),
+      yearParam: __T.param("year"),
+      tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      pickerVal: document.getElementById("event-search").value,
+      clearHidden: document.getElementById("event-clear").hidden,
+      eventLabelHidden: document.getElementById("event-label").hidden,
+      summaryHidden: document.getElementById("more-filters-summary").hidden,
+      countHidden: document.getElementById("more-filters-count").hidden,
+      eventResetHidden: document.getElementById("event-reset").hidden,
+    };
   })()`);
-  check("year change clears active event & capsule shows year+event count", q7c.cap === `公元 220 年${eventsData.filter((e) => e.year === 220).length ? ` · ${eventsData.filter((e) => e.year === 220).length} 个事件` : ""}` && q7c.eventParam === null && q7c.yearParam === "220" && q7c.tlOpen, JSON.stringify(q7c));
+  check("year change clears active event/picker/summary & capsule shows year only", q7c.cap === "公元 220 年" && q7c.eventParam === null && q7c.yearParam === "220" && q7c.tlOpen && q7c.pickerVal === "" && q7c.clearHidden && q7c.eventLabelHidden && q7c.summaryHidden && q7c.countHidden && q7c.eventResetHidden, JSON.stringify(q7c));
 
-  // 12.7d 弹窗一开自动收起底部面板（年份/事件状态保留）；开面板反向收弹窗
+  // 12.7d ?event 直达不展开面板；弹窗一开保持年份/事件状态；开面板反向收弹窗并展开事件卡
   await nav(BASE + "?event=chibi-zhizhan");
   const q7d = await ev(`(() => {
+    const deep = {
+      panelOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      sidebarCollapsed: document.body.classList.contains("sidebar-collapsed"),
+      capsule: document.getElementById("capsule-value").textContent,
+      pickerVal: document.getElementById("event-search").value,
+      summary: document.getElementById("more-filters-summary").textContent,
+    };
     const item = allFeatures.find(it => it.layer._visible);
     map.setView([item.feature.properties.lat, item.feature.properties.lng], 8, { animate: false });
     renderMarkers();
@@ -921,21 +1048,21 @@ try {
       label: document.getElementById("year-label").textContent,
       eventParam: __T.param("event"),
       activeEventId, timelineYear,
+      pickerVal: document.getElementById("event-search").value,
     };
     document.getElementById("timeline-toggle").click();
-    document.getElementById("tab-events").click();
-    const afterEvents = {
+    const afterOpen = {
       popup: popupOpen,
-      evOpen: !document.getElementById("events-panel").hidden,
-      tlOpen: !document.getElementById("timeline-tab-panel").hidden,
-      activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
+      tlOpen: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      openEvent: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
+      detail: !!document.querySelector("#timeline-events .tl-detail"),
     };
-    return { afterPopup, afterEvents };
+    return { deep, afterPopup, afterOpen };
   })()`);
-  check("popup open collapses timeline panel, keeps year/event state & capsule", q7d.afterPopup.popup && !q7d.afterPopup.tlOpen && q7d.afterPopup.tlExpanded === "false" && q7d.afterPopup.capsule === "赤壁之战" && q7d.afterPopup.label === "公元 208 年" && q7d.afterPopup.eventParam === "chibi-zhizhan" && q7d.afterPopup.activeEventId === "chibi-zhizhan" && q7d.afterPopup.timelineYear === 208, JSON.stringify(q7d.afterPopup));
-  check("opening timeline & events tab closes popup & syncs active row", !q7d.afterEvents.popup && q7d.afterEvents.evOpen && !q7d.afterEvents.tlOpen && q7d.afterEvents.activeRow === "chibi-zhizhan", JSON.stringify(q7d.afterEvents));
+  check("?event= deep link restores state without collapsing sidebar; popup open keeps year/event state & capsule", !q7d.deep.panelOpen && !q7d.deep.sidebarCollapsed && q7d.deep.capsule === "赤壁之战" && q7d.deep.pickerVal === chibiLabel && q7d.deep.summary === chibiEv.name && q7d.afterPopup.popup && !q7d.afterPopup.tlOpen && q7d.afterPopup.tlExpanded === "false" && q7d.afterPopup.capsule === "赤壁之战" && q7d.afterPopup.label === "公元 208 年" && q7d.afterPopup.eventParam === "chibi-zhizhan" && q7d.afterPopup.activeEventId === "chibi-zhizhan" && q7d.afterPopup.timelineYear === 208 && q7d.afterPopup.pickerVal === chibiLabel, JSON.stringify(q7d.deep) + "|" + JSON.stringify(q7d.afterPopup));
+  check("opening timeline closes popup & shows active event expanded", !q7d.afterOpen.popup && q7d.afterOpen.tlOpen && q7d.afterOpen.openEvent === "chibi-zhizhan" && q7d.afterOpen.detail, JSON.stringify(q7d.afterOpen));
 
-  // 12.7e 统一面板「清除事件」：有选中事件才显示、位于页眉右上（× 左侧）；点击清空事件、保留年份清空
+  // 12.7e 时间线页眉「清除事件」：有选中事件才显示、位于右上（× 左侧）；点击清空事件、年份与选择器
   const q7e = await ev(`(() => {
     const clr = document.getElementById("event-reset");
     const close = document.getElementById("timeline-close");
@@ -960,49 +1087,90 @@ try {
         yearParam: __T.param("year"),
         label: document.getElementById("year-label").textContent,
         meta: __T.meta(),
-        activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
-        evOpen: !document.getElementById("events-panel").hidden,
+        pickerVal: document.getElementById("event-search").value,
+        clearHidden: document.getElementById("event-clear").hidden,
+        eventLabelHidden: document.getElementById("event-label").hidden,
+        summaryHidden: document.getElementById("more-filters-summary").hidden,
+        countHidden: document.getElementById("more-filters-count").hidden,
+        panelOpen: getComputedStyle(panel).display !== "none",
       },
     };
   })()`);
-  check("events tab clear button at header right, click resets capsule, year & map to all", q7e.before.hidden === false && q7e.before.text === "清除事件" && q7e.before.topRight && q7e.after.cap === `全部年代 · ${eventsData.length} 个事件` && q7e.after.hidden === true && q7e.after.yearResetHidden === true && q7e.after.activeEventId === null && q7e.after.eventParam === null && q7e.after.yearParam === null && q7e.after.label === "全部年代" && q7e.after.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q7e.after.activeRow === null && q7e.after.evOpen, JSON.stringify(q7e));
+  check("timeline header clear-event at top right; click resets capsule, year, picker & summary to all", q7e.before.hidden === false && q7e.before.text === "清除事件" && q7e.before.topRight && q7e.after.cap === "全部年代" && q7e.after.hidden === true && q7e.after.yearResetHidden === true && q7e.after.activeEventId === null && q7e.after.eventParam === null && q7e.after.yearParam === null && q7e.after.label === "全部年代" && q7e.after.meta === `显示 ${TOTAL} / ${TOTAL} 个点位` && q7e.after.pickerVal === "" && q7e.after.clearHidden && q7e.after.eventLabelHidden && q7e.after.summaryHidden && q7e.after.countHidden && q7e.after.panelOpen, JSON.stringify(q7e));
 
-  // 12.7f 目录里再点已选中的事件行 = 原地清空
+  // 12.7f 下拉选中事件 = 事件 chip 与筛选徽标计入；选择器 × / 事件 chip 清除事件并回到全部年代
   const q7f = await ev(`(() => {
-    document.querySelector('#events-line-list .el-row[data-event-open="chibi-zhizhan"]').click();
-    document.getElementById("tab-events").click();
-    const mid = { activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null, tlHidden: document.getElementById("timeline-tab-panel").hidden, evOpen: !document.getElementById("events-panel").hidden };
-    document.querySelector("#events-line-list .el-row.active").click();
-    return {
-      mid,
+    const openMore = () => {
+      const mf = document.getElementById("more-filters");
+      if (mf.classList.contains("collapsed")) document.getElementById("more-filters-toggle").click();
+    };
+    const pickChibi = () => {
+      openMore();
+      document.getElementById("event-chevron").click();
+      [...document.querySelectorAll("#event-list .people-option")].find(b => b.textContent.includes("赤壁之战")).click();
+    };
+    pickChibi();
+    const mid = {
+      eventParam: __T.param("event"),
+      yearParam: __T.param("year"),
+      pickerVal: document.getElementById("event-search").value,
+      activeEventId,
+      chip: document.querySelector('#filter-chips .filter-chip[data-chip="event"]')?.textContent || "",
+      filterCount: document.getElementById("filter-count").hidden ? null : document.getElementById("filter-count").textContent,
+    };
+    document.getElementById("event-clear").click();
+    const readCleared = () => ({
       cap: document.getElementById("capsule-value").textContent,
       activeEventId,
-      activeRow: document.querySelector("#events-line-list .el-row.active")?.dataset.eventOpen || null,
-      evOpen: !document.getElementById("events-panel").hidden,
+      pickerVal: document.getElementById("event-search").value,
+      clearHidden: document.getElementById("event-clear").hidden,
+      eventLabelHidden: document.getElementById("event-label").hidden,
       yearParam: __T.param("year"),
+      eventParam: __T.param("event"),
       label: document.getElementById("year-label").textContent,
-    };
+      summaryHidden: document.getElementById("more-filters-summary").hidden,
+      countHidden: document.getElementById("more-filters-count").hidden,
+      chipGone: !document.querySelector('#filter-chips .filter-chip[data-chip="event"]'),
+      filterCountHidden: document.getElementById("filter-count").hidden,
+    });
+    const cleared = readCleared();
+    pickChibi();
+    document.querySelector('#filter-chips .filter-chip[data-chip="event"]').click();
+    const chipCleared = readCleared();
+    return { mid, cleared, chipCleared };
   })()`);
-  check("clicking active events row again clears event + year in place", q7f.mid.tlHidden && q7f.mid.evOpen && q7f.mid.activeRow === "chibi-zhizhan" && q7f.cap === `全部年代 · ${eventsData.length} 个事件` && q7f.activeEventId === null && q7f.activeRow === null && q7f.evOpen && q7f.yearParam === null && q7f.label === "全部年代", JSON.stringify(q7f));
+  const q7fClearedOk = (x) => x.cap === "全部年代" && x.activeEventId === null && x.pickerVal === "" && x.clearHidden && x.eventLabelHidden && x.yearParam === null && x.eventParam === null && x.label === "全部年代" && x.summaryHidden && x.countHidden && x.chipGone && x.filterCountHidden;
+  check("picking event via dropdown selects it (+ event chip & filter count); picker × / event chip clear event + year in place", q7f.mid.eventParam === "chibi-zhizhan" && q7f.mid.yearParam === "208" && q7f.mid.pickerVal === chibiLabel && q7f.mid.activeEventId === "chibi-zhizhan" && q7f.mid.chip.includes("事件：赤壁之战") && q7f.mid.filterCount === "1" && q7fClearedOk(q7f.cleared) && q7fClearedOk(q7f.chipCleared), JSON.stringify(q7f));
 
   // 12.8 ?event= 直达 + 无效 event 剔除
   await nav(BASE + "?event=chibi-zhizhan");
-  const q8 = await ev(`({
-    year: __T.param("year"),
-    event: __T.param("event"),
-    label: document.getElementById("year-label").textContent,
-    meta: __T.meta(),
-    open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
-    detail: !!document.querySelector("#timeline-events .tl-detail"),
-    tlShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none" && !document.getElementById("timeline-tab-panel").hidden,
-    evShown: !document.getElementById("events-panel").hidden,
-    capsule: document.getElementById("capsule-value").textContent,
-  })`);
-  check("?event=chibi-zhizhan direct load", q8.event === "chibi-zhizhan" && q8.year === "208" && q8.label === "公元 208 年" && q8.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q8.open === "chibi-zhizhan" && q8.detail === true && q8.tlShown && !q8.evShown && q8.capsule === "赤壁之战", `${q8.event}|${q8.year}|${q8.open}|${q8.capsule}`);
+  const q8 = await ev(`(() => {
+    const initial = {
+      year: __T.param("year"),
+      event: __T.param("event"),
+      label: document.getElementById("year-label").textContent,
+      meta: __T.meta(),
+      capsule: document.getElementById("capsule-value").textContent,
+      pickerVal: document.getElementById("event-search").value,
+      summary: document.getElementById("more-filters-summary").textContent,
+      collapsed: document.getElementById("more-filters").classList.contains("collapsed"),
+      panelShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      sidebarCollapsed: document.body.classList.contains("sidebar-collapsed"),
+    };
+    document.getElementById("timeline-toggle").click();
+    const opened = {
+      panelShown: getComputedStyle(document.getElementById("timeline-panel")).display !== "none",
+      open: document.querySelector('#timeline-events .tl-event-btn[aria-expanded="true"]')?.dataset.eventToggle || null,
+      detail: !!document.querySelector("#timeline-events .tl-detail"),
+      yearEvents: document.querySelectorAll("#timeline-events .tl-event").length,
+    };
+    return { initial, opened };
+  })()`);
+  check("?event=chibi-zhizhan direct load: state, picker, summary & capsule synced; panel stays closed until capsule opened", q8.initial.event === "chibi-zhizhan" && q8.initial.year === "208" && q8.initial.label === "公元 208 年" && q8.initial.meta === `公元 208 年 · 显示 ${exp208} / ${TOTAL} 个点位` && q8.initial.capsule === "赤壁之战" && q8.initial.pickerVal === chibiLabel && q8.initial.summary === chibiEv.name && q8.initial.collapsed && !q8.initial.panelShown && !q8.initial.sidebarCollapsed && q8.opened.panelShown && q8.opened.open === "chibi-zhizhan" && q8.opened.detail && q8.opened.yearEvents >= 1, `${q8.initial.event}|${q8.initial.year}|${q8.opened.open}|${q8.initial.capsule}`);
   await nav(BASE + "?year=220&event=nope");
   const q8b = await ev(`({ year: __T.param("year"), event: __T.param("event"), label: document.getElementById("year-label").textContent, capsule: document.getElementById("capsule-value").textContent })`);
   const ev220 = eventsData.filter((e) => e.year === 220).length;
-  check("invalid event stripped, year kept", q8b.event === null && q8b.year === "220" && q8b.label === "公元 220 年" && q8b.capsule === `公元 220 年${ev220 ? ` · ${ev220} 个事件` : ""}`, `${q8b.event}|${q8b.year}|${q8b.label}|${q8b.capsule}`);
+  check("invalid event stripped, year kept", q8b.event === null && q8b.year === "220" && q8b.label === "公元 220 年" && q8b.capsule === "公元 220 年", `${q8b.event}|${q8b.year}|${q8b.label}|${q8b.capsule}`);
 
   // 12.9 弹窗 related_events 词：同名/别名可点直达事件；未归并词保持纯文本
   await nav(BASE);
@@ -1131,6 +1299,10 @@ try {
     const cr = cap.getBoundingClientRect();
     const tlr = tl.getBoundingClientRect();
     const closedVisible = getComputedStyle(panel).display !== "none";
+    const lg = document.getElementById("legend");
+    const lgTg = lg.querySelector(".legend-toggle");
+    const legendDefaultCollapsed = lg.classList.contains("collapsed") && lgTg.getAttribute("aria-expanded") === "false";
+    if (legendDefaultCollapsed) lgTg.click();
     cap.click();
     const opened = { shown: getComputedStyle(panel).display !== "none", expanded: cap.getAttribute("aria-expanded"), panelW: Math.round(panel.getBoundingClientRect().width), legendAutoCollapsed: document.getElementById("legend").classList.contains("collapsed") };
     const decadeCount = document.querySelectorAll("#timeline-ticks .timeline-decade").length;
@@ -1140,6 +1312,7 @@ try {
     document.getElementById("timeline-close").click();
     const reclosed = getComputedStyle(panel).display === "none" && cap.getAttribute("aria-expanded") === "false";
     const legendRestored = !document.getElementById("legend").classList.contains("collapsed");
+    localStorage.removeItem("sanguo-atlas:legend-collapsed");
     return {
       inMap: wrap.contains(tl) && !document.getElementById("sidebar").contains(tl),
       overlay: cr.top > mapRect.top && cr.bottom <= mapRect.bottom + 1 && tlr.left >= mapRect.left && tlr.right <= mapRect.right + 1 && Math.abs(tlr.left + tlr.width / 2 - (mapRect.left + mapRect.width / 2)) < 2,
@@ -1148,11 +1321,11 @@ try {
       closedVisible, openState: opened, decadeCount,
       tickHit: tb ? Math.min(tb.width, tb.height) : 0,
       tickDiamondW,
-      reclosed, legendRestored,
+      reclosed, legendRestored, legendDefaultCollapsed,
     };
   })()`);
   check("timeline floats inside map as capsule, panel closed by default", y1.inMap && y1.overlay && y1.mapFullHeight && !y1.closedVisible && y1.capsuleText.includes("全部年代"), JSON.stringify({ inMap: y1.inMap, overlay: y1.overlay, full: y1.mapFullHeight, closed: y1.closedVisible, text: y1.capsuleText }));
-  check("capsule click opens panel, auto-collapses overlapping legend & restores on close", y1.openState.shown && y1.openState.expanded === "true" && y1.openState.legendAutoCollapsed && y1.reclosed && y1.legendRestored, JSON.stringify({ open: y1.openState, reclosed: y1.reclosed, restored: y1.legendRestored }));
+  check("capsule click opens panel, auto-collapses overlapping expanded legend & restores on close (legend collapsed by default)", y1.legendDefaultCollapsed && y1.openState.shown && y1.openState.expanded === "true" && y1.openState.legendAutoCollapsed && y1.reclosed && y1.legendRestored, JSON.stringify({ open: y1.openState, reclosed: y1.reclosed, restored: y1.legendRestored, defCollapsed: y1.legendDefaultCollapsed }));
   check("timeline panel widened (>=1000px) & tick diamonds small (6px)", y1.openState.panelW >= 1000 && y1.tickDiamondW === "6px", JSON.stringify({ panelW: y1.openState.panelW, diamond: y1.tickDiamondW }));
   check("timeline decade marks = 9 (190-270)", y1.decadeCount === 9, String(y1.decadeCount));
   check("timeline tick hit area >= 16px", y1.tickHit >= 16, String(y1.tickHit));
@@ -1174,7 +1347,7 @@ try {
       headerRight: rr.width > 0 && rr.right <= cr.left + 0.5 && Math.abs((rr.top + rr.bottom) / 2 - (cr.top + cr.bottom) / 2) <= 6 && rr.left > pr.left + pr.width / 2 && cr.right <= pr.right + 0.5,
     };
   })()`);
-  check("?year=208 capsule shows year+event count & panel auto-opens", y1b.capsule.includes("公元 208 年") && y1b.capsule.includes("个事件") && y1b.open && y1b.eventsShown && y1b.clearShown, JSON.stringify(y1b));
+  check("?year=208 capsule shows year only (no event count) & panel auto-opens", y1b.capsule.includes("公元 208 年") && !y1b.capsule.includes("个事件") && y1b.open && y1b.eventsShown && y1b.clearShown, JSON.stringify(y1b));
   check("clear-year button at panel header top-right (left of ×), no capsule clear buttons", y1b.capsuleClears === 0 && y1b.headerRight, JSON.stringify(y1b));
   // 14.1b 滑杆滑块与事件年刻度对齐（滑块行程左右各内缩 10px）＋ 相邻刻度间距
   await nav(BASE + "?year=194");
@@ -1200,10 +1373,9 @@ try {
   const y2 = await ev(`(() => { const p = document.querySelector(".leaflet-popup .popup"); return p ? Math.round(p.getBoundingClientRect().width) : 0; })()`);
   check("popup enlarged (width 420-460)", y2 >= 420 && y2 <= 460, String(y2));
 
-  // 14.3 侧栏浮层半透明 + 收起/展开 + 拖宽（键盘） + 双击复位
+  // 14.3 侧栏浮层半透明 + 固定宽不可拖拽 + 墨黑边线 + 贴边收起钮 + 收起/展开
   const y3 = await ev(`(async () => {
     const sb = document.getElementById("sidebar");
-    const rz = document.getElementById("sidebar-resizer");
     const tg = document.getElementById("sidebar-toggle");
     const layout = document.getElementById("layout");
     const w0 = Math.round(sb.getBoundingClientRect().width);
@@ -1216,24 +1388,29 @@ try {
     const overlay = csb.position === "absolute";
     const blur = (csb.backdropFilter || csb.webkitBackdropFilter || "").includes("blur");
     const anim = csb.transitionProperty.includes("transform") && parseFloat(csb.transitionDuration) > 0;
+    const tg0 = tg.getBoundingClientRect();
+    const sb0 = sb.getBoundingClientRect();
+    const cst = getComputedStyle(tg);
+    const fixed = {
+      noResizer: !document.getElementById("sidebar-resizer"),
+      cursor: csb.cursor,
+      noEdge: csb.borderRightWidth === "0px",
+      toggleBorder: cst.borderTopWidth === "1px" && cst.borderTopColor === "rgba(23, 23, 23, 0.2)",
+      flush: Math.abs(tg0.left - sb0.right) <= 1,
+    };
     tg.click();
-    await new Promise(r => setTimeout(r, 450));
+    await __T.waitFor(() => document.body.classList.contains("sidebar-collapsed") && sb.getBoundingClientRect().right <= 0.5 && getComputedStyle(sb).visibility === "hidden", 1500);
     const collapsed = { cls: document.body.classList.contains("sidebar-collapsed"), offLeft: sb.getBoundingClientRect().right <= 0.5, visHidden: getComputedStyle(sb).visibility === "hidden", mapW: Math.round(document.getElementById("map-wrap").getBoundingClientRect().width), label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded"), tgLeft: Math.round(tg.getBoundingClientRect().left) };
     tg.click();
-    await new Promise(r => setTimeout(r, 450));
+    await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed") && getComputedStyle(sb).visibility === "visible" && Math.abs(sb.getBoundingClientRect().width - w0) <= 1, 1500);
     const expanded = { cls: document.body.classList.contains("sidebar-collapsed"), w: Math.round(sb.getBoundingClientRect().width), mapW: Math.round(document.getElementById("map-wrap").getBoundingClientRect().width), vis: getComputedStyle(sb).visibility, label: tg.getAttribute("aria-label"), expandedAttr: tg.getAttribute("aria-expanded") };
-    rz.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-    const afterRight = { w: Math.round(sb.getBoundingClientRect().width), stored: localStorage.getItem("sanguo-atlas:sidebar-width") };
-    rz.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-    const afterReset = Math.round(sb.getBoundingClientRect().width);
-    localStorage.removeItem("sanguo-atlas:sidebar-width");
     localStorage.removeItem("sanguo-atlas:sidebar-collapsed");
-    return { w0, mapW0, layoutW0, overlay, bgAlpha, blur, anim, collapsed, expanded, afterRight, afterReset };
+    return { w0, mapW0, layoutW0, overlay, bgAlpha, blur, anim, fixed, collapsed, expanded };
   })()`);
   check("sidebar translucent overlay & map fills full layout width", y3.overlay && y3.bgAlpha < 1 && y3.blur && y3.mapW0 === y3.layoutW0, JSON.stringify({ overlay: y3.overlay, bgAlpha: y3.bgAlpha, blur: y3.blur, mapW0: y3.mapW0, layoutW0: y3.layoutW0 }));
-  check("sidebar collapse slides out without map reflow (animated)", y3.anim && y3.collapsed.cls && y3.collapsed.offLeft && y3.collapsed.visHidden && y3.collapsed.mapW === y3.mapW0 && y3.collapsed.label === "展开侧栏" && y3.collapsed.expandedAttr === "false" && Math.abs(y3.collapsed.tgLeft) <= 1, JSON.stringify({ anim: y3.anim, collapsed: y3.collapsed }));
-  check("sidebar expand restores width & label", !y3.expanded.cls && y3.expanded.w === y3.w0 && y3.expanded.mapW === y3.mapW0 && y3.expanded.vis === "visible" && y3.expanded.label === "收起侧栏" && y3.expanded.expandedAttr === "true", JSON.stringify(y3.expanded));
-  check("sidebar resizer ArrowRight +16 & dblclick reset 320", y3.afterRight.w === y3.w0 + 16 && y3.afterRight.stored === String(y3.w0 + 16) && y3.afterReset === 320, `${y3.afterRight.w}|${y3.afterRight.stored}|${y3.afterReset}`);
+  check("sidebar collapse slides out without map reflow (animated)", y3.anim && y3.collapsed.cls && y3.collapsed.offLeft && y3.collapsed.visHidden && y3.collapsed.mapW === y3.mapW0 && y3.collapsed.label === "展开" && y3.collapsed.expandedAttr === "false" && Math.abs(y3.collapsed.tgLeft) <= 1, JSON.stringify({ anim: y3.anim, collapsed: y3.collapsed }));
+  check("sidebar expand restores width & label", !y3.expanded.cls && y3.expanded.w === y3.w0 && y3.expanded.mapW === y3.mapW0 && y3.expanded.vis === "visible" && y3.expanded.label === "收起" && y3.expanded.expandedAttr === "true", JSON.stringify(y3.expanded));
+  check("sidebar fixed 420 / non-resizable, no edge line & flush light-bordered toggle", y3.w0 === 420 && y3.fixed.noResizer && y3.fixed.cursor !== "col-resize" && y3.fixed.noEdge && y3.fixed.toggleBorder && y3.fixed.flush, JSON.stringify({ w0: y3.w0, fixed: y3.fixed }));
 
   // 14.4 名人墓碑丛：数字点 → 列表卡 → 点墓主开详情卡；详情卡开着时点碑丛不再报错
   await nav(BASE + "#tombs");
@@ -1277,53 +1454,142 @@ try {
   check("cluster member click zooms in & opens detail popup", !!y4.detail && y4.items.includes(y4.detail) && y4.detailZoom >= 12 && y4.clusterPopupGone, `${y4.detail}|zoom=${y4.detailZoom}`);
   check("popup-open then cluster-click: no error & no duplicate clusters", y4.errs.length === 0 && y4.clustersAfter === y4.startClusters, JSON.stringify({ errs: y4.errs, after: y4.clustersAfter, start: y4.startClusters }));
 
-  // 14.5 右下角图例折叠/展开（名人墓 #theme-legend 与全域 #legend 共用收起态，状态持久化）
+  const y4c = await ev(`(() => {
+    const mf = document.getElementById("more-filters");
+    const toggle = document.getElementById("more-filters-toggle");
+    if (mf.classList.contains("collapsed")) toggle.click();
+    const fields = [...document.querySelectorAll("#more-filters-panel .filter-field")];
+    const visibleLabels = fields
+      .filter((f) => getComputedStyle(f).display !== "none" && f.getBoundingClientRect().width > 0)
+      .map((f) => f.querySelector(".filter-label")?.textContent.trim());
+    const catField = document.getElementById("category-field");
+    const catLabel = catField ? catField.querySelector(".filter-label") : null;
+    const out = {
+      theme: document.body.classList.contains("theme-tombs"),
+      categoryFieldDisplay: catField ? getComputedStyle(catField).display : null,
+      categoryLabelWidth: catLabel ? Math.round(catLabel.getBoundingClientRect().width) : -1,
+      visibleLabels,
+    };
+    if (!mf.classList.contains("collapsed")) toggle.click();
+    return out;
+  })()`);
+  check("tombs theme hides category filter field together with its label in more-filters", y4c.theme && y4c.categoryFieldDisplay === "none" && y4c.categoryLabelWidth === 0 && y4c.visibleLabels.join("|") === "省份|人物|事件", JSON.stringify(y4c));
+
+  // 14.5 右下角图例折叠/展开（默认收起；名人墓 #theme-legend 与全域 #legend 共用收起态，状态持久化）
   const y5t = await ev(`(async () => {
     const lg = document.getElementById("theme-legend");
+    const panel = lg.querySelector(".legend-panel");
     const tg = lg.querySelector(".legend-toggle");
     const body = lg.querySelector(".legend-body");
     const shown0 = getComputedStyle(lg).display !== "none";
     const title0 = lg.querySelector(".legend-title").textContent;
+    const initCollapsed = lg.classList.contains("collapsed") && tg.getAttribute("aria-expanded") === "false" && panel.getBoundingClientRect().height <= 2;
     tg.click();
-    await __T.waitFor(() => getComputedStyle(body).visibility === "hidden" && lg.getBoundingClientRect().left >= window.innerWidth - 1);
-    const c = { cls: lg.classList.contains("collapsed"), bodyHidden: getComputedStyle(body).visibility === "hidden", offRight: lg.getBoundingClientRect().left >= window.innerWidth - 1, shared: document.getElementById("legend").classList.contains("collapsed"), label: tg.getAttribute("aria-label") };
+    await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && panel.getBoundingClientRect().height > 50);
+    const e = { cls: lg.classList.contains("collapsed"), bodyShown: getComputedStyle(body).visibility === "visible" && panel.getBoundingClientRect().height > 50, shared: !document.getElementById("legend").classList.contains("collapsed") };
     tg.click();
-    await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && lg.getBoundingClientRect().left < window.innerWidth - 100);
-    const e = { cls: lg.classList.contains("collapsed"), bodyShown: getComputedStyle(body).visibility === "visible" && lg.getBoundingClientRect().left < window.innerWidth - 100 };
+    await __T.waitFor(() => lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "hidden" && panel.getBoundingClientRect().height <= 2);
+    const c = { cls: lg.classList.contains("collapsed"), bodyHidden: getComputedStyle(body).visibility === "hidden", collapsedHeight: panel.getBoundingClientRect().height <= 2, shared: document.getElementById("legend").classList.contains("collapsed"), label: tg.getAttribute("aria-label") };
     localStorage.removeItem("sanguo-atlas:legend-collapsed");
-    return { shown0, title0, c, e };
+    return { shown0, title0, initCollapsed, c, e };
   })()`);
-  check("theme legend toggle slides off right & shares state", y5t.shown0 && y5t.title0 === "墓主阵营" && y5t.c.cls && y5t.c.bodyHidden && y5t.c.offRight && y5t.c.shared && y5t.c.label === "展开图例" && !y5t.e.cls && y5t.e.bodyShown, JSON.stringify(y5t));
+  check("theme legend starts collapsed by default, toggle expands then collapses downward & shares state", y5t.shown0 && y5t.title0 === "墓主阵营" && y5t.initCollapsed && !y5t.e.cls && y5t.e.bodyShown && y5t.e.shared && y5t.c.cls && y5t.c.bodyHidden && y5t.c.collapsedHeight && y5t.c.shared && y5t.c.label === "展开", JSON.stringify(y5t));
   await nav(BASE);
   await sleep(200);
   const y5 = await ev(`(async () => {
     const lg = document.getElementById("legend");
+    const panel = lg.querySelector(".legend-panel");
     const tg = lg.querySelector(".legend-toggle");
     const body = lg.querySelector(".legend-body");
+    const initCollapsed = lg.classList.contains("collapsed") && tg.getAttribute("aria-expanded") === "false" && panel.getBoundingClientRect().height <= 2;
+    if (initCollapsed) {
+      tg.click();
+      await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && panel.getBoundingClientRect().height > 50, 1500);
+      await new Promise((r) => setTimeout(r, 380));
+    }
     const br0 = tg.getBoundingClientRect();
-    const lr0 = lg.getBoundingClientRect();
+    const lr0 = panel.getBoundingClientRect();
+    const attrR = document.querySelector(".leaflet-control-attribution").getBoundingClientRect();
     const title0 = lg.querySelector(".legend-title").textContent;
-    const cs = getComputedStyle(lg);
+    const cs = getComputedStyle(panel);
+    const tcs = getComputedStyle(tg);
+    const sbToggleCs = getComputedStyle(document.querySelector(".sidebar-toggle"));
+    const arrow0 = getComputedStyle(tg.querySelector("svg")).transform;
     const edge = {
-      flush: Math.abs(br0.right - lr0.left) <= 2,
-      centered: Math.abs((br0.top + br0.bottom) / 2 - (lr0.top + lr0.bottom) / 2) <= 2,
-      tall: br0.height > br0.width * 1.5,
-      anim: cs.transitionProperty.includes("transform") && parseFloat(cs.transitionDuration) > 0,
+      flushTop: Math.abs(br0.bottom - lr0.top) <= 2,
+      centered: Math.abs((br0.left + br0.right) / 2 - (lr0.left + lr0.right) / 2) <= 2,
+      wide: br0.width > br0.height * 1.5,
+      anim: cs.transitionProperty.includes("grid-template-rows") && parseFloat(cs.transitionDuration) > 0,
+      widthMatches: Math.abs(lr0.width - attrR.width) <= 1 && Math.abs(lr0.right - attrR.right) <= 1,
+      sameLook: tcs.color === sbToggleCs.color && tcs.borderTopColor === sbToggleCs.borderTopColor && tcs.boxShadow === sbToggleCs.boxShadow,
+      arrowDown: arrow0 !== "none",
     };
     tg.click();
-    await __T.waitFor(() => lg.classList.contains("collapsed") && Math.abs(lg.getBoundingClientRect().left - window.innerWidth) <= 1 && getComputedStyle(body).visibility === "hidden");
+    await __T.waitFor(() => lg.classList.contains("collapsed") && panel.getBoundingClientRect().height <= 2 && getComputedStyle(body).visibility === "hidden");
     const br1 = tg.getBoundingClientRect();
-    const lr1 = lg.getBoundingClientRect();
-    const c = { cls: lg.classList.contains("collapsed"), offRight: Math.abs(lr1.left - window.innerWidth) <= 1, tabDocked: Math.abs(br1.right - window.innerWidth) <= 1, bodyHidden: getComputedStyle(body).visibility === "hidden", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
+    const lr1 = panel.getBoundingClientRect();
+    const arrow1 = getComputedStyle(tg.querySelector("svg")).transform;
+    const c = { cls: lg.classList.contains("collapsed"), collapsed: lr1.height <= 2, followed: Math.abs(br1.bottom - lr1.top) <= 2 && Math.abs(br1.left - br0.left) <= 1 && br1.top - br0.top >= lr0.height - 2, arrowUp: arrow1 !== "none" && arrow1 !== arrow0, bodyHidden: getComputedStyle(body).visibility === "hidden", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
     tg.click();
-    await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && Math.abs(lg.getBoundingClientRect().left - lr0.left) <= 1);
-    const lr2 = lg.getBoundingClientRect();
-    const e = { cls: lg.classList.contains("collapsed"), restored: Math.abs(lr2.left - lr0.left) <= 1 && Math.abs(lr2.width - lr0.width) <= 1, bodyShown: getComputedStyle(body).visibility === "visible", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
+    await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && Math.abs(panel.getBoundingClientRect().top - lr0.top) <= 1);
+    const lr2 = panel.getBoundingClientRect();
+    const br2 = tg.getBoundingClientRect();
+    const e = { cls: lg.classList.contains("collapsed"), restored: Math.abs(lr2.left - lr0.left) <= 1 && Math.abs(lr2.top - lr0.top) <= 1 && Math.abs(lr2.width - lr0.width) <= 1 && Math.abs(br2.top - br0.top) <= 1, bodyShown: getComputedStyle(body).visibility === "visible", expanded: tg.getAttribute("aria-expanded"), label: tg.getAttribute("aria-label"), stored: localStorage.getItem("sanguo-atlas:legend-collapsed") };
     localStorage.removeItem("sanguo-atlas:legend-collapsed");
-    return { edge, c, e, title0, icon: !!tg.querySelector("svg") };
+    return { edge, c, e, title0, icon: !!tg.querySelector("svg"), initCollapsed };
   })()`);
-  check("legend toggle styled as edge tab (like sidebar) with drawer slide transition", y5.edge.flush && y5.edge.centered && y5.edge.tall && y5.edge.anim, JSON.stringify(y5.edge));
-  check("legend toggle slides right off-screen, docks tab at right edge & restores", y5.icon && y5.title0 === "分级" && y5.c.cls && y5.c.offRight && y5.c.tabDocked && y5.c.bodyHidden && y5.c.expanded === "false" && y5.c.label === "展开图例" && y5.c.stored === "1" && !y5.e.cls && y5.e.restored && y5.e.bodyShown && y5.e.expanded === "true" && y5.e.label === "收起图例" && y5.e.stored === "0", JSON.stringify(y5));
+  check("legend toggle sits centered on top edge of panel with down arrow, same look as sidebar toggle & chip width matches attribution bar", y5.edge.flushTop && y5.edge.centered && y5.edge.wide && y5.edge.anim && y5.edge.widthMatches && y5.edge.sameLook && y5.edge.arrowDown, JSON.stringify(y5.edge));
+  check("legend collapsed by default; panel collapses downward with toggle following its top edge (arrow up) & restores", y5.initCollapsed && y5.icon && y5.title0 === "分级" && y5.c.cls && y5.c.collapsed && y5.c.followed && y5.c.arrowUp && y5.c.bodyHidden && y5.c.expanded === "false" && y5.c.label === "展开" && y5.c.stored === "1" && !y5.e.cls && y5.e.restored && y5.e.bodyShown && y5.e.expanded === "true" && y5.e.label === "收起" && y5.e.stored === "0", JSON.stringify(y5));
+
+  // 14.5b 图例默认收起，口径说明默认展开；展开后收起同步关闭并写 sessionStorage，再展开保持收起；同会话刷新保持缓存状态
+  await ev(`localStorage.removeItem("sanguo-atlas:legend-collapsed"); sessionStorage.removeItem("sanguo-atlas:legend-more-open"); true`);
+  await nav(BASE);
+  const y5b = await ev(`(async () => {
+    const lg = document.getElementById("legend");
+    const tg = lg.querySelector(".legend-toggle");
+    const more = () => lg.querySelector("details.legend-more");
+    const initialCollapsed = lg.classList.contains("collapsed");
+    const initialOpen = more().open && document.querySelector("#theme-legend details.legend-more").open && document.querySelector("#sheet-legend-body details.legend-more")?.open !== false;
+    tg.click();
+    await __T.waitFor(() => !lg.classList.contains("collapsed") && more().open, 1500);
+    const openOnExpand = more().open;
+    tg.click();
+    await __T.waitFor(() => lg.classList.contains("collapsed") && !more().open, 1500);
+    const closedOnCollapse = !more().open;
+    const storedClosed = sessionStorage.getItem("sanguo-atlas:legend-more-open");
+    tg.click();
+    await __T.waitFor(() => !lg.classList.contains("collapsed"), 1500);
+    const staysClosedOnExpand = !more().open;
+    return { initialCollapsed, initialOpen, openOnExpand, closedOnCollapse, storedClosed, staysClosedOnExpand };
+  })()`);
+  await nav(BASE);
+  const y5bReloadClosed = await ev(`(async () => {
+    const lg = document.getElementById("legend");
+    const more = lg.querySelector("details.legend-more");
+    const closedFromCache = !more.open && sessionStorage.getItem("sanguo-atlas:legend-more-open") === "0";
+    more.querySelector("summary").click();
+    await __T.waitFor(() => more.open, 800);
+    await new Promise((r) => setTimeout(r, 40));
+    const reopened = more.open && document.querySelector("#theme-legend details.legend-more").open;
+    const storedOpen = sessionStorage.getItem("sanguo-atlas:legend-more-open");
+    return { closedFromCache, reopened, storedOpen };
+  })()`);
+  await nav(BASE);
+  const y5bReloadOpen = await ev(`(() => { const d = document.querySelector("#legend details.legend-more"); return { open: d.open, stored: sessionStorage.getItem("sanguo-atlas:legend-more-open") }; })()`);
+  const y5bTimeline = await ev(`(async () => {
+    sessionStorage.removeItem("sanguo-atlas:legend-more-open");
+    const lg = document.getElementById("legend");
+    const more = lg.querySelector("details.legend-more");
+    setLegendForTimeline(true);
+    await __T.waitFor(() => lg.classList.contains("collapsed") && !more.open, 1500);
+    const closedVisual = !more.open;
+    const storedAfterAuto = sessionStorage.getItem("sanguo-atlas:legend-more-open");
+    setLegendForTimeline(false);
+    await __T.waitFor(() => !lg.classList.contains("collapsed"), 1500);
+    return { closedVisual, storedAfterAuto, legendRestored: !lg.classList.contains("collapsed"), detailsStillClosed: !more.open };
+  })()`);
+  await ev(`sessionStorage.removeItem("sanguo-atlas:legend-more-open"); localStorage.removeItem("sanguo-atlas:legend-collapsed"); true`);
+  check("14.5b legend collapsed by default, details open on expand, close with legend collapse, stay closed on re-expand, sessionStorage cache survives reload & auto-collapse does not persist", y5b.initialCollapsed && y5b.initialOpen && y5b.openOnExpand && y5b.closedOnCollapse && y5b.storedClosed === "0" && y5b.staysClosedOnExpand && y5bReloadClosed.closedFromCache && y5bReloadClosed.reopened && y5bReloadClosed.storedOpen === "1" && y5bReloadOpen.open && y5bReloadOpen.stored === "1" && y5bTimeline.closedVisual && y5bTimeline.storedAfterAuto === null && y5bTimeline.legendRestored && y5bTimeline.detailsStillClosed, JSON.stringify({ y5b, y5bReloadClosed, y5bReloadOpen, y5bTimeline }));
 
   // ---------- 15. 交互打磨批①（A 类：列表联动 / 站点标记选中态 / 空态 / 地图动效） ----------
   await nav(BASE);
@@ -1425,7 +1691,14 @@ try {
     return null;
   })()`);
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: hoverPos ? hoverPos.x : 1, y: hoverPos ? hoverPos.y : 1, button: "none" });
-  await sleep(250);
+  await ev(`__T.waitFor(() => {
+    const el = document.elementFromPoint(${hoverPos ? hoverPos.x : 1}, ${hoverPos ? hoverPos.y : 1});
+    const pin = el ? el.closest(".site-pin") : null;
+    if (!pin) return false;
+    const tr = getComputedStyle(pin).transform;
+    const m = tr && tr !== "none" ? tr.match(/matrix\\(([^,]+)/) : null;
+    return !!(m && parseFloat(m[1]) > 1.05);
+  }, 1500)`);
   const hov = await ev(`(() => {
     const el = document.elementFromPoint(${hoverPos ? hoverPos.x : 1}, ${hoverPos ? hoverPos.y : 1});
     const pin = el ? el.closest(".site-pin") : null;
@@ -1626,6 +1899,7 @@ try {
   await setMotion("no-preference");
   await nav(BASE);
   const b5 = await ev(`(() => {
+    if (document.getElementById("more-filters").classList.contains("collapsed")) document.getElementById("more-filters-toggle").click();
     const chev = document.getElementById("person-chevron");
     chev.click();
     const menu = document.getElementById("people-list");
@@ -1658,27 +1932,29 @@ try {
     if (evBtn0) evBtn0.click();
     const evBtn = h("#timeline-events .tl-event-btn");
     const tlSite = h("#timeline-events .tl-site");
-    document.getElementById("tab-events").click();
-    const elRow = h("#events-line-list .el-row");
     document.getElementById("filter-toggle").click();
+    document.getElementById("event-chevron").click();
+    const evOpt = h("#event-list .people-option");
     document.getElementById("person-chevron").click();
     const opt = h("#people-list .people-option");
-    return { vw: window.innerWidth, cap, close, reset, tick, evBtn, tlSite, elRow, opt };
+    return { vw: window.innerWidth, cap, close, reset, tick, evBtn, tlSite, evOpt, opt };
   })()`);
-  check("B3 mobile (390px) touch targets: tick>=16, close>=32, reset/capsule/tl-site>=32, rows>=36", m3.vw === 390 && !!m3.tick && Math.min(m3.tick.w, m3.tick.h) >= 16 && !!m3.close && m3.close.w >= 32 && m3.close.h >= 32 && !!m3.reset && m3.reset.h >= 32 && !!m3.cap && m3.cap.h >= 32 && !!m3.tlSite && m3.tlSite.h >= 32 && !!m3.evBtn && m3.evBtn.h >= 36 && !!m3.elRow && m3.elRow.h >= 36 && !!m3.opt && m3.opt.h >= 36, JSON.stringify(m3));
+  check("B3 mobile (390px) touch targets: tick>=16, close>=32, reset/capsule/tl-site>=32, event options>=36", m3.vw === 390 && !!m3.tick && Math.min(m3.tick.w, m3.tick.h) >= 16 && !!m3.close && m3.close.w >= 32 && m3.close.h >= 32 && !!m3.reset && m3.reset.h >= 32 && !!m3.cap && m3.cap.h >= 32 && !!m3.tlSite && m3.tlSite.h >= 32 && !!m3.evBtn && m3.evBtn.h >= 36 && !!m3.evOpt && m3.evOpt.h >= 36 && !!m3.opt && m3.opt.h >= 36, JSON.stringify(m3));
 
-  // 16.6 统一玻璃材质与层级：侧栏默认无右缘细线、图例/菜单/时间轴/事件线/弹窗同款玻璃（.45 + blur24）、时间轴压在侧栏之上、弹层统一 panel-in
+  // 16.6 统一玻璃材质与层级：侧栏无右缘边线、图例/时间轴/事件线/弹窗同款玻璃（.45 + blur24）、下拉与搜索历史实底不透明、时间轴压在侧栏之上、弹层统一 panel-in
   await setMobile();
   await setMotion("no-preference");
   await nav(BASE);
   await sleep(250);
   const g1 = await ev(`(() => {
-    const line = getComputedStyle(document.getElementById("sidebar-resizer"), "::after").backgroundColor;
-    const lg = getComputedStyle(document.getElementById("legend"));
+    const sb = getComputedStyle(document.getElementById("sidebar"));
+    const lg = getComputedStyle(document.querySelector("#legend .legend-panel"));
     const menu = getComputedStyle(document.getElementById("people-list"));
-    return { line, legend: __T.glassStyle(lg), menu: __T.glassStyle(menu) };
+    const hist = getComputedStyle(document.getElementById("search-history"));
+    const blurOf = (s) => s.backdropFilter || s.webkitBackdropFilter || "";
+    return { edge: sb.borderRightColor, edgeW: sb.borderRightWidth, legend: __T.glassStyle(lg), menuBg: menu.backgroundColor, menuBlur: blurOf(menu), histBg: hist.backgroundColor, histBlur: blurOf(hist) };
   })()`);
-  check("unified glass: sidebar edge line hidden & legend/menu use 0.45 + blur24", (g1.line === "rgba(0, 0, 0, 0)" || g1.line === "transparent") && g1.legend && g1.menu, JSON.stringify(g1));
+  check("glass panels: sidebar no edge line, legend glass, dropdown/search-history opaque without blur", g1.edgeW === "0px" && g1.legend && g1.menuBg === "rgb(250, 250, 248)" && g1.histBg === "rgb(250, 250, 248)" && g1.menuBlur === "none" && g1.histBlur === "none", JSON.stringify(g1));
   await nav(BASE + "?year=208");
   await sleep(300);
   const g2 = await ev(`(() => {
@@ -1689,15 +1965,16 @@ try {
     return { z: Number(getComputedStyle(document.getElementById("timeline")).zIndex), sidebarZ: Number(getComputedStyle(document.getElementById("sidebar")).zIndex), above: !!(top && top.closest("#timeline-panel")), glass: __T.glassStyle(cs), anim: cs.animationName === "panel-in" };
   })()`);
   check("timeline panel sits above sidebar & uses unified glass + panel-in", g2.z > g2.sidebarZ && g2.above && g2.glass && g2.anim, JSON.stringify(g2));
-  await ev(`document.getElementById("tab-events").click(); true`);
-  await sleep(300);
+  await nav(BASE);
   const g2b = await ev(`(() => {
-    const p = document.getElementById("timeline-panel");
-    const ep = document.getElementById("events-panel");
-    const cs = getComputedStyle(p);
-    return { shown: !ep.hidden && getComputedStyle(p).display !== "none", glass: __T.glassStyle(cs), anim: cs.animationName === "panel-in", inner: /rgba\\(255, 255, 255, 0\\.5\\)/.test(getComputedStyle(document.querySelector(".events-line-list")).backgroundColor) };
+    if (document.getElementById("more-filters").classList.contains("collapsed")) document.getElementById("more-filters-toggle").click();
+    document.getElementById("event-chevron").click();
+    const menu = document.getElementById("event-list");
+    const cs = getComputedStyle(menu);
+    const blurOf = (s) => s.backdropFilter || s.webkitBackdropFilter || "";
+    return { shown: !menu.hidden, count: menu.querySelectorAll(".people-option").length, bg: cs.backgroundColor, blur: blurOf(cs) };
   })()`);
-  check("events tab inside unified glass timeline panel + panel-in (inner list lighter translucent)", g2b.shown && g2b.glass && g2b.anim && g2b.inner, JSON.stringify(g2b));
+  check("sidebar event picker opens opaque dropdown (no blur) listing all events", g2b.shown && g2b.count === eventsData.length && g2b.bg === "rgb(250, 250, 248)" && g2b.blur === "none", JSON.stringify(g2b));
   await nav(BASE + "?site=sc-zigong-huanhougong");
   await sleep(1200);
   const g3 = await ev(`(() => {
@@ -1746,24 +2023,36 @@ try {
   const hiScale = parseFloat((h1.during.hiTransform.match(/matrix\(([^,]+)/) || [])[1] || "1");
   check("17.1 hover province option highlights its pins/clusters & dims others; leave clears; list hover highlights one marker", !h1.before.hovering && h1.before.provCount === 0 && h1.during.hovering && h1.during.expect > 0 && h1.during.provCount === h1.during.expect && h1.during.dimOpacity !== null && h1.during.dimOpacity < 0.5 && hiScale > 1.05 && !h1.afterLeave.hovering && h1.afterLeave.provCount === 0 && h1.listHover.count === 1 && h1.listAfter === 0, JSON.stringify({ ...h1, hiScale }));
 
-  // 17.2 复位视野控件：位于缩放钮下方左侧，点击后回到可见点位全览
+  // 17.2 复位视野控件：右上角图层按钮下方依次为放大/缩小与复位；点击后回到可见点位全览
   const rv = await ev(`(() => {
     const btn = document.querySelector(".leaflet-control-reset-view button");
     if (!btn) return { missing: true };
     const rect = btn.getBoundingClientRect();
     const zoomRect = document.querySelector(".leaflet-control-zoom").getBoundingClientRect();
     const zoomBtnRect = document.querySelector(".leaflet-control-zoom-in").getBoundingClientRect();
+    const layersRect = document.querySelector(".leaflet-control-layers").getBoundingClientRect();
+    const resetCtrlRect = document.querySelector(".leaflet-control-reset-view").getBoundingClientRect();
     map.setView([40, 100], 10, { animate: false });
     const before = { zoom: map.getZoom() };
     btn.click();
     const b = map.getBounds();
     return {
       rect: { w: Math.round(rect.width), h: Math.round(rect.height), belowZoom: rect.top >= zoomRect.bottom - 1, leftAligned: Math.abs(rect.left - zoomBtnRect.left) <= 1 },
+      stack: {
+        layersAboveZoom: zoomRect.top >= layersRect.bottom - 1,
+        zoomAboveReset: resetCtrlRect.top >= zoomRect.bottom - 1,
+        centered: Math.abs((layersRect.left + layersRect.right) / 2 - (zoomRect.left + zoomRect.right) / 2) <= 1 && Math.abs((zoomRect.left + zoomRect.right) / 2 - (resetCtrlRect.left + resetCtrlRect.right) / 2) <= 1,
+        rightSide: layersRect.left > window.innerWidth / 2 && zoomRect.left > window.innerWidth / 2 && resetCtrlRect.left > window.innerWidth / 2,
+      },
       title: btn.title, aria: btn.getAttribute("aria-label"),
+      zoomInTitle: document.querySelector(".leaflet-control-zoom-in").title,
+      zoomOutTitle: document.querySelector(".leaflet-control-zoom-out").title,
+      zoomInAria: document.querySelector(".leaflet-control-zoom-in").getAttribute("aria-label"),
+      zoomOutAria: document.querySelector(".leaflet-control-zoom-out").getAttribute("aria-label"),
       before, afterZoom: map.getZoom(), bounds: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()],
     };
   })()`);
-  check("17.2 reset-view control sits under zoom control & fits visible points", !rv.missing && rv.rect.w >= 26 && rv.rect.h >= 26 && rv.rect.belowZoom && rv.rect.leftAligned && rv.title === "复位视野" && rv.aria === "复位视野" && rv.before.zoom === 10 && rv.afterZoom < 10 && rv.bounds[0] > 10 && rv.bounds[0] < 30 && rv.bounds[2] > 38 && rv.bounds[2] < 52, JSON.stringify(rv));
+  check("17.2 reset-view & zoom controls sit below top-right layers button in one centered column, reset fits visible points, zoom tooltips in Chinese", !rv.missing && rv.rect.w >= 26 && rv.rect.h >= 26 && rv.rect.belowZoom && rv.rect.leftAligned && rv.stack.layersAboveZoom && rv.stack.zoomAboveReset && rv.stack.centered && rv.stack.rightSide && rv.title === "复位" && rv.aria === "复位视野" && rv.zoomInTitle === "放大" && rv.zoomOutTitle === "缩小" && rv.zoomInAria === "放大" && rv.zoomOutAria === "缩小" && rv.before.zoom === 10 && rv.afterZoom < 10 && rv.bounds[0] > 10 && rv.bounds[0] < 30 && rv.bounds[2] > 38 && rv.bounds[2] < 52, JSON.stringify(rv));
 
   // 17.3 列表键盘遍历：roving tabindex（仅一档 0）、↑↓/Home/End 移动焦点、Enter 选中
   const k1 = await ev(`(() => {
@@ -1944,9 +2233,13 @@ try {
     const resetv = document.querySelector(".leaflet-control-reset-view").getBoundingClientRect();
     const layers = document.querySelector(".leaflet-control-layers").getBoundingClientRect();
     const rootVar = getComputedStyle(document.documentElement).getPropertyValue("--topbar-h").trim();
+    const earlyScript = document.querySelector("#topbar + script");
+    const listScroll = getComputedStyle(document.getElementById("site-list")).scrollbarColor;
     return {
       pos: cs.position, glass: __T.glassStyle(cs), z: Number(cs.zIndex),
       vh: window.innerHeight,
+      earlyTopbar: !!earlyScript && /--topbar-h/.test(earlyScript.textContent || ""),
+      listScroll,
       mapTop: Math.round(mr.top), layoutH: Math.round(lr.height), mapH: Math.round(mr.height),
       overlap: tb.bottom > mr.top + 10,
       sidebarTop: Math.round(sb.top), tbBottom: Math.round(tb.bottom), tbH: Math.round(tb.height),
@@ -1954,7 +2247,7 @@ try {
       rootVar,
     };
   })()`);
-  check("18.1 topbar is glass overlay above full-height map (map starts y=0, sidebar & leaflet controls offset below topbar)", g5.pos === "absolute" && g5.glass && g5.z > 1500 && g5.mapTop === 0 && g5.layoutH === g5.vh && g5.mapH === g5.vh && g5.overlap && Math.abs(g5.sidebarTop - g5.tbBottom) <= 1 && parseInt(g5.rootVar) >= g5.tbH - 1 && parseInt(g5.rootVar) <= g5.tbH + 1 && g5.zoomTop >= g5.tbBottom - 1 && g5.resetTop >= g5.tbBottom - 1 && g5.layersTop >= g5.tbBottom - 1, JSON.stringify(g5));
+  check("18.1 topbar is glass overlay above full-height map (map starts y=0, sidebar & leaflet controls offset below topbar, list scrollbar red)", g5.pos === "absolute" && g5.glass && g5.z > 1500 && g5.mapTop === 0 && g5.layoutH === g5.vh && g5.mapH === g5.vh && g5.overlap && g5.earlyTopbar && g5.listScroll.includes("rgb(178, 58, 46)") && Math.abs(g5.sidebarTop - g5.tbBottom) <= 1 && parseInt(g5.rootVar) >= g5.tbH - 1 && parseInt(g5.rootVar) <= g5.tbH + 1 && g5.zoomTop >= g5.tbBottom - 1 && g5.resetTop >= g5.tbBottom - 1 && g5.layersTop >= g5.tbBottom - 1, JSON.stringify(g5));
 
   const g6 = await ev(`(() => {
     const glass = __T.glass;
@@ -1962,7 +2255,7 @@ try {
       zoom: glass(document.querySelector(".leaflet-control-zoom-in")),
       zoomOut: glass(document.querySelector(".leaflet-control-zoom-out")),
       reset: glass(document.querySelector(".leaflet-control-reset-view button")),
-      layers: glass(document.querySelector(".leaflet-control-layers")),
+      layers: glass(document.querySelector(".leaflet-control-layers-toggle")),
       attribution: glass(document.querySelector(".leaflet-control-attribution")),
     };
   })()`);
@@ -2001,6 +2294,7 @@ try {
       zoomOut: zOut.glass,
       reset: rst.glass,
       disabledGlass,
+      colors: [zIn.color, zOut.color, rst.color],
       tap: [zIn, zOut, rst].every((s) => s.tap === "rgba(0, 0, 0, 0)"),
     };
   })()`);
@@ -2017,20 +2311,29 @@ try {
   await forceStates(".leaflet-control-zoom-in", []);
   await forceStates(".leaflet-control-zoom-out", []);
   await forceStates(".leaflet-control-reset-view button", []);
-  const g6bActiveOk = [g6bActive.zoom, g6bActive.reset].every((s) => s.bg === "rgba(250, 250, 248, 0.62)" && s.blur.includes("blur(24px)") && s.color === "rgb(178, 58, 46)");
-  check("18.2b zoom / reset controls keep unified glass on hover / focus / disabled, no tap highlight & slight active glass feedback (no white/blue flash)", g6b.zoom && g6b.zoomOut && g6b.reset && g6b.disabledGlass && g6bActiveOk && g6b.tap, JSON.stringify({ hover: g6b, active: g6bActive }));
+  const g6bActiveOk = [g6bActive.zoom, g6bActive.reset].every((s) => s.bg === "rgba(250, 250, 248, 0.62)" && s.blur.includes("blur(24px)") && s.color === "rgb(23, 23, 23)");
+  const g6bHoverInk = g6b.colors.every((c) => c === "rgb(23, 23, 23)");
+  check("18.2b zoom / reset controls keep unified glass on hover / focus / disabled, no tap highlight & slight active glass feedback (no white/blue flash)", g6b.zoom && g6b.zoomOut && g6b.reset && g6b.disabledGlass && g6bActiveOk && g6bHoverInk && g6b.tap, JSON.stringify({ hover: g6b, active: g6bActive }));
 
   await forceStates(".sidebar-toggle", ["hover"]);
   await forceStates("#legend .legend-toggle", ["hover"]);
-  // hover 背景走 .15s 过渡：按目标值轮询到位再读，避免固定 sleep 在慢机上读到过渡中间值（如 alpha 0.796）
-  await ev(`__T.waitFor(() => [".sidebar-toggle", "#legend .legend-toggle"].every((sel) => getComputedStyle(document.querySelector(sel)).backgroundColor === "rgba(250, 250, 248, 0.8)"), 1500)`);
+  // hover 背景 / 边框 / 字色均走 .15s 过渡：按全部目标值轮询到位再读，避免固定 sleep 在慢机上读到过渡中间值（如边框 alpha 0.996、字色 24）
+  await ev(`__T.waitFor(() => [".sidebar-toggle", "#legend .legend-toggle"].every((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    const s = getComputedStyle(el);
+    return s.backgroundColor === "rgba(250, 250, 248, 0.58)"
+      && s.borderTopColor === "rgb(178, 58, 46)"
+      && s.borderBottomColor === "rgb(178, 58, 46)"
+      && s.color === "rgb(23, 23, 23)";
+  }), 1500)`);
   const g6c = await ev(`(() => {
-    const cs = (el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter || s.webkitBackdropFilter || "", shadow: s.boxShadow, border: s.borderTopColor, bw: s.borderTopWidth, borderB: s.borderBottomColor, radius: s.borderRadius }; };
+    const cs = (el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter || s.webkitBackdropFilter || "", shadow: s.boxShadow, border: s.borderTopColor, bw: s.borderTopWidth, borderB: s.borderBottomColor, color: s.color, radius: s.borderRadius }; };
     const el = (sel) => document.querySelector(sel);
     const mapEl = document.getElementById("map");
     mapEl.classList.add("leaflet-touch");
     const bar = cs(el(".leaflet-bar"));
-    const layers = cs(el(".leaflet-control-layers"));
+    const layers = cs(el(".leaflet-control-layers-toggle"));
     const reset = cs(el(".leaflet-control-reset-view button"));
     mapEl.classList.remove("leaflet-touch");
     const probe = document.createElement("span");
@@ -2045,11 +2348,12 @@ try {
       search: cs(el("#search")),
       tierBtn: cs(el('#tier-filter button[data-tier="1"]')),
       listRow: cs(el("#site-list li")),
-      badge: cs(el("#site-list li .item-head .badge")),
-      approxTag: el(".approx-tag") ? cs(el(".approx-tag")) : null,
+      badge: cs(el("#site-list li .item-sub .badge:not(.tier1):not(.tier2):not(.approx)")),
       approxBadge,
       sideToggle: cs(el(".sidebar-toggle")),
       legendToggle: cs(el("#legend .legend-toggle")),
+      zoomFirst: (() => { const s = getComputedStyle(el(".leaflet-control-zoom-in")); return { tl: s.borderTopLeftRadius, tr: s.borderTopRightRadius, bl: s.borderBottomLeftRadius, br: s.borderBottomRightRadius }; })(),
+      zoomLast: (() => { const s = getComputedStyle(el(".leaflet-control-zoom-out")); return { tl: s.borderTopLeftRadius, tr: s.borderTopRightRadius, bl: s.borderBottomLeftRadius, br: s.borderBottomRightRadius }; })(),
       t1, t2, bar, layers, reset,
     };
   })()`);
@@ -2057,10 +2361,63 @@ try {
   await forceStates("#legend .legend-toggle", []);
   const toneOk = /23, 23, 23, \.12/.test(g6c.tokens[0]) && /23, 23, 23, \.07/.test(g6c.tokens[1]) && /23, 23, 23, \.20/.test(g6c.tokens[2]) && /250, 250, 248, \.58/.test(g6c.tokens[3]) && /blur\(12px\)/.test(g6c.tokens[4]) && /255, 255, 255, \.34/.test(g6c.tokens[5]) && /blur\(8px\)/.test(g6c.tokens[6]) && /23, 23, 23, \.06/.test(g6c.tokens[7]) && /250, 250, 248, \.62/.test(g6c.tokens[8]);
   const ctlGlass = [g6c.search, g6c.tierBtn].every((s) => s.bg === "rgba(250, 250, 248, 0.58)" && s.blur.includes("blur(12px)") && s.blur.includes("saturate(1.4)") && s.shadow.includes("inset") && s.border === "rgba(23, 23, 23, 0.2)");
-  const badgeGlass = g6c.badge.bg === "rgba(255, 255, 255, 0.34)" && g6c.badge.blur.includes("blur(8px)") && g6c.badge.shadow.includes("inset") && g6c.t1.bg === "rgba(178, 58, 46, 0.1)" && g6c.t2.bg === "rgba(194, 106, 18, 0.1)" && g6c.approxBadge.bg === "rgba(255, 255, 255, 0.34)" && g6c.approxBadge.blur.includes("blur(8px)") && (!g6c.approxTag || (g6c.approxTag.bg === "rgba(255, 255, 255, 0.34)" && g6c.approxTag.blur.includes("blur(8px)")));
-  const hoverGlass = [g6c.sideToggle, g6c.legendToggle].every((s) => s.bg === "rgba(250, 250, 248, 0.8)" && s.blur.includes("blur(24px)"));
-  const linesOk = g6c.listRow.borderB === "rgba(23, 23, 23, 0.07)" && g6c.bar.border === "rgba(23, 23, 23, 0.2)" && g6c.bar.bw === "1px" && g6c.bar.shadow !== "none" && g6c.layers.border === "rgba(23, 23, 23, 0.2)" && g6c.layers.shadow !== "none" && g6c.reset.radius === "6px";
+  const badgeGlass = g6c.badge.bg === "rgba(255, 255, 255, 0.34)" && g6c.badge.blur.includes("blur(8px)") && g6c.badge.shadow.includes("inset") && g6c.t1.bg === "rgba(255, 255, 255, 0.34)" && g6c.t1.border === "rgb(178, 58, 46)" && g6c.t1.color === "rgb(178, 58, 46)" && g6c.t2.bg === "rgba(255, 255, 255, 0.34)" && g6c.t2.border === "rgba(23, 23, 23, 0.1)" && g6c.t2.color === "rgb(119, 119, 111)" && g6c.approxBadge.bg === "rgba(255, 255, 255, 0.34)" && g6c.approxBadge.blur.includes("blur(8px)");
+  const hoverGlass = [g6c.sideToggle, g6c.legendToggle].every((s) => s.bg === "rgba(250, 250, 248, 0.58)" && s.blur.includes("blur(24px)") && s.border === "rgb(178, 58, 46)" && s.color === "rgb(23, 23, 23)");
+  const linesOk = g6c.listRow.borderB === "rgba(23, 23, 23, 0.07)" && g6c.bar.border === "rgba(23, 23, 23, 0.2)" && g6c.bar.bw === "1px" && g6c.bar.shadow !== "none" && g6c.layers.border === "rgba(23, 23, 23, 0.2)" && g6c.layers.shadow !== "none" && g6c.reset.radius === "6px" && g6c.zoomFirst.tl === "5px" && g6c.zoomFirst.tr === "5px" && g6c.zoomLast.bl === "5px" && g6c.zoomLast.br === "5px";
   check("18.2c unified line tokens / control glass tier / badge glass / touch map-bar outline+shadow / no white hover on toggles", toneOk && ctlGlass && badgeGlass && hoverGlass && linesOk, JSON.stringify({ toneOk, ctlGlass, badgeGlass, hoverGlass, linesOk, g6c }));
+
+  // 18.2d 右上角图层按钮：仅点击展开/收起正下方玻璃下拉面板，悬浮不触发展开或收起
+  const lcBase = await ev(`(() => {
+    const t = document.querySelector(".leaflet-control-layers-toggle");
+    const r = t.getBoundingClientRect();
+    const sr = document.getElementById("stats").getBoundingClientRect();
+    return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), sx: Math.round(sr.left + sr.width / 2), sy: Math.round(sr.top + sr.height / 2) };
+  })()`);
+  const clickAt = async (x, y) => {
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+  };
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: lcBase.x, y: lcBase.y });
+  await sleep(250);
+  const lcHoverNoOpen = await ev(`!document.querySelector(".leaflet-control-layers").classList.contains("leaflet-control-layers-expanded")`);
+  await clickAt(lcBase.x, lcBase.y);
+  const lcOpen = await ev(`(async () => {
+    await __T.waitFor(() => document.querySelector(".leaflet-control-layers").classList.contains("leaflet-control-layers-expanded"), 1500);
+    const c = document.querySelector(".leaflet-control-layers");
+    const t = c.querySelector(".leaflet-control-layers-toggle");
+    const l = c.querySelector(".leaflet-control-layers-list");
+    const br = t.getBoundingClientRect();
+    const lr = l.getBoundingClientRect();
+    const ls = getComputedStyle(l);
+    const panelOnTop = [".leaflet-control-zoom-in", ".leaflet-control-reset-view button"].every((sel) => {
+      const r = document.querySelector(sel).getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!hit && !!hit.closest(".leaflet-control-layers-list");
+    });
+    return {
+      expanded: c.classList.contains("leaflet-control-layers-expanded"),
+      ariaExpanded: t.getAttribute("aria-expanded"),
+      toggleShown: getComputedStyle(t).display !== "none" && br.width > 0 && br.height > 0,
+      below: lr.top >= br.bottom + 4,
+      rightAligned: Math.abs(lr.right - br.right) <= 1,
+      listShown: ls.display !== "none" && lr.height > 40,
+      glass: ls.backgroundColor === "rgba(250, 250, 248, 0.45)" && (ls.backdropFilter || ls.webkitBackdropFilter || "").includes("blur(24px)"),
+      title: t.title,
+      panelOnTop,
+    };
+  })()`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 500 });
+  await sleep(250);
+  const lcStaysOpen = await ev(`document.querySelector(".leaflet-control-layers").classList.contains("leaflet-control-layers-expanded")`);
+  await clickAt(lcBase.x, lcBase.y);
+  const lcToggleClosed = await ev(`__T.waitFor(() => !document.querySelector(".leaflet-control-layers").classList.contains("leaflet-control-layers-expanded") && document.querySelector(".leaflet-control-layers-toggle").getAttribute("aria-expanded") === "false", 1500)`);
+  await clickAt(lcBase.x, lcBase.y);
+  const lcReopened = await ev(`__T.waitFor(() => document.querySelector(".leaflet-control-layers").classList.contains("leaflet-control-layers-expanded"), 1500)`);
+  await clickAt(lcBase.sx, lcBase.sy);
+  const lcOutsideClosed = await ev(`__T.waitFor(() => !document.querySelector(".leaflet-control-layers").classList.contains("leaflet-control-layers-expanded"), 1500)`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 500 });
+  check("18.2d layers button opens glass dropdown below only on click (panel above zoom/reset; hover does not open/collapse; click toggle/outside closes)", lcHoverNoOpen && lcOpen.expanded && lcOpen.ariaExpanded === "true" && lcOpen.toggleShown && lcOpen.below && lcOpen.rightAligned && lcOpen.listShown && lcOpen.glass && lcOpen.panelOnTop && lcOpen.title === "图层" && lcStaysOpen && lcToggleClosed && lcReopened && lcOutsideClosed, JSON.stringify({ lcBase, lcHoverNoOpen, lcOpen, lcStaysOpen, lcToggleClosed, lcReopened, lcOutsideClosed }));
 
   await setMobile(390, 844);
   await nav(BASE);
@@ -2088,13 +2445,16 @@ try {
     const mapEl = document.getElementById("map");
     mapEl.classList.add("leaflet-touch");
     const pick = (sel) => { const s = getComputedStyle(document.querySelector(sel)); return { border: s.borderTopColor, bw: s.borderTopWidth, shadow: s.boxShadow, radius: s.borderRadius }; };
-    const out = { zoomBar: pick(".leaflet-control-zoom"), resetBar: pick(".leaflet-control-reset-view"), resetBtn: pick(".leaflet-control-reset-view button"), layers: pick(".leaflet-control-layers") };
+    const out = { zoomBar: pick(".leaflet-control-zoom"), resetBar: pick(".leaflet-control-reset-view"), resetBtn: pick(".leaflet-control-reset-view button"), layers: pick(".leaflet-control-layers-toggle") };
+    const corners = (sel) => { const s = getComputedStyle(document.querySelector(sel)); return { tl: s.borderTopLeftRadius, tr: s.borderTopRightRadius, bl: s.borderBottomLeftRadius, br: s.borderBottomRightRadius }; };
+    out.zoomFirst = corners(".leaflet-control-zoom-in");
+    out.zoomLast = corners(".leaflet-control-zoom-out");
     out.zoomH = Math.round(document.querySelector(".leaflet-control-zoom").getBoundingClientRect().height);
     mapEl.classList.remove("leaflet-touch");
     return out;
   })()`);
   await setMobile();
-  check("18.3b mobile map controls (leaflet-touch) keep 1px strong outline, shadow & 6px radius", [g7b.zoomBar, g7b.resetBar, g7b.layers].every((s) => s.border === "rgba(23, 23, 23, 0.2)" && s.bw === "1px" && s.shadow !== "none" && s.shadow.includes("0.08")) && g7b.resetBtn.radius === "6px" && g7b.zoomH >= 80, JSON.stringify(g7b));
+  check("18.3b mobile map controls (leaflet-touch) keep 1px strong outline, corner radii aligned & 6px radius", [g7b.zoomBar, g7b.resetBar, g7b.layers].every((s) => s.border === "rgba(23, 23, 23, 0.2)" && s.bw === "1px" && s.shadow !== "none" && s.shadow.includes("0.08")) && g7b.resetBtn.radius === "6px" && g7b.zoomFirst.tl === "5px" && g7b.zoomFirst.tr === "5px" && g7b.zoomLast.bl === "5px" && g7b.zoomLast.br === "5px" && g7b.zoomH >= 80, JSON.stringify(g7b));
 
   // 18.4 移动端 bottom sheet / 筛选抽屉 / 叠压与触控：默认半屏可看列表，筛选收抽屉带计数，选点自动收成 peek，胶囊不压版权行
   await setMobile(390, 844);
@@ -2306,7 +2666,6 @@ try {
     const panel = document.getElementById("timeline-panel");
     const pr = panel.getBoundingClientRect();
     const title = document.querySelector("#timeline-panel .timeline-title").getBoundingClientRect();
-    const tabs = document.querySelector(".timeline-tabs").getBoundingClientRect();
     const close = document.getElementById("timeline-close").getBoundingClientRect();
     const yr = document.getElementById("year-reset");
     const er = document.getElementById("event-reset");
@@ -2315,18 +2674,13 @@ try {
       open: getComputedStyle(panel).display !== "none",
       state: document.body.dataset.sheet,
       titleY: Math.round(title.top + title.height / 2),
-      tabsY: Math.round(tabs.top + tabs.height / 2),
       closeY: Math.round(close.top + close.height / 2),
       yearDisplay: getComputedStyle(yr).display,
       eventDisplay: getComputedStyle(er).display,
-      tabsFit: tabs.right <= pr.right && close.right <= pr.right - 8,
+      noTabs: document.querySelectorAll(".timeline-tabs, .timeline-tab").length === 0,
+      fits: close.right <= pr.right - 8 && title.right <= close.left,
       capsuleText: document.getElementById("capsule-value").textContent,
     };
-    document.getElementById("tab-events").click();
-    await new Promise(r => setTimeout(r, 20));
-    out.eventsRows = document.querySelectorAll("#events-line-list .el-row").length;
-    out.activeTab = document.getElementById("tab-events").getAttribute("aria-selected");
-    out.tlTabHidden = document.getElementById("timeline-tab-panel").hidden;
     document.getElementById("timeline-toggle").click();
     out.closed = getComputedStyle(panel).display === "none";
     document.documentElement.style.setProperty("--kb-h", "300px");
@@ -2344,7 +2698,7 @@ try {
   check("18.5 mobile ignores desktop sidebar-collapsed state (defaults to peek)", !m5c.collapsed && m5c.state === "peek" && m5c.sheetH <= 60 && m5c.stored === "1", JSON.stringify(m5c));
   check("18.6 mobile site clustering: low-zoom clusters replace loose pins, cluster opens bottom card & lifts attribution, member click zooms in, dissolves clusters and opens detail card", m6.vw === 390 && m6.clusters0 > 0 && m6.pins0 < TOTAL && Number(m6.label) > 1 && m6.cardShown && m6.cardTitle === `此处 ${m6.label} 个点位` && m6.cardItems === Number(m6.label) && m6.sheetState === "peek" && m6.attrLifted !== m6.attr0 && m6.firstName.length > 0 && m6.zoom1 >= 8 && m6.clusters1 === 0 && m6.pins1 > 0 && m6.detailTitle === m6.firstName && m6.cardShown2 && m6.attrLifted2 !== "0px", JSON.stringify(m6));
   check("18.7 closing detail clears selection everywhere (handle label/list highlight/pin ring/?site=); X restores half sheet, map gesture keeps peek", m7.opened.state === "peek" && m7.opened.label === m7.name && m7.opened.cardShown && !!m7.opened.urlSite && m7.opened.activeRows === 1 && m7.closed.state === "half" && m7.closed.sheetH >= Math.round(m7.vh * 0.35) && m7.closed.sheetH <= Math.round(m7.vh * 0.55) && m7.closed.label.startsWith("点位 · ") && !m7.closed.label.includes(m7.name) && !m7.closed.cardShown && m7.closed.cardBody === 0 && m7.closed.urlSite === null && m7.closed.activeRows === 0 && m7.closed.activePins === 0 && m7.closed.capsulesVisible && !m7.closed.bodyCardOpen && m7.gest.state === "peek" && m7.gest.sheetH <= 60 && m7.gest.label.startsWith("点位 · ") && !m7.gest.cardShown && m7.gest.urlSite === null && m7.gest.activeRows === 0, JSON.stringify(m7));
-  check("18.8 mobile unified timeline: opens on peek, header title/tabs/close vertically aligned, hidden resets display none, events tab lists all rows, keyboard inset CSS lifts sidebar & clears without focused input", m8.vw === 390 && m8.open && m8.state === "peek" && Math.abs(m8.titleY - m8.tabsY) <= 2 && Math.abs(m8.closeY - m8.tabsY) <= 2 && m8.yearDisplay === "none" && m8.eventDisplay === "none" && m8.tabsFit && m8.capsuleText.includes("全部年代") && m8.eventsRows === eventsData.length && m8.activeTab === "true" && m8.tlTabHidden && m8.closed && m8.kbBottom === "300px" && m8.kbMaxH > 0 && m8.kbMaxH <= 500 && m8.kbClearedNonInput, JSON.stringify(m8));
+  check("18.8 mobile unified timeline: opens on peek, header title/close vertically aligned, hidden resets display none, no tabs, closes; keyboard inset lifts sidebar & clears without focused input", m8.vw === 390 && m8.open && m8.state === "peek" && Math.abs(m8.titleY - m8.closeY) <= 2 && m8.yearDisplay === "none" && m8.eventDisplay === "none" && m8.noTabs && m8.fits && m8.capsuleText.includes("全部年代") && m8.closed && m8.kbBottom === "300px" && m8.kbMaxH > 0 && m8.kbMaxH <= 500 && m8.kbClearedNonInput, JSON.stringify(m8));
 
   // 18.9 点位卡片弹窗材质统一：移动底部卡片与底部抽屉同档玻璃（--sheet-glass-bg 0.58 + blur18）、桌面悬浮弹窗为全站玻璃（0.45 + blur24）；双端无左侧朱砂边；移动底部卡片关闭钮为玻璃圆钮 + 线描 × + 中文 aria；桌面弹窗无关闭钮，点地图或 ESC 关闭
   await setMobile(390, 844);
@@ -2410,37 +2764,34 @@ try {
     const pr = panel.getBoundingClientRect();
     const hr = head.getBoundingClientRect();
     const close = document.getElementById("timeline-close").getBoundingClientRect();
-    const tab = document.getElementById("tab-events").getBoundingClientRect();
+    const actions = document.querySelector(".timeline-head-actions").getBoundingClientRect();
     return {
       vw: window.innerWidth,
       open: getComputedStyle(panel).display !== "none",
       titleDisplay: getComputedStyle(document.querySelector("#timeline-panel .timeline-title")).display,
       headOverflow: head.scrollWidth - head.clientWidth,
-      tabsFit: tab.right <= pr.right && close.right <= pr.right - 4,
+      actionsFit: actions.right <= pr.right && close.right <= pr.right - 4,
       headInPanel: hr.left >= pr.left && hr.right <= pr.right,
       resetShown: !document.getElementById("year-reset").hidden,
     };
   })()`);
   await setMobile();
-  check("18.10 320px narrow: timeline header hides title, fits panel without overflow while clear-year visible", m9.vw === 320 && m9.open && m9.titleDisplay === "none" && m9.headOverflow <= 1 && m9.tabsFit && m9.headInPanel && m9.resetShown, JSON.stringify(m9));
+  check("18.10 320px narrow: timeline header hides title, fits panel without overflow while clear-year visible", m9.vw === 320 && m9.open && m9.titleDisplay === "none" && m9.headOverflow <= 1 && m9.actionsFit && m9.headInPanel && m9.resetShown, JSON.stringify(m9));
 
-  // 18.11 桌面时间轴 / 事件线展开自动临时收起侧栏，关闭恢复；手动展开侧栏时面板让位不叠压
+  // 18.11 桌面时间轴展开自动临时收起侧栏，关闭恢复；手动展开侧栏时面板让位不叠压
   await ev(`localStorage.removeItem("sanguo-atlas:sidebar-collapsed")`);
   await nav(BASE);
   const s11a = await ev(`(async () => {
     document.getElementById("timeline-toggle").click();
     const collapsed = await __T.waitFor(() => document.body.classList.contains("sidebar-collapsed") && document.body.classList.contains("timeline-open") && getComputedStyle(document.getElementById("sidebar")).visibility === "hidden");
-    document.getElementById("tab-events").click();
-    const eventsOpen = !document.getElementById("events-panel").hidden;
-    const stillCollapsed = document.body.classList.contains("sidebar-collapsed");
     const pr = document.getElementById("timeline-panel").getBoundingClientRect();
     const sr = document.getElementById("sidebar").getBoundingClientRect();
     const stored = localStorage.getItem("sanguo-atlas:sidebar-collapsed");
     document.getElementById("timeline-close").click();
     const restored = await __T.waitFor(() => !document.body.classList.contains("sidebar-collapsed") && !document.body.classList.contains("timeline-open") && getComputedStyle(document.getElementById("sidebar")).visibility !== "hidden");
-    return { collapsed, eventsOpen, stillCollapsed, panelLeft: Math.round(pr.left), sidebarRight: Math.round(sr.right), centerDelta: Math.abs((pr.left + pr.right) / 2 - window.innerWidth / 2), stored, restored, label: document.getElementById("sidebar-toggle").getAttribute("aria-label") };
+    return { collapsed, panelLeft: Math.round(pr.left), sidebarRight: Math.round(sr.right), centerDelta: Math.abs((pr.left + pr.right) / 2 - window.innerWidth / 2), stored, restored, label: document.getElementById("sidebar-toggle").getAttribute("aria-label") };
   })()`);
-  check("18.11 desktop timeline/events auto-collapse sidebar without persisting, panel centered, close restores sidebar", s11a.collapsed && s11a.eventsOpen && s11a.stillCollapsed && s11a.panelLeft >= 0 && s11a.centerDelta <= 2 && s11a.stored === null && s11a.restored && s11a.label === "收起侧栏", JSON.stringify(s11a));
+  check("18.11 desktop timeline auto-collapse sidebar without persisting, panel centered, close restores sidebar", s11a.collapsed && s11a.panelLeft >= 0 && s11a.centerDelta <= 2 && s11a.stored === null && s11a.restored && s11a.label === "收起", JSON.stringify(s11a));
 
   const s11b = await ev(`(async () => {
     document.getElementById("sidebar-toggle").click();
@@ -2622,10 +2973,38 @@ try {
   const n2 = await ev(`(() => {
     const img = document.querySelector("#site-list img.item-thumb");
     const thumbs = document.querySelectorAll("#site-list img.item-thumb").length;
-    const row = [...document.querySelectorAll("#site-list li[data-id]")].find((li) => li.querySelector("img.item-thumb"));
+    const approxRows = [...document.querySelectorAll("#site-list li[data-id]")].filter((li) => li.querySelector(".item-sub .badge.approx"));
+    const approxOk = approxRows.length > 0 && approxRows.every((li) => {
+      const bs = [...li.querySelectorAll(".item-sub .badge")];
+      return bs.length === 2 && bs[0].classList.contains("approx") && bs[0].textContent === "示意点" && !li.querySelector(".badge.tier1, .badge.tier2");
+    });
+    const imgRows = [...document.querySelectorAll("#site-list li[data-id]")].filter((li) => li.querySelector("img.item-thumb"));
+    const row = imgRows.reduce((best, li) => {
+      const r = li.getBoundingClientRect();
+      const d = Math.abs((r.top + r.bottom) / 2 - window.innerHeight / 2);
+      return !best || d < best.d ? { li, d } : best;
+    }, null)?.li;
+    const sb = document.getElementById("sidebar");
+    const sbBefore = { sw: sb.scrollWidth, cw: sb.clientWidth, sh: sb.scrollHeight, ch: sb.clientHeight };
     if (row) row.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
     const preview = document.getElementById("list-preview");
     const previewShown = !preview.hidden && /-480\\.webp$/.test(preview.querySelector("img")?.getAttribute("src") || "");
+    const previewOut = !preview.closest("#sidebar");
+    const previewRight = preview.getBoundingClientRect().left >= sb.getBoundingClientRect().right - 1;
+    const cap = preview.querySelector(".list-preview-cap");
+    const imgEl = preview.querySelector("img");
+    const pRect = preview.getBoundingClientRect();
+    const rowRect = row ? row.getBoundingClientRect() : pRect;
+    const capRect = cap ? cap.getBoundingClientRect() : null;
+    const imgRect = imgEl ? imgEl.getBoundingClientRect() : null;
+    const previewCapAbove = !!cap && !!imgEl && preview.firstElementChild === cap && !!capRect && !!imgRect && capRect.bottom <= imgRect.top + 1;
+    const previewCapCentered = cap ? getComputedStyle(cap).textAlign === "center" : false;
+    const previewBig = pRect.width >= 320 && !!imgRect && imgRect.height >= 200;
+    const previewCenteredY = Math.abs((pRect.top + pRect.bottom) / 2 - (rowRect.top + rowRect.bottom) / 2) <= 2;
+    const previewCs = getComputedStyle(preview);
+    const previewGlass = previewCs.backgroundColor === "rgba(250, 250, 248, 0.45)" && (previewCs.backdropFilter || previewCs.webkitBackdropFilter || "").includes("blur(24px)");
+    const sbAfter = { sw: sb.scrollWidth, cw: sb.clientWidth, sh: sb.scrollHeight, ch: sb.clientHeight };
+    const sbNoOverflow = sbAfter.sw <= sbBefore.sw && sbAfter.sh <= sbBefore.sh && sbAfter.sw <= sbAfter.cw && sbAfter.sh <= sbAfter.ch;
     if (row) row.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));
     const previewHidden = preview.hidden;
     const s = document.getElementById("search");
@@ -2633,9 +3012,10 @@ try {
     const marks = [...document.querySelectorAll("#site-list mark")].map((m) => m.textContent);
     const li = __T.listCount();
     s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true }));
-    return { thumbs, thumbSrc: img ? img.getAttribute("src") : "", lazy: img ? img.getAttribute("loading") : "", marks, li, previewShown, previewHidden };
+    return { thumbs, thumbSrc: img ? img.getAttribute("src") : "", lazy: img ? img.getAttribute("loading") : "", marks, li, previewShown, previewHidden, previewOut, previewRight, previewCapAbove, previewCapCentered, previewBig, previewCenteredY, previewGlass, sbNoOverflow, sbBefore, sbAfter, approxCount: approxRows.length, approxOk };
   })()`);
-  check("19.2 list thumbnails (lazy) + hover preview (480) + keyword highlight", n2.thumbs > 0 && /^media\/thumbs\/.+-160\.webp$/.test(n2.thumbSrc) && n2.lazy === "lazy" && n2.previewShown && n2.previewHidden && n2.marks.length > 0 && n2.marks.every((m) => m === "成都") && n2.li > 0 && n2.li < TOTAL, JSON.stringify(n2));
+  const approxExpected = allData.filter((f) => f.properties.coord_status === "无法核实" || f.properties.coord_status === "待复核").length;
+  check("19.2 list thumbnails (lazy) + enlarged glass hover preview (480, name centered above image, outside sidebar & vertically centered on hovered row) + keyword highlight + approx rows use 示意点 badge", n2.thumbs > 0 && /^media\/thumbs\/.+-160\.webp$/.test(n2.thumbSrc) && n2.lazy === "lazy" && n2.previewShown && n2.previewHidden && n2.previewOut && n2.previewRight && n2.previewCapAbove && n2.previewCapCentered && n2.previewBig && n2.previewCenteredY && n2.previewGlass && n2.sbNoOverflow && n2.approxOk && n2.approxCount === approxExpected && n2.marks.length > 0 && n2.marks.every((m) => m === "成都") && n2.li > 0 && n2.li < TOTAL, JSON.stringify({ ...n2, img: undefined }));
 
   const n3 = await ev(`(() => {
     const s = document.getElementById("search");
@@ -2675,9 +3055,9 @@ try {
     const tiers = [...document.querySelectorAll("#site-list li[data-id] .item-head .dot")].map((d) => d.className.includes("t1") ? 1 : 2);
     const tierSorted = tiers.every((t, i) => i === 0 || tiers[i - 1] <= t);
     sel.value = "name"; sel.dispatchEvent(new Event("change", { bubbles: true }));
-    return { headCount: heads.length, sticky, firstHead, li, tierSorted, tierN: tiers.length };
+    return { headCount: heads.length, sticky, firstHead, li, tierSorted, tierN: tiers.length, sortDisplay: document.getElementById("sort-display").value, sortMenu: document.querySelectorAll("#sort-list .people-option").length };
   })()`);
-  check("19.5 list sorting: sticky province groups & tier ascending, restores name", n5.headCount > 2 && n5.sticky === "sticky" && n5.firstHead.includes("个") && n5.li === TOTAL && n5.tierSorted && n5.tierN === TOTAL, JSON.stringify(n5));
+  check("19.5 list sorting: sticky province groups & tier ascending, restores name, custom sort dropdown synced", n5.headCount > 2 && n5.sticky === "sticky" && n5.firstHead.includes("个") && n5.li === TOTAL && n5.tierSorted && n5.tierN === TOTAL && n5.sortDisplay === "拼音" && n5.sortMenu === 4, JSON.stringify(n5));
 
   const n6pre = await ev(`({ lat: __T.param("lat"), lng: __T.param("lng"), z: __T.param("z") })`);
   await ev(`(() => { map.setView([29.5, 103.5], 8, { animate: false }); return true; })()`);
@@ -2788,15 +3168,20 @@ try {
 
   await nav(BASE);
   const n9 = await ev(`(() => {
-    document.querySelector(".topbar-foot [data-about-open]").click();
+    const aboutBtn = document.querySelector(".topbar-foot [data-about-open]");
+    const aboutLabel = aboutBtn ? aboutBtn.textContent.trim() : "";
+    aboutBtn.click();
     const modal = document.getElementById("about-modal");
     const open = !modal.hidden && modal.querySelector("#about-title").textContent.includes("数据与口径");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     const closed = modal.hidden;
-    const legendDetails = !!document.querySelector("#legend-body details.legend-more") && !!document.querySelector("#legend-body .legend-about-btn");
-    return { open, closed, legendDetails };
+    const legendDetails = !!document.querySelector("#legend-body details.legend-more") && !document.querySelector("#legend-body .legend-about-btn") && !document.querySelector("#legend .legend-about-btn") && !document.querySelector("#theme-legend .legend-about-btn");
+    const legendPoints = document.querySelectorAll("#legend-body .legend-note li").length;
+    const sheetAbout = !!document.querySelector("#sheet-legend [data-about-open]");
+    const sidebarAbout = !!document.querySelector("#sidebar .about-link");
+    return { open, closed, legendDetails, legendPoints, sheetAbout, sidebarAbout, aboutLabel };
   })()`);
-  check("19.9 data/about modal opens & Esc closes; legend help details + about link", n9.open && n9.closed && n9.legendDetails, JSON.stringify(n9));
+  check("19.9 topbar 数据与口径说明 opens modal & Esc closes; legend help split into points without duplicate about link; mobile sheet keeps entry", n9.open && n9.closed && n9.legendDetails && n9.legendPoints >= 3 && n9.sheetAbout && !n9.sidebarAbout && n9.aboutLabel === "数据与口径说明", JSON.stringify(n9));
 
   await nav(BASE + "?site=sc-chengdu-wuhouci");
   await sleep(300);
@@ -2851,17 +3236,21 @@ try {
       n: __T.listCount(),
       chip: !!document.querySelector('#filter-chips .filter-chip[data-chip="trip"]'),
       pressed: document.querySelector('#trip-tools [data-trip-filter="favorites"]').getAttribute("aria-pressed"),
+      tripVal: document.getElementById("trip-display").value,
     };
     localStorage.removeItem("sanguo-atlas:trip-favorites");
     return { listN, chip, restored, refiltered, reset };
   })()`);
-  check("19.11 trip favorites filter + removable trip chip + reset-all restore list", n11.listN === 1 && n11.chip.includes("只看收藏") && n11.restored === TOTAL && n11.refiltered === 1 && n11.reset.n === TOTAL && !n11.reset.chip && n11.reset.pressed === "false", JSON.stringify(n11));
+  check("19.11 trip favorites filter + removable trip chip + reset-all restore list", n11.listN === 1 && n11.chip.includes("只看收藏") && n11.restored === TOTAL && n11.refiltered === 1 && n11.reset.n === TOTAL && !n11.reset.chip && n11.reset.pressed === "false" && n11.reset.tripVal === "", JSON.stringify(n11));
 
   await nav(BASE);
   const n12 = await ev(`(() => {
-    userLocation = { lat: 39.9042, lng: 116.4074 };
     const sel = document.getElementById("list-sort");
-    sel.value = "distance"; sel.dispatchEvent(new Event("change", { bubbles: true }));
+    const noDistanceOption = !sel.querySelector('option[value="distance"]');
+    const origGeo = navigator.geolocation.getCurrentPosition;
+    navigator.geolocation.getCurrentPosition = (ok) => ok({ coords: { latitude: 39.9042, longitude: 116.4074 } });
+    document.getElementById("trip-nearby").click();
+    navigator.geolocation.getCurrentPosition = origGeo;
     const rows = [...document.querySelectorAll("#site-list li[data-id]")];
     const dist = rows.map((r) => {
       const p = itemById.get(r.dataset.id).feature.properties;
@@ -2869,14 +3258,29 @@ try {
     });
     const sorted = dist.every((d, i) => i === 0 || dist[i - 1] <= d + 1e-6);
     const nearest = itemById.get(rows[0].dataset.id).feature.properties.province;
-    sel.value = "name"; sel.dispatchEvent(new Event("change", { bubbles: true }));
-    document.getElementById("trip-tools").open = true;
+    const near = {
+      sortDisplay: document.getElementById("sort-display").value,
+      cancelShown: !document.getElementById("trip-cancel").hidden,
+      cancelText: document.getElementById("trip-cancel").textContent,
+      status: document.getElementById("trip-status").textContent,
+      rowHidden: document.getElementById("trip-status-row").hidden,
+    };
+    document.getElementById("trip-cancel").click();
+    const canceled = {
+      sortDisplay: document.getElementById("sort-display").value,
+      sortVal: sel.value,
+      cancelHidden: document.getElementById("trip-cancel").hidden,
+      status: document.getElementById("trip-status").textContent,
+      rowHidden: document.getElementById("trip-status-row").hidden,
+      located: userLocation !== null,
+    };
     document.getElementById("trip-export").click();
     const status = document.getElementById("trip-status").textContent;
-    userLocation = null;
-    return { sorted, n: rows.length, nearest, status };
+    const tripMenu = document.getElementById("trip-list");
+    const exportOutside = !tripMenu.contains(document.getElementById("trip-export")) && !tripMenu.contains(document.getElementById("trip-nearby"));
+    return { sorted, n: rows.length, nearest, noDistanceOption, near, canceled, status, exportOutside };
   })()`);
-  check("19.12 distance sort ascending from location & trip CSV export status", n12.sorted && n12.n === TOTAL && n12.nearest === "北京市" && n12.status.includes("已导出"), JSON.stringify(n12));
+  check("19.12 nearby locate sorts by distance, cancel restores sort, distance option removed, trip action buttons outside dropdown & CSV export", n12.sorted && n12.n === TOTAL && n12.nearest === "北京市" && n12.noDistanceOption && n12.near.sortDisplay === "距离" && n12.near.cancelShown && n12.near.cancelText === "取消定位" && n12.near.status.includes("已定位") && !n12.near.rowHidden && n12.canceled.sortDisplay === "拼音" && n12.canceled.sortVal === "name" && n12.canceled.cancelHidden && n12.canceled.status === "" && n12.canceled.rowHidden && !n12.canceled.located && n12.status.includes("已导出") && n12.exportOutside, JSON.stringify(n12));
 
   const n13 = await ev(`(() => {
     const initial = map.hasLayer(histLayer);
@@ -2911,22 +3315,34 @@ try {
   await setMobile();
   check("19.13b mobile hist note sits above timeline capsule without overlap", n13b.shown && !n13b.overlap && n13b.note[1] < n13b.cap[1], JSON.stringify(n13b));
 
-  await ev(`localStorage.removeItem("sanguo-atlas:legend-collapsed")`);
+  await ev(`localStorage.removeItem("sanguo-atlas:legend-collapsed"); sessionStorage.removeItem("sanguo-atlas:legend-more-open"); true`);
   await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 700, deviceScaleFactor: 1, mobile: false });
   await nav(BASE);
   const n14 = await ev(`(async () => {
     const lg = document.getElementById("legend");
-    const collapsed0 = lg.classList.contains("collapsed");
-    const stored = localStorage.getItem("sanguo-atlas:legend-collapsed");
-    lg.dispatchEvent(new MouseEvent("mouseenter"));
-    await new Promise((r) => setTimeout(r, 300));
-    const peek = lg.classList.contains("legend-peek") && getComputedStyle(lg.querySelector(".legend-body-wrap")).visibility === "visible";
-    lg.dispatchEvent(new MouseEvent("mouseleave"));
-    const left = !lg.classList.contains("legend-peek");
-    return { collapsed0, stored, peek, left };
+    const tg = lg.querySelector(".legend-toggle");
+    const body = lg.querySelector(".legend-body-wrap");
+    const panel = lg.querySelector(".legend-panel");
+    const collapsed0 = lg.classList.contains("collapsed") && tg.getAttribute("aria-expanded") === "false";
+    const stored0 = localStorage.getItem("sanguo-atlas:legend-collapsed");
+    const bodyHidden0 = getComputedStyle(body).visibility === "hidden";
+    const collapsedH0 = panel.getBoundingClientRect().height;
+    tg.dispatchEvent(new MouseEvent("mouseenter"));
+    await new Promise((r) => setTimeout(r, 350));
+    const noPeek = lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "hidden" && panel.getBoundingClientRect().height <= 2;
+    tg.click();
+    await __T.waitFor(() => !lg.classList.contains("collapsed") && getComputedStyle(body).visibility === "visible" && panel.getBoundingClientRect().height > 50, 1500);
+    const expandedH = Math.round(panel.getBoundingClientRect().height);
+    const storedExpanded = localStorage.getItem("sanguo-atlas:legend-collapsed");
+    tg.click();
+    await __T.waitFor(() => lg.classList.contains("collapsed") && panel.getBoundingClientRect().height <= 2, 1500);
+    const reCollapsed = lg.classList.contains("collapsed") && panel.getBoundingClientRect().height <= 2;
+    localStorage.removeItem("sanguo-atlas:legend-collapsed");
+    sessionStorage.removeItem("sanguo-atlas:legend-more-open");
+    return { collapsed0, stored0, bodyHidden0, collapsedH0, noPeek, expandedH, storedExpanded, reCollapsed };
   })()`);
   await setMobile();
-  check("19.14 short viewport auto-collapses legend (not persisted) & hover peeks", n14.collapsed0 && n14.stored === null && n14.peek && n14.left, JSON.stringify(n14));
+  check("legend collapsed by default; hover does not expand & click expands/collapses", n14.collapsed0 && n14.stored0 === null && n14.bodyHidden0 && n14.collapsedH0 <= 2 && n14.noPeek && n14.expandedH > 50 && n14.storedExpanded === "0" && n14.reCollapsed, JSON.stringify(n14));
 
   await setMobile(390, 844);
   await nav(BASE);

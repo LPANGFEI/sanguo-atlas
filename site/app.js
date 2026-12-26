@@ -46,6 +46,7 @@ const tripVisited = loadIdSet(TRIP_VISITED_KEY);
 let tripFilter = null;
 let userLocation = null;
 let listSort = "name";
+let listSortBeforeNearby = "name";
 function loadSearchHistory() {
   try {
     const raw = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || "[]");
@@ -72,7 +73,8 @@ function haversineKm(a, b) {
   return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(s)));
 }
 
-const map = L.map("map", { zoomControl: true, minZoom: 4 }).setView([34.5, 110.5], 5);
+const map = L.map("map", { zoomControl: false, minZoom: 4 }).setView([34.5, 110.5], 5);
+const zoomControl = L.control.zoom({ position: "topright", zoomInTitle: "放大", zoomOutTitle: "缩小" });
 
 // 默认底图走 OSM 德版（主站 tile.openstreetmap.org 在部分网络不可达）；OSM 日版作备用
 const osm = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
@@ -116,6 +118,7 @@ if (TILE_WARNING_SWITCH) {
     tileLayers[next].addTo(map);
     baseLayerName = next;
     hideTileWarning();
+    map.fire("baselayerchange", { layer: tileLayers[next], name: next });
   });
 }
 osm.addTo(map);
@@ -229,15 +232,71 @@ function syncHistNote() {
 map.on("layeradd layerremove", (e) => {
   if (e.layer === histLayer) syncHistNote();
 });
-L.control.layers(tileLayers, { [HIST_LAYER_NAME]: histLayer }, { position: "topright" }).addTo(map);
+const layersControl = L.control({ position: "topright" });
+layersControl.onAdd = () => {
+  const div = L.DomUtil.create("div", "leaflet-control-layers leaflet-control");
+  const baseInputs = Object.keys(tileLayers).map((name) =>
+    `<label><span><input type="radio" name="sanguo-base-layer" class="leaflet-control-layers-selector" value="${esc(name)}"${name === baseLayerName ? " checked" : ""}><span> ${esc(name)}</span></span></label>`
+  ).join("");
+  div.innerHTML = `
+    <button type="button" class="leaflet-control-layers-toggle" title="图层" aria-label="图层" aria-expanded="false" aria-controls="map-layers-panel"></button>
+    <section class="leaflet-control-layers-list" id="map-layers-panel" aria-label="图层选择">
+      <div class="leaflet-control-layers-base">${baseInputs}</div>
+      <div class="leaflet-control-layers-separator"></div>
+      <div class="leaflet-control-layers-overlays"><label><span><input type="checkbox" class="leaflet-control-layers-selector"${map.hasLayer(histLayer) ? " checked" : ""}><span> ${esc(HIST_LAYER_NAME)}</span></span></label></div>
+    </section>`;
+  const btn = div.querySelector(".leaflet-control-layers-toggle");
+  const list = div.querySelector(".leaflet-control-layers-list");
+  const setOpen = (open) => {
+    div.classList.toggle("leaflet-control-layers-expanded", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  L.DomEvent.disableClickPropagation(div);
+  L.DomEvent.disableScrollPropagation(div);
+  btn.addEventListener("click", () => setOpen(!div.classList.contains("leaflet-control-layers-expanded")));
+  div.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { setOpen(false); btn.focus(); }
+  });
+  list.addEventListener("change", (e) => {
+    const input = e.target;
+    if (!input || !input.classList.contains("leaflet-control-layers-selector")) return;
+    if (input.type === "radio") {
+      const name = input.value;
+      if (name === baseLayerName || !tileLayers[name]) return;
+      map.removeLayer(tileLayers[baseLayerName]);
+      tileLayers[name].addTo(map);
+      baseLayerName = name;
+      hideTileWarning();
+      map.fire("baselayerchange", { layer: tileLayers[name], name });
+    } else if (input.type === "checkbox") {
+      if (input.checked) histLayer.addTo(map);
+      else map.removeLayer(histLayer);
+    }
+  });
+  map.on("click", () => setOpen(false));
+  document.addEventListener("click", (e) => {
+    if (!div.contains(e.target)) setOpen(false);
+  });
+  map.on("baselayerchange", () => {
+    list.querySelectorAll('input[type="radio"]').forEach((input) => { input.checked = input.value === baseLayerName; });
+  });
+  map.on("layeradd layerremove", (e) => {
+    if (e.layer !== histLayer) return;
+    const input = list.querySelector('input[type="checkbox"]');
+    if (input) input.checked = map.hasLayer(histLayer);
+  });
+  return div;
+};
+layersControl.addTo(map);
+zoomControl.addTo(map);
 const personLineLayer = L.layerGroup().addTo(map);
 
-const resetViewControl = L.control({ position: "topleft" });
+const resetViewControl = L.control({ position: "topright" });
 resetViewControl.onAdd = () => {
   const div = L.DomUtil.create("div", "leaflet-bar leaflet-control-reset-view");
   const btn = L.DomUtil.create("button", "", div);
   btn.type = "button";
-  btn.title = "复位视野";
+  btn.title = "复位";
   btn.setAttribute("aria-label", "复位视野");
   btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   L.DomEvent.disableClickPropagation(div);
@@ -348,11 +407,12 @@ function popupHtml(f) {
   const p = f.properties;
   const tier = Number(p.tier) || 2;
   const badges = [
-    `<span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>`,
+    isApprox(p)
+      ? `<span class="badge approx">示意点</span>`
+      : `<span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>`,
     p.category ? `<span class="badge">${esc(p.category)}</span>` : "",
     p.entity_nature ? `<span class="badge">${esc(p.entity_nature)}</span>` : "",
     p.evidence_level ? `<span class="badge">${esc(p.evidence_level)}</span>` : "",
-    isApprox(p) ? `<span class="badge approx">示意点</span>` : "",
   ].join("");
 
   const loc = [p.province, p.city, p.county, p.address].filter(Boolean).map(esc).join("");
@@ -637,10 +697,13 @@ function siteClusterPopupHtml(items) {
       const p = feature.properties;
       const tier = Number(p.tier) || 2;
       const sub = p.category || "";
+      const badge = isApprox(p)
+        ? `<span class="badge approx">示意点</span>`
+        : `<span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>`;
       return `<li><button type="button" class="cluster-item" data-id="${esc(p.id)}">
-        <span class="dot t${tier}"></span>
+        <span class="dot t${tier}${tier === 2 ? " bullseye" : ""}"></span>
         <span class="cluster-item-name">${esc(p.name)}</span>
-        <span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>
+        ${badge}
         ${sub ? `<span class="cluster-item-sub">${esc(sub)}</span>` : ""}
       </button></li>`;
     }).join("");
@@ -728,10 +791,13 @@ function clusterPopupHtml(items) {
       const p = feature.properties;
       const tier = Number(p.tier) || 2;
       const sub = [p.year, (p.related_people || []).slice(0, 2).join("、")].filter(Boolean).join(" · ");
+      const badge = isApprox(p)
+        ? `<span class="badge approx">示意点</span>`
+        : `<span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>`;
       return `<li><button type="button" class="cluster-item" data-id="${esc(p.id)}">
         <span class="dot ${factionOf(p)}"></span>
         <span class="cluster-item-name">${esc(p.name)}</span>
-        <span class="badge tier${tier}">${TIER_NAMES[tier] ?? esc(tier)}</span>
+        ${badge}
         ${sub ? `<span class="cluster-item-sub">${esc(sub)}</span>` : ""}
       </button></li>`;
     }).join("");
@@ -817,7 +883,7 @@ function makeMarker(f) {
   const p = f.properties;
   const tier = Number(p.tier) || 2;
   const approx = isApprox(p);
-  const size = tier === 1 ? 20 : 14;
+  const size = 20;
   const icon = L.divIcon({
     className: "site-icon",
     html: `<span class="site-pin t${tier}${approx ? " approx" : ""}"></span>`,
@@ -868,10 +934,19 @@ const statsEl = document.getElementById("stats");
 const factionEl = document.getElementById("faction-filter");
 const themeMetaEl = document.getElementById("theme-meta");
 const filterChipsEl = document.getElementById("filter-chips");
+const moreFiltersEl = document.getElementById("more-filters");
+const moreFiltersToggleEl = document.getElementById("more-filters-toggle");
+const moreFiltersSummaryEl = document.getElementById("more-filters-summary");
+const moreFiltersCountEl = document.getElementById("more-filters-count");
 const listSortEl = document.getElementById("list-sort");
+const sortDisplayEl = document.getElementById("sort-display");
 const tripToolsEl = document.getElementById("trip-tools");
-const tripCountEl = document.getElementById("trip-count");
+const tripDisplayEl = document.getElementById("trip-display");
 const tripStatusEl = document.getElementById("trip-status");
+const tripStatusRowEl = document.getElementById("trip-status-row");
+const tripCancelEl = document.getElementById("trip-cancel");
+let sortPicker = null;
+let tripPicker = null;
 const listPreviewEl = document.getElementById("list-preview");
 const searchHistoryEl = document.getElementById("search-history");
 const viewLinks = [...document.querySelectorAll(".view-switch a")];
@@ -996,15 +1071,17 @@ function listItemHtml({ feature }) {
   const q = searchEl.value.trim();
   const dot = themeMode
     ? `<span class="dot ${faction}"></span>`
-    : `<span class="dot t${tier}"></span>`;
-  const badge = themeMode
-    ? `<span class="badge tier${tier}">${TIER_NAMES[tier] || ""}</span>`
-    : `<span class="badge">${esc(p.category || "")}</span>`;
+    : `<span class="dot t${tier}${tier === 2 ? " bullseye" : ""}"></span>`;
+  const approx = isApprox(p);
+  const tierBadge = approx
+    ? `<span class="badge approx">示意点</span>`
+    : `<span class="badge tier${tier}">${TIER_NAMES[tier] || ""}</span>`;
+  const categoryBadge = themeMode ? "" : `<span class="badge">${esc(p.category || "")}</span>`;
   const sub = themeMode
     ? [p.year, [p.province, p.city].filter(Boolean).join(" · "), (p.related_people || []).join("、")]
         .filter(Boolean).join(" · ")
     : `${[p.province, p.city].filter(Boolean).join(" · ")}${p.related_people ? " · " + p.related_people.join("、") : ""}`;
-  const subHtml = `${highlightText(sub, q)}${isApprox(p) ? ` <span class="approx-tag">示意点</span>` : ""}`;
+  const subHtml = `${tierBadge}${categoryBadge}${highlightText(sub, q)}`;
   const thumb = thumbUrlFor(p);
   const tripTags = `${tripFavorites.has(p.id) ? `<span class="item-trip-tag" title="已收藏">★</span>` : ""}${tripVisited.has(p.id) ? `<span class="item-trip-tag" title="已去过">✓</span>` : ""}`;
   return `
@@ -1015,7 +1092,7 @@ function listItemHtml({ feature }) {
           <div class="item-head">
             ${dot}
             <span class="item-name">${highlightText(p.name, q)}</span>
-            ${badge}${tripTags}
+            ${tripTags}
           </div>
           <div class="item-sub">${subHtml}</div>
         </div>
@@ -1065,6 +1142,8 @@ function syncListSortLabels() {
   if (!listSortEl) return;
   const first = listSortEl.options[0];
   if (first) first.textContent = themeMode ? "年代（默认）" : "拼音";
+  const cur = listSortEl.options[listSortEl.selectedIndex];
+  if (sortDisplayEl) sortDisplayEl.value = listSort === "distance" ? "距离" : (cur ? cur.textContent : "");
 }
 
 function renderList(filters) {
@@ -1278,15 +1357,17 @@ function showListPreview(li) {
   const file = String(m.url).split("/").pop() || "";
   const base = file.replace(/\.[^.]+$/, "");
   const src = base ? `media/thumbs/${base}-480.webp` : m.url;
-  listPreviewEl.innerHTML = `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"><span class="list-preview-cap">${esc(p.name)}</span>`;
+  listPreviewEl.innerHTML = `<span class="list-preview-cap">${esc(p.name)}</span><img src="${esc(src)}" alt="" loading="lazy" decoding="async">`;
   listPreviewEl.hidden = false;
   const r = li.getBoundingClientRect();
-  const pw = 228;
-  const ph = Math.min(210, listPreviewEl.offsetHeight || 180);
-  let left = r.right + 10;
+  const sr = document.getElementById("sidebar")?.getBoundingClientRect();
+  const pw = 340;
+  const ph = listPreviewEl.offsetHeight || 260;
+  let left = Math.max(r.right, sr ? sr.right : r.right) + 12;
   if (left + pw > window.innerWidth - 8) left = Math.max(8, r.left - pw - 10);
-  let top = Math.min(r.top, window.innerHeight - ph - 12);
-  top = Math.max(8, top);
+  const anchor = r.height > 0 ? r : (sr && sr.height > 0 ? sr : { top: 0, height: window.innerHeight });
+  let top = anchor.top + (anchor.height - ph) / 2;
+  top = Math.max(8, Math.min(top, window.innerHeight - ph - 12));
   listPreviewEl.style.left = `${Math.round(left)}px`;
   listPreviewEl.style.top = `${Math.round(top)}px`;
 }
@@ -1712,15 +1793,10 @@ syncTopbarHeight();
 window.addEventListener("resize", syncTopbarHeight);
 if (window.ResizeObserver) new ResizeObserver(syncTopbarHeight).observe(topbarEl);
 
-// ---------- 侧栏宽度 / 收起 ----------
+// ---------- 侧栏收起 ----------
 const sidebarEl = document.getElementById("sidebar");
-const sidebarResizerEl = document.getElementById("sidebar-resizer");
 const sidebarToggleEl = document.getElementById("sidebar-toggle");
-const SIDEBAR_KEY = "sanguo-atlas:sidebar-width";
 const SIDEBAR_COLLAPSED_KEY = "sanguo-atlas:sidebar-collapsed";
-const SIDEBAR_MIN = 240;
-const SIDEBAR_MAX = 620;
-const SIDEBAR_DEFAULT = 320;
 const narrowLayout = () => window.matchMedia("(max-width: 760px)").matches;
 
 function storeLocal(key, value) {
@@ -1735,18 +1811,9 @@ function setToggleButton(btn, collapsed, labels) {
   btn.setAttribute("aria-label", label);
 }
 
-function setSidebarWidth(width, { persist = false } = {}) {
-  const w = Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.round(width)));
-  document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
-  sidebarResizerEl.setAttribute("aria-valuenow", String(w));
-  if (persist) storeLocal(SIDEBAR_KEY, String(w));
-  map.invalidateSize();
-  return w;
-}
-
 function setSidebarCollapsed(collapsed, { persist = true } = {}) {
   document.body.classList.toggle("sidebar-collapsed", collapsed);
-  setToggleButton(sidebarToggleEl, collapsed, { expand: "展开侧栏", collapse: "收起侧栏" });
+  setToggleButton(sidebarToggleEl, collapsed, { expand: "展开", collapse: "收起" });
   if (persist) storeLocal(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
 }
 
@@ -1763,52 +1830,14 @@ function setSidebarForTimeline(open) {
   }
 }
 
-let sidebarDrag = null;
-sidebarResizerEl.addEventListener("pointerdown", (e) => {
-  if (narrowLayout()) return;
-  e.preventDefault();
-  sidebarDrag = { x: e.clientX, w: sidebarEl.getBoundingClientRect().width };
-  document.body.classList.add("resizing-sidebar");
-  try { sidebarResizerEl.setPointerCapture(e.pointerId); } catch {}
-});
-sidebarResizerEl.addEventListener("pointermove", (e) => {
-  if (sidebarDrag) setSidebarWidth(sidebarDrag.w + (e.clientX - sidebarDrag.x));
-});
-function endSidebarDrag() {
-  if (!sidebarDrag) return;
-  sidebarDrag = null;
-  document.body.classList.remove("resizing-sidebar");
-  storeLocal(SIDEBAR_KEY, String(Math.round(sidebarEl.getBoundingClientRect().width)));
-}
-sidebarResizerEl.addEventListener("pointerup", endSidebarDrag);
-sidebarResizerEl.addEventListener("pointercancel", endSidebarDrag);
-sidebarResizerEl.addEventListener("dblclick", () => setSidebarWidth(SIDEBAR_DEFAULT, { persist: true }));
-sidebarResizerEl.addEventListener("keydown", (e) => {
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home") return;
-  e.preventDefault();
-  const cur = sidebarEl.getBoundingClientRect().width;
-  const next = e.key === "Home" ? SIDEBAR_DEFAULT : cur + (e.key === "ArrowRight" ? 16 : -16);
-  setSidebarWidth(next, { persist: true });
-});
 sidebarToggleEl.addEventListener("click", () => {
   sidebarAutoCollapsed = false;
   setSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"));
 });
 
-(() => {
-  let stored = NaN;
-  try { stored = Number(localStorage.getItem(SIDEBAR_KEY)); } catch {}
-  if (Number.isFinite(stored) && stored >= SIDEBAR_MIN) {
-    const w = Math.min(SIDEBAR_MAX, Math.round(stored));
-    document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
-    sidebarResizerEl.setAttribute("aria-valuenow", String(w));
-  } else {
-    sidebarResizerEl.setAttribute("aria-valuenow", String(SIDEBAR_DEFAULT));
-  }
-  try {
-    if (!narrowLayout() && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1") setSidebarCollapsed(true, { persist: false });
-  } catch {}
-})();
+try {
+  if (!narrowLayout() && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1") setSidebarCollapsed(true, { persist: false });
+} catch {}
 
 // ---------- 移动端底部抽屉（bottom sheet）与筛选抽屉 ----------
 const sheetHandleEl = document.getElementById("sheet-handle");
@@ -1942,12 +1971,23 @@ function setFiltersOpen(open) {
 }
 
 function updateTripUi() {
-  if (tripCountEl) tripCountEl.textContent = `收藏 ${tripFavorites.size} · 去过 ${tripVisited.size}`;
+  if (tripDisplayEl) tripDisplayEl.placeholder = `收藏 ${tripFavorites.size} · 去过 ${tripVisited.size}`;
   document.querySelectorAll("[data-trip-filter]").forEach((btn) => {
     const on = btn.dataset.tripFilter === tripFilter;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  tripPicker?.refresh();
+}
+
+function syncTripStatusUi() {
+  if (tripCancelEl) tripCancelEl.hidden = !userLocation;
+  if (tripStatusRowEl) tripStatusRowEl.hidden = !(tripStatusEl && tripStatusEl.textContent) && (!tripCancelEl || tripCancelEl.hidden);
+}
+
+function setTripStatus(text) {
+  if (tripStatusEl) tripStatusEl.textContent = text || "";
+  syncTripStatusUi();
 }
 
 function updateTripButtons(id) {
@@ -1979,7 +2019,7 @@ function toggleTrip(kind, id) {
 function exportTrip() {
   const items = allFeatures.filter((it) => it.layer._visible);
   if (!items.length) {
-    if (tripStatusEl) tripStatusEl.textContent = "当前列表没有可导出的点位";
+    setTripStatus("当前列表没有可导出的点位");
     return;
   }
   const quote = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -1998,52 +2038,66 @@ function exportTrip() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  if (tripStatusEl) tripStatusEl.textContent = `已导出 ${items.length} 个点位（CSV）`;
+  setTripStatus(`已导出 ${items.length} 个点位（CSV）`);
 }
 
 if (listSortEl) {
   listSortEl.addEventListener("change", () => {
+    if (listSort === "distance" && listSortEl.value !== "distance") {
+      userLocation = null;
+      setTripStatus("");
+    }
     listSort = listSortEl.value;
     applyFilter();
   });
 }
 
-if (tripToolsEl) {
-  tripToolsEl.addEventListener("click", (e) => {
-    const filterBtn = e.target.closest("[data-trip-filter]");
-    if (filterBtn) {
-      const next = filterBtn.dataset.tripFilter;
-      tripFilter = tripFilter === next ? null : next;
-      updateTripUi();
+function locateNearby() {
+  if (!navigator.geolocation) {
+    setTripStatus("当前浏览器不支持定位");
+    return;
+  }
+  setTripStatus("正在定位…");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (listSort !== "distance") listSortBeforeNearby = listSort;
+      listSort = "distance";
+      syncListSortLabels();
+      sortPicker?.refresh();
+      setTripStatus("已定位，列表按距离由近到远排序");
       applyFilter();
-      return;
-    }
-    if (e.target.closest("#trip-export")) {
-      exportTrip();
-      return;
-    }
-    if (e.target.closest("#trip-nearby")) {
-      if (!navigator.geolocation) {
-        if (tripStatusEl) tripStatusEl.textContent = "当前浏览器不支持定位";
-        return;
-      }
-      if (tripStatusEl) tripStatusEl.textContent = "正在定位…";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          listSort = "distance";
-          if (listSortEl) listSortEl.value = "distance";
-          if (tripStatusEl) tripStatusEl.textContent = "已定位，列表按距离由近到远排序";
-          applyFilter();
-        },
-        () => {
-          if (tripStatusEl) tripStatusEl.textContent = "无法获取当前位置，请检查浏览器定位权限";
-        },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
-      );
-    }
-  });
+    },
+    () => {
+      setTripStatus("无法获取当前位置，请检查浏览器定位权限");
+    },
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+  );
 }
+
+function cancelNearby() {
+  userLocation = null;
+  if (listSort === "distance") {
+    const restore = listSortBeforeNearby && listSortBeforeNearby !== "distance" ? listSortBeforeNearby : "name";
+    listSort = restore;
+    if (listSortEl) listSortEl.value = restore;
+  }
+  syncListSortLabels();
+  sortPicker?.refresh();
+  setTripStatus("");
+  applyFilter();
+}
+
+function handleTripChoice(v) {
+  if (v !== TRIP_FILTER_NAMES.favorites && v !== TRIP_FILTER_NAMES.visited) return;
+  const next = v === TRIP_FILTER_NAMES.favorites ? "favorites" : "visited";
+  tripFilter = tripFilter === next ? null : next;
+  updateTripUi();
+  applyFilter();
+}
+document.getElementById("trip-nearby")?.addEventListener("click", locateNearby);
+document.getElementById("trip-export")?.addEventListener("click", exportTrip);
+tripCancelEl?.addEventListener("click", cancelNearby);
 
 function filterChipItems() {
   const chips = [];
@@ -2054,6 +2108,8 @@ function filterChipItems() {
   if (!themeMode && tierFilter !== "all") chips.push({ key: "tier", label: `分级：${TIER_NAMES[tierFilter] || tierFilter}` });
   if (themeMode && factionFilter !== "all") chips.push({ key: "faction", label: `阵营：${FACTION_NAMES[factionFilter] || factionFilter}` });
   if (activePerson) chips.push({ key: "person", label: `人物：${activePerson}` });
+  const activeEvent = activeEventId ? eventsData.find((e) => e.event_id === activeEventId) : null;
+  if (activeEvent) chips.push({ key: "event", label: `事件：${activeEvent.name}` });
   if (timelineYear !== null) chips.push({ key: "year", label: `年份：公元 ${timelineYear} 年` });
   if (tripFilter) chips.push({ key: "trip", label: TRIP_FILTER_NAMES[tripFilter] || `行程：${tripFilter}` });
   return chips;
@@ -2097,6 +2153,8 @@ if (filterChipsEl) {
       fitToVisible();
     } else if (key === "person") {
       selectPerson(null);
+    } else if (key === "event") {
+      clearActiveEvent();
     } else if (key === "year") {
       setTimelineYear(null, { fit: true });
     } else if (key === "trip") {
@@ -2107,14 +2165,37 @@ if (filterChipsEl) {
   });
 }
 
+function syncMoreFiltersUi() {
+  if (!moreFiltersEl) return;
+  const parts = [];
+  if (provinceEl.value) parts.push(provinceEl.value);
+  if (!themeMode && categoryEl.value) parts.push(categoryEl.value);
+  if (activePerson) parts.push(activePerson);
+  const activeEvent = activeEventId ? eventsData.find((e) => e.event_id === activeEventId) : null;
+  if (activeEvent) parts.push(activeEvent.name);
+  const n = parts.length;
+  if (moreFiltersSummaryEl) {
+    moreFiltersSummaryEl.textContent = parts.join(" · ");
+    moreFiltersSummaryEl.hidden = n === 0;
+  }
+  if (moreFiltersCountEl) {
+    moreFiltersCountEl.hidden = n === 0;
+    moreFiltersCountEl.textContent = String(n);
+  }
+  moreFiltersEl.classList.toggle("has-active", n > 0);
+  if (moreFiltersToggleEl) moreFiltersToggleEl.title = n ? `更多筛选：${parts.join("、")}` : "更多筛选";
+}
+
 function updateFilterBadge() {
   updateTripUi();
+  syncMoreFiltersUi();
   if (!filterCountEl) return;
   const n = [
     tierFilter !== "all",
     provinceEl.value,
     categoryEl.value,
     activePerson,
+    activeEventId,
     themeMode && factionFilter !== "all",
     tripFilter,
   ].filter(Boolean).length;
@@ -2312,30 +2393,68 @@ if (window.ResizeObserver) {
 
 initMobileSheet();
 
-// ---------- 右下角图例收起 / 展开 ----------
+// ---------- 右下角图例宽度同步 / 收起 / 展开 ----------
 const LEGEND_COLLAPSED_KEY = "sanguo-atlas:legend-collapsed";
+const LEGEND_MORE_KEY = "sanguo-atlas:legend-more-open";
 const legendEls = ["legend", "theme-legend"].map((id) => document.getElementById(id));
+const legendMoreEls = () => document.querySelectorAll(".legend-more");
+const pendingLegendMoreToggle = new WeakMap();
+function setLegendMoreOpen(open, { persist = true } = {}) {
+  legendMoreEls().forEach((d) => {
+    if (d.open !== open) pendingLegendMoreToggle.set(d, open);
+    d.open = open;
+  });
+  if (persist) {
+    try { sessionStorage.setItem(LEGEND_MORE_KEY, open ? "1" : "0"); } catch {}
+  }
+}
+document.addEventListener("toggle", (e) => {
+  const d = e.target;
+  if (!d || !d.classList || !d.classList.contains("legend-more")) return;
+  if (pendingLegendMoreToggle.has(d)) {
+    const expected = pendingLegendMoreToggle.get(d);
+    pendingLegendMoreToggle.delete(d);
+    if (d.open === expected) return;
+  }
+  const open = d.open;
+  legendMoreEls().forEach((el) => {
+    if (el !== d && el.open !== open) {
+      pendingLegendMoreToggle.set(el, open);
+      el.open = open;
+    }
+  });
+  try { sessionStorage.setItem(LEGEND_MORE_KEY, open ? "1" : "0"); } catch {}
+}, true);
+function syncLegendWidth() {
+  const attrEl = document.querySelector(".leaflet-control-attribution");
+  if (!attrEl) return;
+  const w = Math.round(attrEl.getBoundingClientRect().width);
+  if (w > 0) document.documentElement.style.setProperty("--legend-w", `${w}px`);
+}
+syncLegendWidth();
+window.addEventListener("resize", syncLegendWidth);
+map.on("baselayerchange", () => requestAnimationFrame(syncLegendWidth));
 function setLegendCollapsed(collapsed, { persist = true } = {}) {
   for (const el of legendEls) {
     el.classList.toggle("collapsed", collapsed);
-    if (!collapsed) el.classList.remove("legend-peek");
-    setToggleButton(el.querySelector(".legend-toggle"), collapsed, { expand: "展开图例", collapse: "收起图例" });
+    setToggleButton(el.querySelector(".legend-toggle"), collapsed, { expand: "展开", collapse: "收起" });
   }
+  if (collapsed) setLegendMoreOpen(false, { persist });
   if (persist) storeLocal(LEGEND_COLLAPSED_KEY, collapsed ? "1" : "0");
 }
 for (const el of legendEls) {
   el.querySelector(".legend-toggle").addEventListener("click", () => {
+    legendAutoCollapsed = false;
     setLegendCollapsed(!el.classList.contains("collapsed"));
   });
-  el.addEventListener("mouseenter", () => {
-    if (el.classList.contains("collapsed")) el.classList.add("legend-peek");
-  });
-  el.addEventListener("mouseleave", () => el.classList.remove("legend-peek"));
 }
 try {
+  const storedMore = sessionStorage.getItem(LEGEND_MORE_KEY);
+  if (storedMore === "0") setLegendMoreOpen(false, { persist: false });
+} catch {}
+try {
   const storedLegend = localStorage.getItem(LEGEND_COLLAPSED_KEY);
-  if (storedLegend === "1") setLegendCollapsed(true, { persist: false });
-  else if (storedLegend !== "0" && window.innerHeight < 760) setLegendCollapsed(true, { persist: false });
+  if (storedLegend === "0") setLegendCollapsed(false, { persist: false });
 } catch {}
 
 // ---------- 下拉选择框（省份 / 类别 / 人物共用；可见层自定义菜单，隐藏原生 select 作省份/类别的状态源） ----------
@@ -2351,13 +2470,13 @@ function setupPicker({
     const filtering = q && q !== (selected || "").toLowerCase();
     const list = rows().filter((r) => !filtering || r.name.toLowerCase().includes(q));
     menu.innerHTML = list.length
-      ? list.map((r, i) => `<button type="button" class="people-option${r.value && r.value === selected ? " active" : ""}${i === state.kb ? " kb" : ""}" data-${itemAttr}="${esc(r.value)}" role="option" aria-selected="${r.value === selected}"><span class="po-name">${esc(r.name)}</span>${r.count != null ? `<span class="po-count">${r.count} 个点位</span>` : ""}</button>`).join("")
+      ? list.map((r, i) => `<button type="button" class="people-option${r.value && r.value === selected ? " active" : ""}${i === state.kb ? " kb" : ""}" data-${itemAttr}="${esc(r.value)}"${r.attrs ? " " + r.attrs : ""} role="option" aria-selected="${r.value === selected}"><span class="po-name">${esc(r.name)}</span>${r.count != null ? `<span class="po-count">${r.count} 个点位</span>` : ""}</button>`).join("")
       : `<div class="people-empty">${esc(emptyText)}</div>`;
   };
   const sync = () => {
     const value = getValue();
     input.value = value || "";
-    clear.hidden = !value;
+    if (clear) clear.hidden = !value;
   };
   const setOpen = (open) => {
     state.open = open;
@@ -2379,8 +2498,6 @@ function setupPicker({
   }
   input.addEventListener("focus", () => {
     if (!state.open) setOpen(true);
-    const value = getValue();
-    if (value && input.value === value) input.select();
   });
   input.addEventListener("mousedown", () => { state.openAtDown = state.open; });
   input.addEventListener("click", () => {
@@ -2388,8 +2505,6 @@ function setupPicker({
     state.openAtDown = false;
     if (wasOpen) { setOpen(false); input.blur(); return; }
     if (!state.open) setOpen(true);
-    const value = getValue();
-    if (value && input.value === value) input.select();
   });
   input.addEventListener("input", () => {
     if (!state.open) setOpen(true);
@@ -2407,11 +2522,11 @@ function setupPicker({
     setOpen(open);
     if (open) {
       input.focus();
-      const value = getValue();
-      if (value && input.value === value) input.select();
+      const end = input.value.length;
+      try { input.setSelectionRange(end, end); } catch {}
     } else input.blur();
   });
-  clear.addEventListener("click", () => { choose(""); input.blur(); });
+  if (clear) clear.addEventListener("click", () => { choose(""); input.blur(); });
   menu.addEventListener("click", (e) => {
     const btn = e.target.closest(`button[data-${itemAttr}]`);
     if (btn) { choose(itemValue(btn)); input.blur(); }
@@ -2487,8 +2602,45 @@ const categoryPicker = setupPicker({
   menu: document.getElementById("category-list"),
   emptyText: "无匹配类别",
 });
+sortPicker = setupPicker({
+  root: document.getElementById("sort-picker"),
+  select: listSortEl,
+  input: sortDisplayEl,
+  clear: null,
+  chevron: document.getElementById("sort-chevron"),
+  menu: document.getElementById("sort-list"),
+  emptyText: "无匹配排序",
+  rows: () => [...listSortEl.options].map((o) => ({ value: o.textContent, name: o.textContent })),
+  getValue: () => {
+    if (listSort === "distance") return "距离";
+    const o = listSortEl.options[listSortEl.selectedIndex];
+    return o ? o.textContent : "";
+  },
+  onChoose: (label) => {
+    const opt = [...listSortEl.options].find((o) => o.textContent === label);
+    if (!opt) return;
+    if (listSort === "distance" || opt.value !== listSortEl.value) {
+      listSortEl.value = opt.value;
+      listSortEl.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  },
+});
+tripPicker = setupPicker({
+  root: tripToolsEl,
+  input: tripDisplayEl,
+  clear: null,
+  chevron: document.getElementById("trip-chevron"),
+  menu: document.getElementById("trip-list"),
+  emptyText: "无匹配行程项",
+  rows: () => [
+    { value: TRIP_FILTER_NAMES.favorites, name: `${TRIP_FILTER_NAMES.favorites} · ${tripFavorites.size}`, attrs: `data-trip-filter="favorites" aria-pressed="${tripFilter === "favorites" ? "true" : "false"}"` },
+    { value: TRIP_FILTER_NAMES.visited, name: `${TRIP_FILTER_NAMES.visited} · ${tripVisited.size}`, attrs: `data-trip-filter="visited" aria-pressed="${tripFilter === "visited" ? "true" : "false"}"` },
+  ],
+  getValue: () => (tripFilter ? TRIP_FILTER_NAMES[tripFilter] : ""),
+  onChoose: (v) => handleTripChoice(v),
+});
 
-// ---------- 时间线（时间轴 / 事件线统一面板） ----------
+// ---------- 时间线 ----------
 const timelineEl = document.getElementById("timeline");
 const sliderEl = document.getElementById("year-slider");
 const yearLabelEl = document.getElementById("year-label");
@@ -2497,10 +2649,6 @@ const ticksEl = document.getElementById("timeline-ticks");
 const timelineEventsEl = document.getElementById("timeline-events");
 const timelineToggleEl = document.getElementById("timeline-toggle");
 const timelineCloseEl = document.getElementById("timeline-close");
-const timelineTabEl = document.getElementById("tab-timeline");
-const eventsTabEl = document.getElementById("tab-events");
-const timelineTabPanelEl = document.getElementById("timeline-tab-panel");
-const eventsPanelEl = document.getElementById("events-panel");
 const eventResetEl = document.getElementById("event-reset");
 const capsuleValueEl = document.getElementById("capsule-value");
 const tlPrevYearEl = document.getElementById("tl-prev-year");
@@ -2509,7 +2657,6 @@ const tlNextYearEl = document.getElementById("tl-next-year");
 const tlPrevEventEl = document.getElementById("tl-prev-event");
 const tlNextEventEl = document.getElementById("tl-next-event");
 let timelineOpen = false;
-let timelineTab = "timeline"; // "timeline" | "events"
 let legendAutoCollapsed = false;
 let timelineTimer = 0;
 let timelinePlaying = false;
@@ -2590,23 +2737,7 @@ function setLegendForTimeline(open) {
   }
 }
 
-function setTimelineTab(tab) {
-  timelineTab = tab === "events" ? "events" : "timeline";
-  const events = timelineTab === "events";
-  timelineEl.classList.toggle("events-tab", events);
-  timelineTabEl.classList.toggle("active", !events);
-  eventsTabEl.classList.toggle("active", events);
-  timelineTabEl.setAttribute("aria-selected", events ? "false" : "true");
-  eventsTabEl.setAttribute("aria-selected", events ? "true" : "false");
-  timelineTabPanelEl.hidden = events;
-  eventsPanelEl.hidden = !events;
-  if (events) {
-    renderEventLine();
-    scrollActiveEventIntoView();
-  }
-}
-
-function setTimelineOpen(open, { tab = null } = {}) {
+function setTimelineOpen(open) {
   const next = !!open;
   const changed = next !== timelineOpen;
   timelineOpen = next;
@@ -2619,7 +2750,6 @@ function setTimelineOpen(open, { tab = null } = {}) {
     if (timelinePlaying) setTimelinePlaying(false);
     return;
   }
-  setTimelineTab(tab || timelineTab);
   if (popupOpen) map.closePopup();
   if (narrowLayout() && sheetState !== "peek") setSheetState("peek");
 }
@@ -2631,15 +2761,6 @@ if (tlNextYearEl) tlNextYearEl.addEventListener("click", () => stepTimelineYear(
 if (tlPlayEl) tlPlayEl.addEventListener("click", () => setTimelinePlaying(!timelinePlaying));
 if (tlPrevEventEl) tlPrevEventEl.addEventListener("click", () => stepTimelineEvent(-1));
 if (tlNextEventEl) tlNextEventEl.addEventListener("click", () => stepTimelineEvent(1));
-timelineTabEl.addEventListener("click", () => setTimelineTab("timeline"));
-eventsTabEl.addEventListener("click", () => setTimelineTab("events"));
-document.querySelector(".timeline-tabs").addEventListener("keydown", (e) => {
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  e.preventDefault();
-  const next = timelineTab === "timeline" ? "events" : "timeline";
-  setTimelineTab(next);
-  (next === "events" ? eventsTabEl : timelineTabEl).focus();
-});
 eventResetEl.addEventListener("click", () => clearActiveEvent());
 
 function eventsForYear(year) {
@@ -2699,11 +2820,10 @@ function renderYearEvents() {
 
 function syncTimelineCapsule() {
   const ev = activeEventId ? eventsData.find((e) => e.event_id === activeEventId) : null;
-  const count = timelineYear === null ? 0 : eventsForYear(timelineYear).length;
   let text;
   if (ev) text = ev.name;
-  else if (timelineYear === null) text = `全部年代 · ${eventsData.length} 个事件`;
-  else text = `公元 ${timelineYear} 年${count ? ` · ${count} 个事件` : ""}`;
+  else if (timelineYear === null) text = "全部年代";
+  else text = `公元 ${timelineYear} 年`;
   capsuleValueEl.textContent = text;
   timelineEl.classList.toggle("event-active", !!ev);
   eventResetEl.hidden = !ev;
@@ -2715,7 +2835,6 @@ function clearActiveEvent() {
   if (!activeEventId) return;
   // 事件与年份一起清：事件卡挂在年份上，年份被清时事件本就随之清掉，两边保持对称
   setTimelineYear(null, { fit: true });
-  if (timelineOpen && timelineTab === "events") renderEventLine();
 }
 
 function syncTimelineState() {
@@ -2729,6 +2848,7 @@ function syncTimelineState() {
   sliderEl.setAttribute("aria-valuetext", timelineYear === null ? "全部年代" : `公元 ${timelineYear} 年`);
   syncTimelineCapsule();
   renderYearEvents();
+  syncEventLineUi();
 }
 
 function syncYearUrl() {
@@ -2780,6 +2900,9 @@ function resetAllFilters() {
   personPicker.close();
   provincePicker.close();
   categoryPicker.close();
+  eventPicker.close();
+  sortPicker?.close();
+  tripPicker?.close();
   if (filtersOpen) setFiltersOpen(false);
   personPicker.refresh();
   map.closePopup();
@@ -2839,6 +2962,7 @@ timelineEventsEl.addEventListener("click", (e) => {
   activeEventId = activeEventId === id ? null : id;
   renderYearEvents();
   syncTimelineCapsule();
+  syncEventLineUi();
   syncYearUrl();
 });
 
@@ -2850,12 +2974,32 @@ const peopleListEl = document.getElementById("people-list");
 const personChevronEl = document.getElementById("person-chevron");
 const personLabelEl = document.getElementById("person-label");
 const personResetEl = document.getElementById("person-reset");
-const eventsLineCountEl = document.getElementById("events-line-count");
-const eventsLineListEl = document.getElementById("events-line-list");
+const eventsLineEl = document.getElementById("events-line");
+const eventPickerEl = document.getElementById("event-picker");
+const eventSearchEl = document.getElementById("event-search");
+const eventListEl = document.getElementById("event-list");
+const eventChevronEl = document.getElementById("event-chevron");
+const eventLabelEl = document.getElementById("event-label");
+const eventClearEl = document.getElementById("event-clear");
+
+function eventDisplayName(ev) {
+  return `${ev.year} · ${ev.name}`;
+}
+
+function syncEventLineUi() {
+  const ev = activeEventId ? eventsData.find((e) => e.event_id === activeEventId) : null;
+  eventsLineEl.classList.toggle("active", !!ev);
+  if (eventLabelEl) {
+    eventLabelEl.hidden = !ev;
+    eventLabelEl.textContent = ev ? `公元 ${ev.year} 年` : "";
+  }
+  eventPicker.refresh();
+  syncMoreFiltersUi();
+}
 
 function renderPeopleControls() {
   personPicker.refresh();
-  eventsLineCountEl.textContent = String(eventsData.length);
+  syncEventLineUi();
 }
 
 function syncPersonUrl() {
@@ -2940,37 +3084,14 @@ function selectPerson(name, { fit = true } = {}) {
   if (fit) fitToVisible();
 }
 
-function renderEventLine() {
-  const groups = [];
-  const byYear = new Map();
-  eventsData.forEach((ev) => {
-    let g = byYear.get(ev.year);
-    if (!g) {
-      g = { year: ev.year, items: [] };
-      byYear.set(ev.year, g);
-      groups.push(g);
-    }
-    g.items.push(ev);
-  });
-  eventsLineListEl.innerHTML = groups.map((g) => `
-    <div class="el-group" data-year="${g.year}">
-      <div class="el-year-head"><span class="el-year">${g.year}</span><span class="el-year-count">${g.items.length} 条</span></div>
-      ${g.items.map((ev) => `<button type="button" class="el-row${ev.event_id === activeEventId ? " active" : ""}" data-event-open="${esc(ev.event_id)}"><span class="el-name">${esc(ev.name)}</span></button>`).join("")}
-    </div>`).join("");
-}
-
-function scrollActiveEventIntoView() {
-  scrollIntoCenter(eventsLineListEl, eventsLineListEl.querySelector(".el-row.active"));
-}
-
-function openEventById(evId, { fit = true } = {}) {
+function openEventById(evId, { fit = true, openPanel = true } = {}) {
   const ev = eventsData.find((e) => e.event_id === evId);
   if (!ev || !(ev.year >= YEAR_MIN && ev.year <= YEAR_MAX)) return;
   map.closePopup();
   timelineYear = ev.year;
   activeEventId = ev.event_id;
   syncTimelineState();
-  setTimelineOpen(true, { tab: "timeline" });
+  if (openPanel) setTimelineOpen(true);
   syncYearUrl();
   applyFilter();
   if (fit) fitToVisible();
@@ -2991,11 +3112,38 @@ const personPicker = setupPicker({
   getValue: () => activePerson || "",
   onChoose: (v) => selectPerson(v || null),
 });
-eventsLineListEl.addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-event-open]");
-  if (!btn) return;
-  if (btn.dataset.eventOpen === activeEventId) clearActiveEvent();
-  else openEventById(btn.dataset.eventOpen);
+// 事件下拉：与人物同一套选择器；选中即跳到事件年份并高亮，时间线面板不自动展开
+const eventPicker = setupPicker({
+  root: eventPickerEl,
+  input: eventSearchEl,
+  clear: eventClearEl,
+  chevron: eventChevronEl,
+  menu: eventListEl,
+  emptyText: "无匹配事件",
+  rows: () => eventNavList().map((ev) => ({ value: eventDisplayName(ev), name: eventDisplayName(ev) })),
+  getValue: () => {
+    const ev = activeEventId ? eventsData.find((e) => e.event_id === activeEventId) : null;
+    return ev ? eventDisplayName(ev) : "";
+  },
+  onChoose: (label) => {
+    if (!label) {
+      if (activeEventId) clearActiveEvent();
+      return;
+    }
+    const ev = eventsData.find((e) => eventDisplayName(e) === label);
+    if (!ev || ev.event_id === activeEventId) return;
+    openEventById(ev.event_id, { openPanel: false });
+  },
+});
+moreFiltersToggleEl?.addEventListener("click", () => {
+  const collapsed = moreFiltersEl.classList.toggle("collapsed");
+  moreFiltersToggleEl.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  if (collapsed) {
+    provincePicker.close();
+    categoryPicker.close();
+    personPicker.close();
+    eventPicker.close();
+  }
 });
 document.addEventListener("click", (e) => {
   const copyBtn = e.target.closest(".popup-copy-link[data-copy-link]");
@@ -3131,7 +3279,7 @@ document.addEventListener("keydown", (e) => {
       syncYearUrl();
     }
     syncTimelineState();
-    if (timelineYear !== null) setTimelineOpen(true, { tab: "timeline" });
+    if (timelineYear !== null && !activeEventId) setTimelineOpen(true);
 
     renderThemeMeta();
     updateFactionChips();
@@ -3149,6 +3297,7 @@ document.addEventListener("keydown", (e) => {
       syncUrlParams({ site: null });
     }
     loading.classList.add("hidden");
+    document.body.classList.add("data-ready");
   } catch (err) {
     loading.textContent = "数据加载失败：" + err.message;
   }

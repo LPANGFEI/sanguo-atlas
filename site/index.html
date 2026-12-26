@@ -22,7 +22,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="style.css?v=20261224c">
+<link rel="stylesheet" href="style.css?v=20261226z2">
 </head>
 <body data-sheet="peek">
 <header id="topbar">
@@ -43,10 +43,16 @@
       数据：<a href="https://github.com/LPANGFEI/sanguo-atlas" target="_blank" rel="noopener">sanguo-atlas</a>
       · CC BY-SA 4.0 · 争议并列呈现，不下结论
       · <a href="https://github.com/LPANGFEI/sanguo-atlas/issues/new?template=correction.yml&amp;title=%E3%80%90%E7%BA%A0%E9%94%99%E3%80%91" target="_blank" rel="noopener">报错 / 纠错 ↗</a>
-      · <button type="button" class="link-btn" data-about-open>数据口径</button>
+      · <button type="button" class="link-btn" data-about-open>数据与口径说明</button>
     </div>
   </div>
 </header>
+<script>
+(() => {
+  const topbar = document.getElementById("topbar");
+  if (topbar) document.documentElement.style.setProperty("--topbar-h", `${Math.round(topbar.getBoundingClientRect().height)}px`);
+})();
+</script>
 
 <div id="layout">
   <aside id="sidebar">
@@ -80,140 +86,203 @@
           <button type="button" class="person-clear" id="search-clear" aria-label="清除搜索" title="清除搜索" hidden>×</button>
           <div class="search-history" id="search-history" role="listbox" aria-label="最近搜索" hidden></div>
         </div>
-        <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-label="展开高级筛选" aria-controls="province-picker category-picker storylines sheet-legend">
+        <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-label="展开高级筛选" aria-controls="province-picker category-picker storylines events-line sheet-legend">
           <span>筛选</span><span class="filter-count" id="filter-count" hidden>0</span>
         </button>
       </div>
       <div class="tier-filter" id="tier-filter" role="group" aria-label="按分级筛选">
         <button type="button" data-tier="all" class="active" aria-pressed="true">全部</button>
         <button type="button" data-tier="1" aria-pressed="false"><span class="dot t1"></span>核心</button>
-        <button type="button" data-tier="2" aria-pressed="false"><span class="dot t2"></span>区域核心</button>
+        <button type="button" data-tier="2" aria-pressed="false"><span class="dot t2 bullseye"></span>区域核心</button>
       </div>
+      <div class="more-filters collapsed" id="more-filters">
+        <button type="button" class="more-filters-toggle" id="more-filters-toggle" aria-expanded="false" aria-controls="more-filters-panel" title="更多筛选">
+          <span class="more-filters-chevron" aria-hidden="true">▸</span>
+          <span class="more-filters-label">更多筛选</span>
+          <span class="more-filters-summary" id="more-filters-summary" hidden></span>
+          <span class="more-filters-count" id="more-filters-count" hidden>0</span>
+        </button>
+        <div class="more-filters-panel" id="more-filters-panel">
       <div class="select-row">
-        <div class="person-picker select-picker" id="province-picker">
-          <select id="province-filter" class="native-select" aria-label="按省份筛选" tabindex="-1">
-            <option value="">全部省份</option>
-          </select>
-          <input type="text" class="person-input" id="province-display" placeholder="搜索省份" aria-label="按省份筛选"
-            role="combobox" aria-expanded="false" aria-controls="province-list" aria-autocomplete="list" autocomplete="off">
-          <button type="button" class="person-clear" id="province-clear" aria-label="清除省份" title="清除省份" hidden>×</button>
-          <button type="button" class="person-chevron" id="province-chevron" aria-label="展开省份列表" title="展开省份列表" aria-expanded="false" aria-controls="province-list">▾</button>
-          <div class="people-menu" id="province-list" role="listbox" aria-label="省份列表" hidden></div>
+        <div class="filter-field">
+          <span class="filter-label">省份</span>
+          <div class="person-picker select-picker" id="province-picker">
+            <select id="province-filter" class="native-select" aria-label="按省份筛选" tabindex="-1">
+              <option value="">全部省份</option>
+            </select>
+            <input type="text" class="person-input" id="province-display" placeholder="请选择省份" aria-label="按省份筛选"
+              role="combobox" aria-expanded="false" aria-controls="province-list" aria-autocomplete="list" autocomplete="off">
+            <button type="button" class="person-clear" id="province-clear" aria-label="清除省份" title="清除省份" hidden>×</button>
+            <button type="button" class="person-chevron" id="province-chevron" aria-label="展开省份列表" title="展开省份列表" aria-expanded="false" aria-controls="province-list">▾</button>
+            <div class="people-menu" id="province-list" role="listbox" aria-label="省份列表" hidden></div>
+          </div>
         </div>
-        <div class="person-picker select-picker" id="category-picker">
-          <select id="category-filter" class="native-select" aria-label="按类别筛选" tabindex="-1">
-            <option value="">全部类别</option>
-          </select>
-          <input type="text" class="person-input" id="category-display" placeholder="搜索类别" aria-label="按类别筛选"
-            role="combobox" aria-expanded="false" aria-controls="category-list" aria-autocomplete="list" autocomplete="off">
-          <button type="button" class="person-clear" id="category-clear" aria-label="清除类别" title="清除类别" hidden>×</button>
-          <button type="button" class="person-chevron" id="category-chevron" aria-label="展开类别列表" title="展开类别列表" aria-expanded="false" aria-controls="category-list">▾</button>
-          <div class="people-menu" id="category-list" role="listbox" aria-label="类别列表" hidden></div>
+        <div class="filter-field" id="category-field">
+          <span class="filter-label">类别</span>
+          <div class="person-picker select-picker" id="category-picker">
+            <select id="category-filter" class="native-select" aria-label="按类别筛选" tabindex="-1">
+              <option value="">全部类别</option>
+            </select>
+            <input type="text" class="person-input" id="category-display" placeholder="请选择类别" aria-label="按类别筛选"
+              role="combobox" aria-expanded="false" aria-controls="category-list" aria-autocomplete="list" autocomplete="off">
+            <button type="button" class="person-clear" id="category-clear" aria-label="清除类别" title="清除类别" hidden>×</button>
+            <button type="button" class="person-chevron" id="category-chevron" aria-label="展开类别列表" title="展开类别列表" aria-expanded="false" aria-controls="category-list">▾</button>
+            <div class="people-menu" id="category-list" role="listbox" aria-label="类别列表" hidden></div>
+          </div>
+        </div>
+      </div>
+      <section class="storylines" id="storylines" aria-label="按人物筛选">
+        <output class="lines-current" id="person-label" hidden></output>
+        <div class="filter-field">
+          <span class="filter-label">人物</span>
+          <div class="person-picker" id="person-picker">
+            <input type="text" class="person-input" id="person-search" placeholder="请选择人物" aria-label="按人物线筛选：搜索人物"
+              role="combobox" aria-expanded="false" aria-controls="people-list" aria-autocomplete="list" autocomplete="off">
+            <button type="button" class="person-clear" id="person-reset" aria-label="清除人物" title="清除人物" hidden>×</button>
+            <button type="button" class="person-chevron" id="person-chevron" aria-label="展开人物列表" title="展开人物列表" aria-expanded="false" aria-controls="people-list">▾</button>
+            <div class="people-menu" id="people-list" role="listbox" aria-label="人物列表" hidden></div>
+          </div>
+        </div>
+      </section>
+      <section class="storylines" id="events-line" aria-label="按事件筛选">
+        <output class="lines-current" id="event-label" hidden></output>
+        <div class="filter-field">
+          <span class="filter-label">事件</span>
+          <div class="person-picker" id="event-picker">
+            <input type="text" class="person-input" id="event-search" placeholder="请选择事件" aria-label="按事件筛选：搜索事件"
+              role="combobox" aria-expanded="false" aria-controls="event-list" aria-autocomplete="list" autocomplete="off">
+            <button type="button" class="person-clear" id="event-clear" aria-label="清除事件" title="清除事件" hidden>×</button>
+            <button type="button" class="person-chevron" id="event-chevron" aria-label="展开事件列表" title="展开事件列表" aria-expanded="false" aria-controls="event-list">▾</button>
+            <div class="people-menu" id="event-list" role="listbox" aria-label="事件列表" hidden></div>
+          </div>
+        </div>
+      </section>
         </div>
       </div>
       <details class="sheet-legend" id="sheet-legend">
         <summary>图例说明</summary>
         <div class="sheet-legend-body" id="sheet-legend-body"></div>
+        <button type="button" class="sheet-about-btn" data-about-open>数据与口径说明 ↗</button>
       </details>
-      <button type="button" class="about-link" data-about-open>数据与口径说明 ↗</button>
     </div>
-    <section class="storylines" id="storylines" aria-label="人物线">
-      <div class="storylines-head">
-        <h2 class="timeline-title">人物线</h2>
-        <output class="lines-current" id="person-label" hidden></output>
-      </div>
-      <div class="person-picker" id="person-picker">
-        <input type="text" class="person-input" id="person-search" placeholder="搜索人物" aria-label="按人物线筛选：搜索人物"
-          role="combobox" aria-expanded="false" aria-controls="people-list" aria-autocomplete="list" autocomplete="off">
-        <button type="button" class="person-clear" id="person-reset" aria-label="清除人物" title="清除人物" hidden>×</button>
-        <button type="button" class="person-chevron" id="person-chevron" aria-label="展开人物列表" title="展开人物列表" aria-expanded="false" aria-controls="people-list">▾</button>
-        <div class="people-menu" id="people-list" role="listbox" aria-label="人物列表" hidden></div>
-      </div>
-    </section>
     <div class="list-meta-row">
       <div class="list-meta" id="list-meta" role="status"></div>
       <button type="button" class="list-meta-reset" id="list-reset" hidden>清除全部筛选</button>
     </div>
     <div class="list-tools" id="list-tools">
-      <label class="list-sort-label">排序
-        <select id="list-sort" aria-label="列表排序">
-          <option value="name">拼音</option>
-          <option value="tier">级别</option>
-          <option value="province">省份分组</option>
-          <option value="year">年代</option>
-          <option value="distance">距离</option>
-        </select>
-      </label>
-      <details class="trip-tools" id="trip-tools">
-        <summary>行程 <span id="trip-count">收藏 0 · 去过 0</span></summary>
-        <div class="trip-actions">
-          <button type="button" data-trip-filter="favorites" aria-pressed="false">只看收藏</button>
-          <button type="button" data-trip-filter="visited" aria-pressed="false">只看去过</button>
-          <button type="button" id="trip-nearby">附近点位</button>
-          <button type="button" id="trip-export">导出当前列表</button>
+      <div class="list-tool-row">
+        <div class="list-tool-field">
+          <span class="list-tool-label">排序</span>
+          <div class="person-picker select-picker" id="sort-picker">
+            <select id="list-sort" class="native-select" aria-label="列表排序" tabindex="-1">
+              <option value="name">拼音</option>
+              <option value="tier">级别</option>
+              <option value="province">省份分组</option>
+              <option value="year">年代</option>
+            </select>
+            <input type="text" class="person-input" id="sort-display" placeholder="排序" aria-label="列表排序"
+              role="combobox" aria-expanded="false" aria-controls="sort-list" autocomplete="off" readonly>
+            <button type="button" class="person-chevron" id="sort-chevron" aria-label="展开排序列表" title="展开排序列表" aria-expanded="false" aria-controls="sort-list">▾</button>
+            <div class="people-menu" id="sort-list" role="listbox" aria-label="排序列表" hidden></div>
+          </div>
         </div>
-        <div class="trip-status" id="trip-status" role="status"></div>
-      </details>
+        <div class="list-tool-field">
+          <span class="list-tool-label">行程</span>
+          <div class="person-picker select-picker" id="trip-tools">
+            <input type="text" class="person-input" id="trip-display" placeholder="收藏 0 · 去过 0" aria-label="行程筛选与操作"
+              role="combobox" aria-expanded="false" aria-controls="trip-list" autocomplete="off" readonly>
+            <button type="button" class="person-chevron" id="trip-chevron" aria-label="展开行程菜单" title="展开行程菜单" aria-expanded="false" aria-controls="trip-list">▾</button>
+            <div class="people-menu" id="trip-list" role="listbox" aria-label="行程菜单" hidden></div>
+          </div>
+        </div>
+      </div>
+      <div class="trip-actions">
+        <button type="button" id="trip-nearby">附近点位</button>
+        <button type="button" id="trip-export">导出当前列表</button>
+      </div>
+      <div class="trip-status-row" id="trip-status-row" hidden>
+        <span class="trip-status" id="trip-status" role="status"></span>
+        <button type="button" class="trip-cancel" id="trip-cancel" hidden>取消定位</button>
+      </div>
     </div>
     <div class="filter-chips" id="filter-chips" role="group" aria-label="当前筛选（可单独移除）" hidden></div>
-    <div class="list-preview" id="list-preview" aria-hidden="true" hidden></div>
     <ul id="site-list"></ul>
   </aside>
-
-  <div id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="拖动调整侧栏宽度" aria-valuemin="240" aria-valuemax="620" tabindex="0" title="拖动调整侧栏宽度，双击恢复默认"></div>
 
   <div id="map-wrap">
     <div id="map"></div>
     <div id="tile-warning" role="status" hidden><span>底图瓦片加载受限</span><button type="button" id="tile-warning-switch">切换备用底图</button></div>
     <div id="hist-note" role="note" hidden>历史州郡示意 · 几何分区，非史实疆界</div>
-    <div id="legend">
-      <button type="button" class="legend-toggle" aria-expanded="true" aria-controls="legend-body" aria-label="收起图例" title="收起图例">
+    <div id="legend" class="collapsed">
+      <button type="button" class="legend-toggle" aria-expanded="false" aria-controls="legend-body" aria-label="展开" title="展开">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="legend-title">分级</div>
-      <div class="legend-body-wrap">
-        <div class="legend-body" id="legend-body">
-          <div><span class="dot t1 bullseye"></span>核心 · 全国招牌</div>
-          <div><span class="dot t2"></span>区域核心 · 考据党专程</div>
-          <div><span class="dot approx"></span>示意点 · 坐标无法核实</div>
-          <details class="legend-more"><summary>口径说明</summary><div class="legend-note">带白心实心点＝核心（已核坐标）；小实心点＝区域核心；虚线空心点＝示意点（仅定位到乡镇/村/道路等，非本体点位）。每个点位标注「实体性质 + 证据等级」，弹窗内附史书/考古出处</div></details>
-          <button type="button" class="legend-about-btn" data-about-open>数据与口径说明 ↗</button>
+      <div class="legend-panel">
+        <div class="legend-panel-inner">
+          <div class="legend-title">分级</div>
+          <div class="legend-body-wrap">
+            <div class="legend-body" id="legend-body">
+              <div><span class="dot t1"></span>核心 · 全国招牌</div>
+              <div><span class="dot t2 bullseye"></span>区域核心 · 考据党专程</div>
+              <div><span class="dot approx"></span>示意点 · 坐标无法核实</div>
+              <details class="legend-more" open><summary>口径说明</summary><div class="legend-note"><ul>
+                <li>红色实心点＝核心（已核坐标）</li>
+                <li>红色空心点＝区域核心</li>
+                <li>虚线空心点＝示意点（仅定位到乡镇/村/道路等，非本体点位）</li>
+                <li>每个点位标注「实体性质 + 证据等级」，弹窗内附史书/考古出处</li>
+              </ul></div></details>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <div id="theme-legend">
-      <button type="button" class="legend-toggle" aria-expanded="true" aria-controls="theme-legend-body" aria-label="收起图例" title="收起图例">
+    <div id="theme-legend" class="collapsed">
+      <button type="button" class="legend-toggle" aria-expanded="false" aria-controls="theme-legend-body" aria-label="展开" title="展开">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="legend-title">墓主阵营</div>
-      <div class="legend-body-wrap">
-        <div class="legend-body" id="theme-legend-body">
-          <div><span class="faction-dot wei"></span>魏 · 石青</div>
-          <div><span class="faction-dot shu"></span>蜀 · 朱砂</div>
-          <div><span class="faction-dot wu"></span>吴 · 石绿</div>
-          <div><span class="faction-dot other"></span>其他 · 赭灰</div>
-          <details class="legend-more"><summary>口径说明</summary><div class="legend-note">大碑为核心，小碑为区域核心；碑面一字为墓主姓氏；虚线空心碑为示意点（坐标无法核实）。低缩放时合碑成丛，点击碑丛看列表，点墓主即看详情卡。</div></details>
-          <button type="button" class="legend-about-btn" data-about-open>数据与口径说明 ↗</button>
+      <div class="legend-panel">
+        <div class="legend-panel-inner">
+          <div class="legend-title">墓主阵营</div>
+          <div class="legend-body-wrap">
+            <div class="legend-body" id="theme-legend-body">
+              <div><span class="faction-dot wei"></span>魏 · 石青</div>
+              <div><span class="faction-dot shu"></span>蜀 · 朱砂</div>
+              <div><span class="faction-dot wu"></span>吴 · 石绿</div>
+              <div><span class="faction-dot other"></span>其他 · 赭灰</div>
+              <details class="legend-more" open><summary>口径说明</summary><div class="legend-note"><ul>
+                <li>大碑为核心，小碑为区域核心；碑面一字为墓主姓氏</li>
+                <li>虚线空心碑为示意点（坐标无法核实）</li>
+                <li>低缩放时合碑成丛，点击碑丛看列表，点墓主即看详情卡</li>
+              </ul></div></details>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+    <script>
+    try {
+      if (localStorage.getItem("sanguo-atlas:legend-collapsed") === "0") {
+        document.querySelectorAll("#legend, #theme-legend").forEach((el) => {
+          el.classList.remove("collapsed");
+          const btn = el.querySelector(".legend-toggle");
+          if (btn) { btn.setAttribute("aria-expanded", "true"); btn.title = "收起"; btn.setAttribute("aria-label", "收起"); }
+        });
+      }
+    } catch {}
+    </script>
     <div id="loading">正在加载点位数据…</div>
 
     <section class="timeline" id="timeline" aria-label="时间线">
       <div class="timeline-panel" id="timeline-panel">
         <div class="timeline-panel-head">
-          <h2 class="timeline-title" id="timeline-title">时间线</h2>
-          <div class="timeline-tabs" role="tablist" aria-label="时间线视图">
-            <button type="button" class="timeline-tab active" id="tab-timeline" role="tab" aria-selected="true" aria-controls="timeline-tab-panel">时间轴</button>
-            <button type="button" class="timeline-tab" id="tab-events" role="tab" aria-selected="false" aria-controls="events-panel">事件线 <span class="timeline-tab-count" id="events-line-count">0</span></button>
-          </div>
+          <h2 class="timeline-title" id="timeline-title">时间轴</h2>
           <span class="timeline-head-actions">
             <button type="button" class="timeline-reset" id="year-reset" hidden>清除年份</button>
             <button type="button" class="timeline-reset" id="event-reset" hidden>清除事件</button>
             <button type="button" class="timeline-close" id="timeline-close" aria-label="收起时间线面板" title="收起">×</button>
           </span>
         </div>
-        <div class="timeline-tab-panel" id="timeline-tab-panel" role="tabpanel" aria-labelledby="tab-timeline">
+        <div class="timeline-body">
           <div class="timeline-year-row">
             <output class="timeline-year" id="year-label" for="year-slider">全部年代</output>
           </div>
@@ -231,24 +300,23 @@
           </div>
           <div class="timeline-events" id="timeline-events" hidden></div>
         </div>
-        <div class="timeline-tab-panel events-tab-panel" id="events-panel" role="tabpanel" aria-labelledby="tab-events" hidden>
-          <div class="events-line-list" id="events-line-list"></div>
-        </div>
       </div>
       <div class="timeline-bar">
         <button type="button" class="timeline-capsule" id="timeline-toggle" aria-expanded="false" aria-controls="timeline-panel">
           <span class="capsule-label">时间线</span>
-          <span class="capsule-value" id="capsule-value">全部年代 · —</span>
+          <span class="capsule-value" id="capsule-value">全部年代</span>
           <span class="capsule-chevron" aria-hidden="true">▾</span>
         </button>
       </div>
     </section>
   </div>
 
-  <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-expanded="true" aria-controls="sidebar" aria-label="收起侧栏" title="收起侧栏">
+  <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-expanded="true" aria-controls="sidebar" aria-label="收起" title="收起">
     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 </div>
+
+<div class="list-preview" id="list-preview" aria-hidden="true" hidden></div>
 
 <div class="mobile-card" id="mobile-card" role="dialog" aria-label="点位详情" hidden>
   <button type="button" class="mobile-card-close" id="mobile-card-close" aria-label="关闭详情" title="关闭">×</button>
@@ -276,6 +344,6 @@
   </figure>
 </div>
 <script src="vendor/leaflet.js"></script>
-<script src="app.js?v=20261224i"></script>
+<script src="app.js?v=20261226x2"></script>
 </body>
 </html>

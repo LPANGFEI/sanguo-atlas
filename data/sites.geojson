@@ -8866,7 +8866,16 @@
         "ticket": "",
         "visitable": true,
         "nearby": [],
-        "media": [],
+        "media": [
+          {
+            "type": "photo",
+            "url": "media/nmg-hhht-yunzhongjungucheng.jpg",
+            "license": "CC BY-SA 3.0",
+            "credit": "BabelStone（Wikimedia Commons）",
+            "source": "https://commons.wikimedia.org/wiki/File:Stone_sundial_with_Liubo_markings.jpg",
+            "caption": "云中郡故城出土西汉博局纹石日晷（托克托日晷，中国国家博物馆藏·非本体实景）"
+          }
+        ],
         "honors": [
           "全国重点文物保护单位（第七批，2013，编号 7-0068-1-068）"
         ],
